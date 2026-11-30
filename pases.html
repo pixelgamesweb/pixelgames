@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pases VIP — Pixel Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      /* Fondo general dorado intenso y elegante */
+      background: radial-gradient(circle at 20% 15%, #f5d061 0%, #d4af37 38%, #b58518 75%, #8f6308 100%);
+      color: #ffffff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-arcade {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Lienzo de bolitas conectadas por líneas en dorado oscuro casi marrón */
+    #network-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Barra superior estilo Cyber-Arcade OS */
+    .cyber-header {
+      background: rgba(7, 7, 10, 0.94);
+      border-bottom: 2px solid #6e4700;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Tarjeta de pase VIP: negra con bordes dorados oscuros y letras blancas/grises */
+    .vip-card {
+      background: linear-gradient(160deg, #070709 0%, #0d0d11 65%, #12100a 100%);
+      border: 2px solid #754c00;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(184, 134, 11, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vip-card:hover {
+      transform: translateY(-6px);
+      border-color: #d4af37;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 175, 55, 0.32);
+    }
+
+    .vip-card.owned {
+      border-color: #eab308;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 22px rgba(234, 179, 8, 0.28);
+    }
+
+    /* Tarjeta especial para el Pase Fundador Supremo */
+    .vip-card.supreme {
+      background: linear-gradient(145deg, #050507 0%, #0e0c07 50%, #1a1304 100%);
+      border: 2px solid #8c5c00;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 0 35px rgba(212, 175, 55, 0.16);
+    }
+
+    .vip-card.supreme:hover {
+      border-color: #ffd700;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 215, 0, 0.45);
+    }
+
+    /* Brillo sutil superior en las tarjetas */
+    .vip-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.07), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+
+    .vip-card:hover::before {
+      left: 160%;
+    }
+
+    /* Botón de compra VIP */
+    .btn-buy {
+      background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #9a6b00 100%);
+      color: #070709;
+      font-weight: 900;
+      border: 1px solid #ffd700;
+      box-shadow: 0 6px 20px rgba(184, 134, 11, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-buy:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: scale(1.02);
+      box-shadow: 0 8px 26px rgba(255, 215, 0, 0.55);
+    }
+
+    .btn-buy:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-owned {
+      background: linear-gradient(135deg, #16161c 0%, #1f1b10 100%);
+      color: #facc15;
+      border: 2px solid #855800;
+      cursor: default;
+      box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.15);
+    }
+
+    /* Símbolo infinito dorado brillante */
+    .infinity-glow {
+      color: #ffd700;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Toast / Notificación flotante */
+    #toast-box {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fondo animado de partículas (bolitas y palos en dorado oscuro casi marrón) -->
+  <canvas id="network-canvas"></canvas>
+
+  <!-- Contenedor principal -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Cabecera superior Cyber-Arcade OS -->
+    <header class="cyber-header sticky top-0 z-30 px-4 py-3 sm:px-8 sm:py-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Botón Volver -->
+        <button id="btn-back" onclick="volverAJuegos()"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111116] hover:bg-[#1b170d] text-white font-bold text-xs sm:text-sm border-2 border-[#754c00] hover:border-[#d4af37] transition cursor-pointer shadow-lg">
+          <span>←</span>
+          <span>VOLVER A JUEGOS</span>
+        </button>
+
+        <!-- Título Central -->
+        <div class="text-center order-3 lg:order-2 w-full lg:w-auto">
+          <h1 class="font-arcade text-lg sm:text-2xl md:text-3xl font-black tracking-wider text-white drop-shadow">
+            👑 PASES VIP <span class="text-[#facc15]">PIXEL GAMES</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-gray-400 tracking-widest uppercase mt-0.5">
+            Mejoras Permanentes de Élite • Cyber-Arcade OS
+          </p>
+        </div>
+
+        <!-- Panel de Perfil y Saldo de Pixelmonedas -->
+        <div class="order-2 lg:order-3 flex items-center gap-3 bg-[#0d0d12] border-2 border-[#754c00] px-4 py-2 rounded-2xl shadow-lg">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Jugador Activo</div>
+            <div id="user-name" class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[120px] sm:max-w-[160px]">
+              Invitado
+            </div>
+          </div>
+          <div class="h-8 w-[1px] bg-[#754c00]/60"></div>
+          <div class="flex items-center gap-2 bg-black/70 px-3 py-1.5 rounded-xl border border-[#8a5a00]">
+            <span class="text-base sm:text-lg">🪙</span>
+            <span id="user-coins" class="font-arcade text-sm sm:text-lg font-black text-[#facc15]">
+              0
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Sección Principal de Tarjetas VIP -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10">
+
+      <!-- Banner informativo superior negro con borde dorado oscuro -->
+      <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-[#070709]/95 border-2 border-[#754c00] shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-xl bg-[#1a1305] border border-[#9a6b00] flex items-center justify-center text-2xl shrink-0">
+            🏆
+          </div>
+          <div>
+            <h2 class="text-white font-extrabold text-base sm:text-lg">
+              Desbloquea poderes exclusivos en todo Pixel Games
+            </h2>
+            <p class="text-gray-300 text-xs sm:text-sm mt-0.5">
+              Todos los pases adquiridos se guardan automáticamente en tu cuenta y se sincronizan en tus juegos, Espíritus y Guardería.
+            </p>
+          </div>
+        </div>
+        <div id="passes-counter-badge" class="px-4 py-2 rounded-xl bg-[#14110a] border border-[#8a5a00] text-xs font-bold text-[#facc15] whitespace-nowrap">
+          0 / 5 PASES ACTIVOS
+        </div>
+      </div>
+
+      <!-- Grid de los 4 primeros Pases VIP -->
+      <div id="passes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Se rellena dinámicamente mediante JavaScript -->
+      </div>
+
+      <!-- Tarjeta Destacada para el 5º Pase: Pase Fundador Supremo -->
+      <div id="supreme-pass-container">
+        <!-- Se rellena dinámicamente mediante JavaScript -->
+      </div>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="relative z-10 text-center py-4 px-4 text-xs font-bold text-[#2e1b00]/90">
+      PIXEL GAMES • SISTEMA DE PASES VIP • CYBER-ARCADE OS
+    </footer>
+  </div>
+
+  <!-- Notificación Toast Flotante -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4">
+    <div id="toast-content" class="px-6 py-3.5 rounded-2xl bg-[#070709] border-2 border-[#d4af37] text-white font-bold text-sm shadow-2xl flex items-center gap-3">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">Mensaje del sistema</span>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación de Compra VIP -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="max-w-md w-full bg-[#070709] border-2 border-[#9a6b00] rounded-3xl p-6 sm:p-7 shadow-2xl text-center">
+      <div id="modal-icon" class="text-5xl mb-3">👑</div>
+      <h3 id="modal-title" class="font-arcade text-xl font-black text-white mb-2">Confirmar Compra VIP</h3>
+      <p id="modal-desc" class="text-gray-300 text-sm leading-relaxed mb-5">
+        ¿Quieres adquirir este pase?
+      </p>
+      <div class="bg-[#11100b] border border-[#754c00] rounded-2xl py-3 px-4 mb-6 flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider text-gray-400 font-bold">Coste del Pase:</span>
+        <span id="modal-price" class="font-arcade text-lg font-black text-[#facc15]">0 🪙</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="cerrarModal()"
+          class="py-3 px-4 rounded-xl bg-[#15151b] hover:bg-[#202029] text-gray-300 font-bold text-sm border border-gray-700 transition cursor-pointer">
+          CANCELAR
+        </button>
+        <button id="modal-confirm-btn"
+          class="py-3 px-4 rounded-xl btn-buy text-sm uppercase tracking-wider cursor-pointer">
+          COMPRAR AHORA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FONDO ANIMADO DE PARTÍCULAS (BOLITAS Y PALOS EN DORADO OSCURO / MARRÓN)
+    // =========================================================================
+    (function initGoldenNetwork() {
+      const canvas = document.getElementById('network-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      const mouse = { x: null, y: null, radius: 140 };
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        createParticles();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      window.addEventListener('mouseleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      let particles = [];
+
+      function createParticles() {
+        particles = [];
+        // Densidad adaptada al tamaño de pantalla
+        const count = Math.min(110, Math.floor((width * height) / 11500));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.85,
+            vy: (Math.random() - 0.5) * 0.85,
+            r: Math.random() * 2.3 + 2.0
+          });
+        }
+      }
+
+      function animateNetwork() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Rebote suave en los bordes
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          // Interacción suave con el ratón
+          if (mouse.x !== null && mouse.y !== null) {
+            const dx = mouse.x - p.x;
+            const dy = mouse.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < mouse.radius && dist > 0) {
+              p.x -= (dx / dist) * 0.8;
+              p.y -= (dy / dist) * 0.8;
+            }
+          }
+
+          // Dibujar líneas ("palos") entre bolitas cercanas en dorado muy oscuro casi marrón
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            const maxDist = 135;
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.55;
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(58, 33, 0, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 1.25;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+
+          // Dibujar la bolita en color dorado oscuro casi marrón (#3b2100)
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#3b2100';
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animateNetwork);
+      }
+
+      createParticles();
+      animateNetwork();
+    })();
+
+    // =========================================================================
+    // 2. SONIDOS SINTETIZADOS CON WEB AUDIO API (SIN ARCHIVOS EXTERNOS)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playVipPurchaseSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [587.33, 739.99, 880, 1174.66]; // Acorde dorado brillante
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+          gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.07 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function playErrorSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.linearRampToValueAtTime(115, now + 0.22);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. DEFINICIÓN DE LOS 5 PASES VIP EXACTOS
+    // =========================================================================
+    const VIP_PASSES = [
+      {
+        id: 'multiplicador_x10',
+        badge: 'PASE #01 • IMPULSO INSTANTÁNEO',
+        icon: '⚡',
+        name: 'Pase Multiplicador x10',
+        price: 1500000,
+        description: 'Multiplica x10 todas las Pixelmonedas que tengas en tu cuenta justo en el instante de comprarlo para disparar tu fortuna al momento.',
+        perks: [
+          'Efecto inmediato al confirmar la compra',
+          'Tu saldo actual de Pixelmonedas se multiplica ×10 al instante'
+        ],
+        supreme: false
+      },
+      {
+        id: 'coleccionista_dorado',
+        badge: 'PASE #02 • EDICIÓN ESPÍRITUS VIP',
+        icon: '✨',
+        name: 'Pase Coleccionista Dorado',
+        price: 2000000,
+        description: 'Transforma toda la tienda de espíritus al tema Dorado VIP, rebaja enormemente los precios de todos los espíritus y desbloquea un espíritu extra exclusivo gratuito.',
+        perks: [
+          'Tienda de Espíritus totalmente dorada',
+          'Rebaja masiva en todos los espíritus del catálogo',
+          'Desbloquea gratis el Espíritu Extra N.º 151 (vendible en Guardería)'
+        ],
+        supreme: false
+      },
+      {
+        id: 'guarderia_prime',
+        badge: 'PASE #03 • COMERCIO GLOBAL x2',
+        icon: '🏛️',
+        name: 'Pase Guardería Prime',
+        price: 5000000,
+        description: 'Duplica tus beneficios (×2) en la Guardería Online: cuando alguien compra tu espíritu, al comprador se le resta el precio normal pero tú recibes el doble de Pixelmonedas.',
+        perks: [
+          'Ganancia ×2 automática en cada espíritu que vendas',
+          'El sistema te regala el 100% extra sin cobrarle más al comprador',
+          'Borde neón dorado VIP en tus publicaciones de la Guardería'
+        ],
+        supreme: false
+      },
+      {
+        id: 'infinitas_monedas',
+        badge: 'PASE #04 • FORTUNA ILIMITADA',
+        icon: '♾️',
+        name: 'Pase Magnate Cyber',
+        price: 10000000,
+        description: 'Convierte tu contador de Pixelmonedas en el símbolo infinito (∞) en todo Pixel Games y te permite comprar cualquier pase, espíritu o mejora gratis para siempre.',
+        perks: [
+          'Contador de Pixelmonedas transformado en ∞ dorado',
+          'Compras gratuitas ilimitadas en toda la plataforma'
+        ],
+        supreme: false
+      },
+      {
+        id: 'fundador_supremo',
+        badge: 'PASE #05 • TARJETA NEGRA DEFINITIVA ALL-IN-ONE',
+        icon: '👑',
+        name: 'Pase Fundador Supremo',
+        price: 100000000,
+        description: 'La tarjeta negra y dorada definitiva de Pixel Games. Desbloquea automáticamente los 4 pases anteriores a la vez de un solo golpe en tu cuenta.',
+        perks: [
+          'Incluye Pase Multiplicador ×10',
+          'Incluye Pase Coleccionista Dorado + Espíritu Exclusivo N.º 151',
+          'Incluye Pase Guardería Prime (Doble Ganancia ×2)',
+          'Incluye Pase Magnate Cyber (Infinitas Pixelmonedas ∞)'
+        ],
+        supreme: true
+      }
+    ];
+
+    // =========================================================================
+    // 4. GESTIÓN DE SESIÓN, PIXELMONEDAS Y GUARDADO EN LOCALSTORAGE
+    // =========================================================================
+    function getActiveUser() {
+      return localStorage.getItem('pixelgames_session') || 'Invitado';
+    }
+
+    function getUsersDB() {
+      try {
+        return JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsersDB(users) {
+      localStorage.setItem('pixelgames_users', JSON.stringify(users));
+    }
+
+    function ensureUserRecord() {
+      const activeUser = getActiveUser();
+      const users = getUsersDB();
+      if (!users[activeUser]) {
+        users[activeUser] = {
+          password: '',
+          monedas: 0,
+          coins: 0,
+          espiritus: [],
+          pases: {},
+          progreso: {}
+        };
+      }
+      if (!users[activeUser].pases) {
+        users[activeUser].pases = {};
+      }
+      // Sincronizar campos monedas / coins por si algún archivo usa uno u otro
+      const currentCoins = Number(users[activeUser].monedas ?? users[activeUser].coins ?? 0);
+      users[activeUser].monedas = currentCoins;
+      users[activeUser].coins = currentCoins;
+      saveUsersDB(users);
+      return { activeUser, users, userData: users[activeUser] };
+    }
+
+    function hasInfiniteCoins(userData) {
+      const p = userData.pases || {};
+      return Boolean(p.infinitas_monedas || p.fundador_supremo);
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('es-ES');
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE LA INTERFAZ Y COMPRA DE PASES
+    // =========================================================================
+    let pendingPassId = null;
+
+    function updateHeaderUI() {
+      const { activeUser, userData } = ensureUserRecord();
+      document.getElementById('user-name').textContent = activeUser;
+
+      const coinsEl = document.getElementById('user-coins');
+      if (hasInfiniteCoins(userData)) {
+        coinsEl.textContent = '∞';
+        coinsEl.classList.add('infinity-glow', 'text-xl', 'sm:text-2xl');
+      } else {
+        coinsEl.textContent = formatNumber(userData.monedas);
+        coinsEl.classList.remove('infinity-glow', 'text-xl', 'sm:text-2xl');
+      }
+
+      const pases = userData.pases || {};
+      const activeCount = VIP_PASSES.filter(item => Boolean(pases[item.id])).length;
+      document.getElementById('passes-counter-badge').textContent = `${activeCount} / 5 PASES ACTIVOS`;
+    }
+
+    function renderPasses() {
+      const { userData } = ensureUserRecord();
+      const pases = userData.pases || {};
+      const infinite = hasInfiniteCoins(userData);
+
+      const gridContainer = document.getElementById('passes-grid');
+      const supremeContainer = document.getElementById('supreme-pass-container');
+
+      gridContainer.innerHTML = '';
+      supremeContainer.innerHTML = '';
+
+      VIP_PASSES.forEach(pass => {
+        const isOwned = Boolean(pases[pass.id]);
+        const perksHtml = pass.perks.map(perk => `
+          <li class="flex items-start gap-2 text-xs sm:text-sm text-gray-300">
+            <span class="text-[#facc15] font-bold mt-0.5">◆</span>
+            <span>${perk}</span>
+          </li>
+        `).join('');
+
+        const priceDisplay = infinite && !isOwned
+          ? `<span class="infinity-glow font-arcade text-xl font-black">∞ GRATIS</span>`
+          : `<span class="font-arcade text-lg sm:text-xl font-black text-[#facc15]">${formatNumber(pass.price)} 🪙</span>`;
+
+        const buttonHtml = isOwned
+          ? `<button disabled class="w-full py-3.5 px-5 rounded-xl font-arcade text-xs sm:text-sm font-black tracking-wider btn-owned">
+               ✅ PASE CONSEGUIDO
+             </button>`
+          : `<button onclick="abrirModalCompra('${pass.id}')" class="w-full py-3.5 px-5 rounded-xl font-arcade text-xs sm:text-sm tracking-wider btn-buy cursor-pointer">
+               COMPRAR PASE VIP
+             </button>`;
+
+        if (!pass.supreme) {
+          const card = document.createElement('article');
+          card.className = `vip-card p-6 flex flex-col justify-between ${isOwned ? 'owned' : ''}`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-3 py-1 rounded-lg bg-[#171207] border border-[#754c00] text-[10px] sm:text-xs font-extrabold tracking-wider text-[#facc15]">
+                  ${pass.badge}
+                </span>
+                <span class="text-3xl">${pass.icon}</span>
+              </div>
+
+              <h3 class="font-arcade text-xl sm:text-2xl font-black text-white mb-2.5">
+                ${pass.name}
+              </h3>
+
+              <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                ${pass.description}
+              </p>
+
+              <ul class="space-y-2 mb-6 bg-black/50 p-3.5 rounded-xl border border-[#754c00]/50">
+                ${perksHtml}
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-[#754c00]/50">
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="text-xs uppercase tracking-wider text-gray-400 font-bold">Precio VIP</span>
+                ${priceDisplay}
+              </div>
+              ${buttonHtml}
+            </div>
+          `;
+          gridContainer.appendChild(card);
+        } else {
+          // Tarjeta especial ancha para el Pase Fundador Supremo
+          const supremeCard = document.createElement('article');
+          supremeCard.className = `vip-card supreme p-6 sm:p-8 ${isOwned ? 'owned' : ''}`;
+          supremeCard.innerHTML = `
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="flex-1">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-[#1f1605] border border-[#9a6b00] text-xs font-extrabold tracking-wider text-[#ffd700] mb-3">
+                  <span>${pass.badge}</span>
+                </div>
+
+                <div class="flex items-center gap-3 mb-3">
+                  <span class="text-4xl sm:text-5xl">${pass.icon}</span>
+                  <h3 class="font-arcade text-2xl sm:text-3xl font-black text-white">
+                    ${pass.name}
+                  </h3>
+                </div>
+
+                <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-4 max-w-3xl">
+                  ${pass.description}
+                </p>
+
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-black/60 p-4 rounded-2xl border border-[#754c00]/60">
+                  ${perksHtml}
+                </ul>
+              </div>
+
+              <div class="lg:w-80 shrink-0 bg-black/75 border-2 border-[#754c00] rounded-2xl p-5 flex flex-col justify-center">
+                <div class="text-center mb-4">
+                  <div class="text-xs uppercase tracking-widest text-gray-400 font-bold mb-1">
+                    Inversión Suprema
+                  </div>
+                  ${priceDisplay}
+                </div>
+                ${buttonHtml}
+              </div>
+            </div>
+          `;
+          supremeContainer.appendChild(supremeCard);
+        }
+      });
+
+      updateHeaderUI();
+    }
+
+    function abrirModalCompra(passId) {
+      const pass = VIP_PASSES.find(p => p.id === passId);
+      if (!pass) return;
+
+      const { userData } = ensureUserRecord();
+      if (userData.pases && userData.pases[pass.id]) return;
+
+      const infinite = hasInfiniteCoins(userData);
+      const saldoActual = Number(userData.monedas || 0);
+
+      if (!infinite && saldoActual < pass.price) {
+        const faltan = pass.price - saldoActual;
+        playErrorSound();
+        showToast(`Te faltan ${formatNumber(faltan)} 🪙 para comprar el ${pass.name}.`, '⚠️');
+        return;
+      }
+
+      pendingPassId = pass.id;
+      document.getElementById('modal-icon').textContent = pass.icon;
+      document.getElementById('modal-title').textContent = pass.name;
+      document.getElementById('modal-desc').textContent = pass.description;
+      document.getElementById('modal-price').textContent = infinite
+        ? '∞ GRATIS (Monedas Infinitas)'
+        : `${formatNumber(pass.price)} 🪙`;
+
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => ejecutarCompra(pass.id);
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function cerrarModal() {
+      pendingPassId = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function ejecutarCompra(passId) {
+      const pass = VIP_PASSES.find(p => p.id === passId);
+      if (!pass) return;
+
+      const { activeUser, users, userData } = ensureUserRecord();
+      if (!userData.pases) userData.pases = {};
+
+      if (userData.pases[pass.id]) {
+        cerrarModal();
+        return;
+      }
+
+      const infinite = hasInfiniteCoins(userData);
+      let saldo = Number(userData.monedas || 0);
+
+      if (!infinite && saldo < pass.price) {
+        cerrarModal();
+        playErrorSound();
+        showToast('No tienes suficientes Pixelmonedas.', '⚠️');
+        return;
+      }
+
+      // 1. Restar el precio del pase si no tiene monedas infinitas
+      if (!infinite) {
+        saldo -= pass.price;
+      }
+
+      // 2. Activar el pase y aplicar su lógica específica
+      if (pass.id === 'multiplicador_x10') {
+        userData.pases.multiplicador_x10 = true;
+        if (!infinite) {
+          saldo = saldo * 10;
+        }
+      } else if (pass.id === 'coleccionista_dorado') {
+        userData.pases.coleccionista_dorado = true;
+      } else if (pass.id === 'guarderia_prime') {
+        userData.pases.guarderia_prime = true;
+      } else if (pass.id === 'infinitas_monedas') {
+        userData.pases.infinitas_monedas = true;
+      } else if (pass.id === 'fundador_supremo') {
+        // Si aún no tenía el multiplicador x10 aplicado, aplicarlo antes de activar infinito
+        if (!userData.pases.multiplicador_x10 && !infinite) {
+          saldo = saldo * 10;
+        }
+        userData.pases.multiplicador_x10 = true;
+        userData.pases.coleccionista_dorado = true;
+        userData.pases.guarderia_prime = true;
+        userData.pases.infinitas_monedas = true;
+        userData.pases.fundador_supremo = true;
+      }
+
+      // Guardar saldo actualizado en ambos alias (monedas y coins)
+      userData.monedas = saldo;
+      userData.coins = saldo;
+      users[activeUser] = userData;
+      saveUsersDB(users);
+
+      cerrarModal();
+      playVipPurchaseSound();
+      renderPasses();
+
+      if (pass.id === 'multiplicador_x10' && !infinite) {
+        showToast(`¡${pass.name} conseguido! Tus monedas se han multiplicado ×10 (${formatNumber(saldo)} 🪙).`, '⚡');
+      } else if (pass.id === 'infinitas_monedas' || pass.id === 'fundador_supremo') {
+        showToast(`¡${pass.name} conseguido! Ahora tienes Pixelmonedas Infinitas (∞).`, '👑');
+      } else {
+        showToast(`¡${pass.name} conseguido y activado en tu cuenta!`, '✅');
+      }
+    }
+
+    // =========================================================================
+    // 6. NOTIFICACIONES Y NAVEGACIÓN SEGURA
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3400);
+    }
+
+    function volverAJuegos() {
+      const url = window.location.href;
+      // En vista previa aislada (blob/about/srcdoc) avisamos sin romper la pantalla
+      if (url.startsWith('blob:') || url.startsWith('about:') || url.startsWith('srcdoc')) {
+        showToast('En tu carpeta de Pixel Games este botón vuelve a juegos.html', '🎮');
+        return;
+      }
+      window.location.href = 'juegos.html';
+    }
+
+    // Inicializar al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPasses();
+    });
+  </script>
+</body>
+</html>
