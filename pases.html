@@ -505,11 +505,12 @@
       const params = new URLSearchParams(window.location.search);
       const userUrl = params.get('user') || params.get('usuario') || params.get('username');
       if (userUrl && userUrl.trim() !== '') {
+        const cleanUrlUser = userUrl.trim();
         try {
-          localStorage.setItem('pixelgames_session', userUrl.trim());
-          sessionStorage.setItem('pixelgames_session', userUrl.trim());
+          localStorage.setItem('pixelgames_session', cleanUrlUser);
+          sessionStorage.setItem('pixelgames_session', cleanUrlUser);
         } catch (e) {}
-        return userUrl.trim();
+        return cleanUrlUser;
       }
 
       const claves = ['pixelgames_session', 'pixelgames_usuario', 'usuarioActivo', 'currentUser', 'username', 'usuario', 'user'];
@@ -548,8 +549,14 @@
     function ensureUserRecord() {
       const activeUser = getActiveUser();
       const users = getUsersDB();
-      if (!users[activeUser]) {
-        users[activeUser] = {
+
+      // Buscar coincidencia exacta o sin distinguir mayúsculas para no duplicar perfiles
+      let matchedKey = Object.keys(users).find(k => k === activeUser)
+        || Object.keys(users).find(k => k.toLowerCase() === activeUser.toLowerCase())
+        || activeUser;
+
+      if (!users[matchedKey]) {
+        users[matchedKey] = {
           password: '',
           coins: 5000,
           monedas: 5000,
@@ -559,14 +566,14 @@
           progreso: {}
         };
       }
-      if (!users[activeUser].pases || Array.isArray(users[activeUser].pases)) {
-        const oldArr = Array.isArray(users[activeUser].pases) ? users[activeUser].pases : [];
+      if (!users[matchedKey].pases || Array.isArray(users[matchedKey].pases)) {
+        const oldArr = Array.isArray(users[matchedKey].pases) ? users[matchedKey].pases : [];
         const objPases = {};
         oldArr.forEach(p => { objPases[p] = true; });
-        users[activeUser].pases = objPases;
+        users[matchedKey].pases = objPases;
       }
 
-      const u = users[activeUser];
+      const u = users[matchedKey];
       const rawCoins = u.coins !== undefined
         ? parseCoinsValue(u.coins)
         : (u.monedas !== undefined ? parseCoinsValue(u.monedas) : parseCoinsValue(u.pixelmonedas));
@@ -575,12 +582,18 @@
       u.monedas = rawCoins;
       u.pixelmonedas = rawCoins;
       saveUsersDB(users);
-      return { activeUser, users, userData: u };
+      return { activeUser: matchedKey, users, userData: u };
     }
 
     function hasInfiniteCoins(userData) {
-      const p = userData.pases || {};
-      return Boolean(p.infinitas_monedas || p.fundador_supremo);
+      if (!userData || !userData.pases) return false;
+      return Boolean(userData.pases.infinitas_monedas || userData.pases.fundador_supremo);
+    }
+
+    function isPassOwned(userData, passId) {
+      if (!userData || !userData.pases) return false;
+      if (userData.pases.fundador_supremo) return true;
+      return Boolean(userData.pases[passId]);
     }
 
     function formatNumber(num) {
@@ -588,153 +601,139 @@
     }
 
     // =========================================================================
-    // 5. RENDERIZADO DE LA INTERFAZ Y COMPRA DE PASES
+    // 5. RENDERIZADO DE TARJETAS Y COMPRA DE PASES VIP
     // =========================================================================
-    let pendingPassId = null;
-
-    function updateHeaderUI() {
+    function renderPasses() {
       const { activeUser, userData } = ensureUserRecord();
+      const infinite = hasInfiniteCoins(userData);
+      const coins = parseCoinsValue(userData.coins);
+
       document.getElementById('user-name').textContent = activeUser;
 
       const coinsEl = document.getElementById('user-coins');
-      if (hasInfiniteCoins(userData)) {
-        coinsEl.textContent = '∞';
-        coinsEl.classList.add('infinity-glow', 'text-xl', 'sm:text-2xl');
+      if (infinite) {
+        coinsEl.innerHTML = '<span class="infinity-glow text-xl sm:text-2xl">∞</span>';
       } else {
-        coinsEl.textContent = formatNumber(userData.coins);
-        coinsEl.classList.remove('infinity-glow', 'text-xl', 'sm:text-2xl');
+        coinsEl.textContent = formatNumber(coins);
       }
 
-      const pases = userData.pases || {};
-      const activeCount = VIP_PASSES.filter(item => Boolean(pases[item.id])).length;
-      document.getElementById('passes-counter-badge').textContent = `${activeCount} / 5 PASES ACTIVOS`;
-    }
+      let activeCount = 0;
+      VIP_PASSES.forEach(p => {
+        if (isPassOwned(userData, p.id)) activeCount++;
+      });
+      document.getElementById('passes-counter-badge').textContent = `${activeCount} / ${VIP_PASSES.length} PASES ACTIVOS`;
 
-    function renderPasses() {
-      const { userData } = ensureUserRecord();
-      const pases = userData.pases || {};
-      const infinite = hasInfiniteCoins(userData);
-
-      const gridContainer = document.getElementById('passes-grid');
+      const grid = document.getElementById('passes-grid');
       const supremeContainer = document.getElementById('supreme-pass-container');
-
-      gridContainer.innerHTML = '';
+      grid.innerHTML = '';
       supremeContainer.innerHTML = '';
 
       VIP_PASSES.forEach(pass => {
-        const isOwned = Boolean(pases[pass.id]);
+        const owned = isPassOwned(userData, pass.id);
+        const canAfford = infinite || coins >= pass.price;
+        const priceDisplay = infinite ? 'GRATIS (∞)' : `${formatNumber(pass.price)} 🪙`;
+
         const perksHtml = pass.perks.map(perk => `
           <li class="flex items-start gap-2 text-xs sm:text-sm text-gray-300">
-            <span class="text-[#facc15] font-bold mt-0.5">◆</span>
+            <span class="text-[#facc15] font-black mt-0.5">✦</span>
             <span>${perk}</span>
           </li>
         `).join('');
 
-        const priceDisplay = infinite && !isOwned
-          ? `<span class="infinity-glow font-arcade text-xl font-black">∞ GRATIS</span>`
-          : `<span class="font-arcade text-lg sm:text-xl font-black text-[#facc15]">${formatNumber(pass.price)} 🪙</span>`;
-
-        const buttonHtml = isOwned
-          ? `<button disabled class="w-full py-3.5 px-5 rounded-xl font-arcade text-xs sm:text-sm font-black tracking-wider btn-owned">
+        const btnHtml = owned
+          ? `<button disabled class="w-full py-3.5 px-5 rounded-xl btn-owned font-arcade text-xs sm:text-sm tracking-wider uppercase">
                ✅ PASE CONSEGUIDO
              </button>`
-          : `<button onclick="abrirModalCompra('${pass.id}')" class="w-full py-3.5 px-5 rounded-xl font-arcade text-xs sm:text-sm tracking-wider btn-buy cursor-pointer">
-               COMPRAR PASE VIP
+          : `<button onclick="abrirModalCompra('${pass.id}')" class="w-full py-3.5 px-5 rounded-xl btn-buy font-arcade text-xs sm:text-sm tracking-wider uppercase cursor-pointer">
+               ${canAfford ? `👑 COMPRAR POR ${priceDisplay}` : `🔒 FALTAN ${formatNumber(pass.price - coins)} 🪙`}
              </button>`;
 
         if (!pass.supreme) {
-          const card = document.createElement('article');
-          card.className = `vip-card p-6 flex flex-col justify-between ${isOwned ? 'owned' : ''}`;
+          const card = document.createElement('div');
+          card.className = `vip-card ${owned ? 'owned' : ''} p-6 flex flex-col justify-between`;
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="px-3 py-1 rounded-lg bg-[#171207] border border-[#754c00] text-[10px] sm:text-xs font-extrabold tracking-wider text-[#facc15]">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-[#1a1305] border border-[#754c00] text-[10px] font-extrabold tracking-widest text-[#facc15]">
                   ${pass.badge}
                 </span>
-                <span class="text-3xl">${pass.icon}</span>
+                <span class="font-arcade text-sm sm:text-base font-black text-[#facc15]">
+                  ${priceDisplay}
+                </span>
               </div>
-
-              <h3 class="font-arcade text-xl sm:text-2xl font-black text-white mb-2.5">
-                ${pass.name}
-              </h3>
-
-              <p class="text-gray-300 text-sm leading-relaxed mb-4">
+              <div class="flex items-center gap-3.5 mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#141007] border border-[#8a5a00] flex items-center justify-center text-2xl shrink-0">
+                  ${pass.icon}
+                </div>
+                <h3 class="font-arcade text-lg sm:text-xl font-black text-white leading-tight">
+                  ${pass.name}
+                </h3>
+              </div>
+              <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-4">
                 ${pass.description}
               </p>
-
-              <ul class="space-y-2 mb-6 bg-black/50 p-3.5 rounded-xl border border-[#754c00]/50">
+              <ul class="space-y-1.5 mb-6 bg-black/50 border border-[#754c00]/50 rounded-xl p-3.5">
                 ${perksHtml}
               </ul>
             </div>
-
-            <div class="pt-4 border-t border-[#754c00]/50">
-              <div class="flex items-center justify-between mb-3.5">
-                <span class="text-xs uppercase tracking-wider text-gray-400 font-bold">Precio VIP</span>
-                ${priceDisplay}
-              </div>
-              ${buttonHtml}
-            </div>
+            <div>${btnHtml}</div>
           `;
-          gridContainer.appendChild(card);
+          grid.appendChild(card);
         } else {
-          // Tarjeta especial ancha para el Pase Fundador Supremo
-          const supremeCard = document.createElement('article');
-          supremeCard.className = `vip-card supreme p-6 sm:p-8 ${isOwned ? 'owned' : ''}`;
-          supremeCard.innerHTML = `
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div class="flex-1">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-[#1f1605] border border-[#9a6b00] text-xs font-extrabold tracking-wider text-[#ffd700] mb-3">
-                  <span>${pass.badge}</span>
-                </div>
-
-                <div class="flex items-center gap-3 mb-3">
-                  <span class="text-4xl sm:text-5xl">${pass.icon}</span>
-                  <h3 class="font-arcade text-2xl sm:text-3xl font-black text-white">
-                    ${pass.name}
-                  </h3>
-                </div>
-
-                <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-4 max-w-3xl">
-                  ${pass.description}
-                </p>
-
-                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-black/60 p-4 rounded-2xl border border-[#754c00]/60">
-                  ${perksHtml}
-                </ul>
-              </div>
-
-              <div class="lg:w-80 shrink-0 bg-black/75 border-2 border-[#754c00] rounded-2xl p-5 flex flex-col justify-center">
-                <div class="text-center mb-4">
-                  <div class="text-xs uppercase tracking-widest text-gray-400 font-bold mb-1">
-                    Inversión Suprema
+          supremeContainer.innerHTML = `
+            <div class="vip-card supreme ${owned ? 'owned' : ''} p-6 sm:p-8">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                    <span class="px-3.5 py-1 rounded-full bg-[#241904] border border-[#d4af37] text-[11px] font-black tracking-widest text-[#ffd700]">
+                      ${pass.badge}
+                    </span>
+                    <span class="font-arcade text-base sm:text-lg font-black text-[#ffd700]">
+                      ${priceDisplay}
+                    </span>
                   </div>
-                  ${priceDisplay}
+                  <div class="flex items-center gap-4 mb-3">
+                    <div class="w-14 h-14 rounded-2xl bg-[#1f1604] border-2 border-[#d4af37] flex items-center justify-center text-3xl shrink-0 shadow-lg">
+                      ${pass.icon}
+                    </div>
+                    <h3 class="font-arcade text-xl sm:text-2xl md:text-3xl font-black text-white">
+                      ${pass.name}
+                    </h3>
+                  </div>
+                  <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-4 max-w-3xl">
+                    ${pass.description}
+                  </p>
+                  <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-black/60 border border-[#8c5c00] rounded-2xl p-4">
+                    ${perksHtml}
+                  </ul>
                 </div>
-                ${buttonHtml}
+                <div class="lg:w-72 shrink-0">
+                  ${btnHtml}
+                </div>
               </div>
             </div>
           `;
-          supremeContainer.appendChild(supremeCard);
         }
       });
-
-      updateHeaderUI();
     }
+
+    let pendingPassId = null;
 
     function abrirModalCompra(passId) {
       const pass = VIP_PASSES.find(p => p.id === passId);
       if (!pass) return;
 
       const { userData } = ensureUserRecord();
-      if (userData.pases && userData.pases[pass.id]) return;
+      if (isPassOwned(userData, pass.id)) {
+        showToast('Ya tienes este pase desbloqueado.', '✅');
+        return;
+      }
 
       const infinite = hasInfiniteCoins(userData);
-      const saldoActual = parseCoinsValue(userData.coins);
-
-      if (!infinite && saldoActual < pass.price) {
-        const faltan = pass.price - saldoActual;
+      const coins = parseCoinsValue(userData.coins);
+      if (!infinite && coins < pass.price) {
         playErrorSound();
-        showToast(`Te faltan ${formatNumber(faltan)} 🪙 para comprar el ${pass.name}.`, '⚠️');
+        showToast(`Necesitas ${formatNumber(pass.price)} Pixelmonedas para este pase.`, '🔒');
         return;
       }
 
@@ -742,9 +741,7 @@
       document.getElementById('modal-icon').textContent = pass.icon;
       document.getElementById('modal-title').textContent = pass.name;
       document.getElementById('modal-desc').textContent = pass.description;
-      document.getElementById('modal-price').textContent = infinite
-        ? '∞ GRATIS (Monedas Infinitas)'
-        : `${formatNumber(pass.price)} 🪙`;
+      document.getElementById('modal-price').textContent = infinite ? 'GRATIS (∞)' : `${formatNumber(pass.price)} 🪙`;
 
       const confirmBtn = document.getElementById('modal-confirm-btn');
       confirmBtn.onclick = () => ejecutarCompra(pass.id);
@@ -766,9 +763,7 @@
       if (!pass) return;
 
       const { activeUser, users, userData } = ensureUserRecord();
-      if (!userData.pases) userData.pases = {};
-
-      if (userData.pases[pass.id]) {
+      if (isPassOwned(userData, pass.id)) {
         cerrarModal();
         return;
       }
@@ -783,24 +778,28 @@
         return;
       }
 
-      // 1. Restar el precio del pase si no tiene monedas infinitas
-      let saldoFinal = infinite ? saldoInicial : Math.max(0, saldoInicial - pass.price);
+      let saldoFinal = saldoInicial;
 
-      // 2. Activar el pase y aplicar su lógica específica
+      // Aplicar efecto del pase y restar siempre el coste del pase
       if (pass.id === 'multiplicador_x10') {
         userData.pases.multiplicador_x10 = true;
         if (!infinite) {
-          saldoFinal = saldoFinal * 10;
+          saldoFinal = Math.max(0, (saldoInicial * 10) - pass.price);
         }
       } else if (pass.id === 'coleccionista_dorado') {
         userData.pases.coleccionista_dorado = true;
+        if (!infinite) saldoFinal = Math.max(0, saldoInicial - pass.price);
       } else if (pass.id === 'guarderia_prime') {
         userData.pases.guarderia_prime = true;
+        if (!infinite) saldoFinal = Math.max(0, saldoInicial - pass.price);
       } else if (pass.id === 'infinitas_monedas') {
         userData.pases.infinitas_monedas = true;
+        saldoFinal = Math.max(0, saldoInicial - pass.price);
       } else if (pass.id === 'fundador_supremo') {
         if (!userData.pases.multiplicador_x10 && !infinite) {
-          saldoFinal = saldoFinal * 10;
+          saldoFinal = Math.max(0, (saldoInicial * 10) - pass.price);
+        } else {
+          saldoFinal = Math.max(0, saldoInicial - pass.price);
         }
         userData.pases.multiplicador_x10 = true;
         userData.pases.coleccionista_dorado = true;
@@ -809,7 +808,7 @@
         userData.pases.fundador_supremo = true;
       }
 
-      // Guardar saldo restado en todas las propiedades posibles para juegos.html
+      // Guardar saldo restado en todas las propiedades y claves de respaldo
       userData.coins = saldoFinal;
       userData.monedas = saldoFinal;
       userData.pixelmonedas = saldoFinal;
@@ -817,12 +816,17 @@
       users[activeUser] = userData;
       saveUsersDB(users);
 
+      try {
+        localStorage.setItem(`pixelgames_coins_${activeUser}`, String(saldoFinal));
+        localStorage.setItem('pixelgames_session', activeUser);
+      } catch (e) {}
+
       cerrarModal();
       playVipPurchaseSound();
       renderPasses();
 
       if (pass.id === 'multiplicador_x10' && !infinite) {
-        showToast(`¡${pass.name} conseguido! (-${formatNumber(pass.price)} 🪙 y resto ×10 = ${formatNumber(saldoFinal)} 🪙).`, '⚡');
+        showToast(`¡${pass.name} conseguido! (×10 y -${formatNumber(pass.price)} 🪙 = ${formatNumber(saldoFinal)} 🪙).`, '⚡');
       } else if (pass.id === 'infinitas_monedas' || pass.id === 'fundador_supremo') {
         showToast(`¡${pass.name} conseguido! Ahora tienes Pixelmonedas Infinitas (∞).`, '👑');
       } else {
