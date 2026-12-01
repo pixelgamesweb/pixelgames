@@ -146,6 +146,24 @@
       box-shadow: 0 0 14px rgba(255, 215, 0, 0.25);
     }
 
+    .shop-balance-pill.infinite-vip {
+      background: linear-gradient(135deg, #2a1d04, #0a0804);
+      border: 1px solid #ffd700;
+      color: #ffe659;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.9);
+    }
+
+    .vip-prime-badge {
+      background: linear-gradient(135deg, #3b2703, #1a1204);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 11px;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+    }
+
     .cloud-pill {
       background: rgba(2, 6, 15, 0.9);
       border: 1px solid #f59e0b;
@@ -251,6 +269,13 @@
       transform: translateY(-2px);
     }
 
+    /* Borde neón dorado VIP si el vendedor tiene Guardería Prime */
+    .market-card.prime-seller {
+      border: 2px solid #ffd700;
+      background: linear-gradient(160deg, rgba(28, 20, 5, 0.94), rgba(15, 23, 42, 0.94));
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.28);
+    }
+
     .card-region-tag {
       position: absolute;
       top: 10px;
@@ -300,7 +325,7 @@
       margin-bottom: 12px;
     }
 
-    /* LAYOUT PUBLICAR (IDÉNTICO A TIENDA DE ESPÍRITUS) */
+    /* LAYOUT PUBLICAR */
     .spirit-shop-layout {
       display: grid;
       grid-template-columns: 1fr 1.2fr;
@@ -622,6 +647,7 @@
       <div class="hud-right-group">
         <div class="user-pill" id="user-display">👤 Usuario: Invitado</div>
         <div class="shop-balance-pill" id="shop-balance-display">🪙 0 Pixelmonedas</div>
+        <div class="vip-prime-badge" id="prime-status-badge" style="display:none;">🏛️ PRIME ×2 ACTIVO</div>
         <div class="cloud-pill" id="cloud-status">🟡 CONECTANDO NUBE...</div>
         <button class="btn-volver-menu" onclick="volverMenuJuegos()">⬅ VOLVER AL MENÚ</button>
       </div>
@@ -670,7 +696,10 @@
 
           <div class="publish-price-box">
             <label class="publish-price-label" for="publish-price-input">PRECIO DE VENTA EN PIXELMONEDAS (🪙):</label>
-            <input type="number" id="publish-price-input" class="publish-price-input" min="100" max="5000000" step="500" value="15000">
+            <input type="number" id="publish-price-input" class="publish-price-input" min="100" max="50000000" step="500" value="15000">
+            <div id="prime-profit-hint" style="display:none; font-size:11px; color:#ffd700; margin-top:6px; font-weight:bold;">
+              🏛️ Pase Guardería Prime: Recibirás el DOBLE (×2) al venderlo.
+            </div>
           </div>
 
           <button class="action-btn btn-continuar" id="visor-publish-btn" onclick="publicarEspirituSeleccionado()">
@@ -678,12 +707,12 @@
           </button>
         </div>
 
-        <!-- CATÁLOGO DE 150 ESPÍRITUS -->
+        <!-- CATÁLOGO DE ESPÍRITUS -->
         <div>
           <div class="shop-controls-bar">
-            <input type="text" id="shop-search-input" class="shop-search-input" placeholder="Buscar por nombre o # (1-150)..." oninput="renderizarListaPublicar()">
+            <input type="text" id="shop-search-input" class="shop-search-input" placeholder="Buscar por nombre o # (1-151)..." oninput="renderizarListaPublicar()">
             <select id="shop-filter-select" class="shop-filter-select" onchange="renderizarListaPublicar()">
-              <option value="ALL">Todos (150)</option>
+              <option value="ALL">Todos</option>
               <option value="OWNED">En Propiedad</option>
               <option value="AVAILABLE">No Comprados</option>
               <option value="Común Cyber">Común Cyber</option>
@@ -692,6 +721,7 @@
               <option value="Legendario Cuántico">Legendario Cuántico</option>
               <option value="Mítico Singularidad">Mítico Singularidad</option>
               <option value="Celestial Omega">Celestial Omega</option>
+              <option value="Exclusivo VIP Dorado">Exclusivo VIP Dorado</option>
             </select>
           </div>
           <div style="font-size: 11px; color: #94a3b8; margin-bottom: 8px; display: flex; justify-content: space-between;">
@@ -787,7 +817,7 @@
     })();
 
     // ==========================================
-    // 1. GESTIÓN DE SESIÓN Y DATOS DE USUARIO (IDÉNTICO A ESPIRITUS.HTML)
+    // 1. GESTIÓN DE SESIÓN Y PASES VIP
     // ==========================================
     function detectarUsuarioSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -842,32 +872,50 @@
       } catch (e) {}
     }
 
+    function tienePaseVIP(u, idPase) {
+      if (!u || !u.pases) return false;
+      if (Array.isArray(u.pases)) {
+        return u.pases.includes(idPase) || u.pases.includes('fundador_supremo');
+      }
+      if (typeof u.pases === 'object') {
+        return Boolean(u.pases[idPase] || u.pases.fundador_supremo);
+      }
+      return false;
+    }
+
     function asegurarPerfilUsuario(nombre) {
       const usuarios = obtenerUsuarios();
       if (!usuarios[nombre]) {
         usuarios[nombre] = {
           coins: 5000,
+          monedas: 5000,
           espiritusComprados: ['espiritu_001'],
           espirituEquipado: 'espiritu_001',
+          pases: {},
           logrosObtenidos: ['bienvenida'],
           logrosReclamados: [],
           amigos: ['Aether_X', 'Vortex_77', 'NeonPilot', 'Krono_Z'],
           ruletaUsada: false
         };
-        guardarUsuarios(usuarios);
-      } else {
-        if (!Array.isArray(usuarios[nombre].espiritusComprados)) {
-          usuarios[nombre].espiritusComprados = [];
-        }
-        guardarUsuarios(usuarios);
       }
+      if (!Array.isArray(usuarios[nombre].espiritusComprados)) {
+        usuarios[nombre].espiritusComprados = [];
+      }
+      // Si tiene Pase Coleccionista Dorado o Fundador Supremo y no ha publicado el #151, asegurarlo disponible si aún no lo tiene
+      if (tienePaseVIP(usuarios[nombre], 'coleccionista_dorado') && !usuarios[nombre].espiritu151Entregado) {
+        if (!usuarios[nombre].espiritusComprados.includes('espiritu_151')) {
+          usuarios[nombre].espiritusComprados.push('espiritu_151');
+        }
+        usuarios[nombre].espiritu151Entregado = true;
+      }
+      guardarUsuarios(usuarios);
     }
     asegurarPerfilUsuario(usuarioActivo);
 
     // ==========================================
-    // 2. GENERADOR EXACTO DE LOS 150 ESPÍRITUS DE ESPIRITUS.HTML
+    // 2. GENERADOR DE LOS 150 ESPÍRITUS + #151 VIP DORADO
     // ==========================================
-    const catalogoEspiritus = (function generar150Espiritus() {
+    const catalogoEspiritus = (function generarEspiritus() {
       const prefijos = [
         'Espectro', 'Titán', 'Fantasma', 'Centinela', 'Orbe',
         'Dragón', 'Entidad', 'Núcleo', 'Valkiria', 'Sombra',
@@ -914,6 +962,20 @@
           desc: `Unidad espectral #${numStr} de clase ${tier.nombre}. Sincronizada con los reactores cian y blindaje gris orbital de PIXEL GAMES.`
         });
       }
+
+      // Espíritu Extra N.º 151 del Pase Coleccionista Dorado
+      lista.push({
+        id: 'espiritu_151',
+        numero: 151,
+        numStr: '#151',
+        nombre: 'Soberano Áureo-151',
+        icono: '👑',
+        rareza: 'Exclusivo VIP Dorado',
+        glow: '#ffd700',
+        precio: 500000,
+        desc: 'Entidad imperial #151 exclusiva del Pase Coleccionista Dorado. Se puede intercambiar libremente en la Guardería Global.'
+      });
+
       return lista;
     })();
 
@@ -925,9 +987,30 @@
     function actualizarHUDUsuario() {
       asegurarPerfilUsuario(usuarioActivo);
       const u = obtenerUsuarios()[usuarioActivo] || {};
-      const saldo = u.coins || 0;
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const esPrime = tienePaseVIP(u, 'guarderia_prime');
+      const saldo = Number(u.coins ?? u.monedas ?? 0);
+
       document.getElementById('user-display').innerText = `👤 ${usuarioActivo} (${regionUsuario})`;
-      document.getElementById('shop-balance-display').innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+
+      const balEl = document.getElementById('shop-balance-display');
+      if (esInfinito) {
+        balEl.innerText = '🪙 ∞ Pixelmonedas';
+        balEl.classList.add('infinite-vip');
+      } else {
+        balEl.innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+        balEl.classList.remove('infinite-vip');
+      }
+
+      const primeBadge = document.getElementById('prime-status-badge');
+      const primeHint = document.getElementById('prime-profit-hint');
+      if (esPrime) {
+        if (primeBadge) primeBadge.style.display = 'inline-block';
+        if (primeHint) primeHint.style.display = 'block';
+      } else {
+        if (primeBadge) primeBadge.style.display = 'none';
+        if (primeHint) primeHint.style.display = 'none';
+      }
     }
     actualizarHUDUsuario();
 
@@ -939,7 +1022,7 @@
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 3200);
+      }, 3400);
     };
 
     // ==========================================
@@ -976,7 +1059,7 @@
       });
 
       const countLabel = document.getElementById('shop-count-label');
-      if (countLabel) countLabel.innerText = `Mostrando ${filtrados.length} / 150`;
+      if (countLabel) countLabel.innerText = `Mostrando ${filtrados.length} / ${catalogoEspiritus.length}`;
 
       listaEl.innerHTML = '';
       if (filtrados.length === 0) {
@@ -1041,7 +1124,7 @@
         btn.innerText = '🚀 PUBLICAR EN MERCADO GLOBAL';
         btn.className = 'action-btn btn-continuar';
       } else {
-        btn.innerText = 'no lo tienes ahora 😥';
+        btn.innerText = '🔒 compralo primero';
         btn.className = 'action-btn btn-locked';
         if (avisarToast) {
           mostrarToast('compralo primero', true);
@@ -1075,6 +1158,7 @@
         return;
       }
 
+      const esPrime = tienePaseVIP(u, 'guarderia_prime');
       const listingId = `${usuarioActivo}_${esp.id}_${Date.now()}`;
       const anuncio = {
         listingId,
@@ -1086,6 +1170,7 @@
         glow: esp.glow,
         price: precio,
         seller: usuarioActivo,
+        isPrime: esPrime,
         region: regionUsuario,
         createdAt: Date.now()
       };
@@ -1124,8 +1209,11 @@
 
       const allUsers = obtenerUsuarios();
       const u = allUsers[usuarioActivo];
-      if ((u.coins || 0) < Number(item.price)) {
-        const faltan = Number(item.price) - (u.coins || 0);
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const saldoActual = Number(u.coins ?? u.monedas ?? 0);
+
+      if (!esInfinito && saldoActual < Number(item.price)) {
+        const faltan = Number(item.price) - saldoActual;
         mostrarToast(`❌ Saldo insuficiente. Faltan ${faltan.toLocaleString('es-ES')} Pixelmonedas`, true);
         return;
       }
@@ -1151,7 +1239,10 @@
             });
           });
 
-          u.coins -= Number(item.price);
+          if (!esInfinito) {
+            u.coins = saldoActual - Number(item.price);
+            u.monedas = u.coins;
+          }
           if (!u.espiritusComprados.includes(item.spiritId)) {
             u.espiritusComprados.push(item.spiritId);
           }
@@ -1163,7 +1254,10 @@
           mostrarToast(`❌ ${err.message}`, true);
         }
       } else {
-        u.coins -= Number(item.price);
+        if (!esInfinito) {
+          u.coins = saldoActual - Number(item.price);
+          u.monedas = u.coins;
+        }
         if (!u.espiritusComprados.includes(item.spiritId)) {
           u.espiritusComprados.push(item.spiritId);
         }
@@ -1209,6 +1303,8 @@
     function renderizarMercadoGlobal() {
       const globalGrid = document.getElementById('market-global-grid');
       const mySalesGrid = document.getElementById('my-sales-grid');
+      const u = obtenerUsuarios()[usuarioActivo] || {};
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
 
       const otros = guarderiaMarketCloud.filter(item => item.seller !== usuarioActivo);
       const mios = guarderiaMarketCloud.filter(item => item.seller === usuarioActivo);
@@ -1224,14 +1320,20 @@
             rareza: item.rareza || 'Común Cyber',
             glow: item.glow || '#00e5ff'
           };
+          const precioTexto = esInfinito
+            ? `🪙 ∞ GRATIS (Pase Magnate)`
+            : `🪙 ${Number(item.price).toLocaleString('es-ES')}`;
+          const primeClass = item.isPrime ? 'prime-seller' : '';
+          const primeTag = item.isPrime ? `<span style="color:#ffd700; font-weight:bold;"> 👑 VIP</span>` : '';
+
           return `
-            <div class="market-card">
+            <div class="market-card ${primeClass}">
               <span class="card-region-tag">${item.region || '🌐 Global'}</span>
               <span class="card-rarity-tag" style="border-color:${esp.glow}; color:${esp.glow};">${esp.numStr} • ${esp.rareza}</span>
               <div class="card-avatar" style="--card-glow:${esp.glow};">${esp.icono}</div>
               <div class="card-title">${esp.nombre}</div>
-              <div class="card-seller">Vendedor: <strong style="color:#f8fafc;">${item.seller}</strong></div>
-              <div class="card-price">🪙 ${Number(item.price).toLocaleString('es-ES')}</div>
+              <div class="card-seller">Vendedor: <strong style="color:#f8fafc;">${item.seller}</strong>${primeTag}</div>
+              <div class="card-price">${precioTexto}</div>
               <button class="action-btn btn-continuar" onclick="comprarEspirituMercado('${item.listingId}')">🛒 COMPRAR ESPÍRITU</button>
             </div>
           `;
@@ -1249,14 +1351,19 @@
             rareza: item.rareza || 'Común Cyber',
             glow: item.glow || '#00e5ff'
           };
+          const esPrime = tienePaseVIP(u, 'guarderia_prime');
+          const gananciaEstimada = esPrime
+            ? `🪙 ${Number(item.price).toLocaleString('es-ES')} (Recibes ${(Number(item.price) * 2).toLocaleString('es-ES')} 🪙 ×2)`
+            : `🪙 ${Number(item.price).toLocaleString('es-ES')}`;
+
           return `
-            <div class="market-card">
+            <div class="market-card ${esPrime ? 'prime-seller' : ''}">
               <span class="card-region-tag">${item.region || regionUsuario}</span>
               <span class="card-rarity-tag" style="border-color:${esp.glow}; color:${esp.glow};">${esp.numStr} • ${esp.rareza}</span>
               <div class="card-avatar" style="--card-glow:${esp.glow};">${esp.icono}</div>
               <div class="card-title">${esp.nombre}</div>
               <div class="card-seller">Publicado por ti</div>
-              <div class="card-price">🪙 ${Number(item.price).toLocaleString('es-ES')}</div>
+              <div class="card-price">${gananciaEstimada}</div>
               <button class="action-btn btn-retirar" onclick="retirarEspirituVenta('${item.listingId}')">↩️ RETIRAR DE LA VENTA</button>
             </div>
           `;
@@ -1290,17 +1397,24 @@
           renderizarMercadoGlobal();
         });
 
-        // Escuchar cobros de ventas propias en vivo o al conectarse
+        // Escuchar cobros de ventas propias en vivo o al conectarse (aplica Guardería Prime ×2)
         onSnapshot(collection(db, 'guarderia_sales_inbox'), async (snapshot) => {
           for (const docSnap of snapshot.docs) {
             const sale = docSnap.data();
             if (sale.seller === usuarioActivo && !sale.claimed) {
               const allUsers = obtenerUsuarios();
               const u = allUsers[usuarioActivo];
-              u.coins = (u.coins || 0) + Number(sale.amount || 0);
+              const esPrime = tienePaseVIP(u, 'guarderia_prime');
+              const baseAmount = Number(sale.amount || 0);
+              const finalReward = esPrime ? baseAmount * 2 : baseAmount;
+
+              u.coins = Number(u.coins ?? u.monedas ?? 0) + finalReward;
+              u.monedas = u.coins;
               guardarUsuarios(allUsers);
               actualizarHUDUsuario();
-              mostrarToast(`💰 ¡${sale.buyer} compró tu ${sale.spiritName} por +${Number(sale.amount).toLocaleString('es-ES')} Pixelmonedas!`);
+
+              const bonusTxt = esPrime ? ' (¡DOBLE ×2 POR PASE GUARDERÍA PRIME!)' : '';
+              mostrarToast(`💰 ¡${sale.buyer} compró tu ${sale.spiritName} por +${finalReward.toLocaleString('es-ES')} 🪙${bonusTxt}!`);
               await deleteDoc(doc(db, 'guarderia_sales_inbox', docSnap.id));
             }
           }
@@ -1314,17 +1428,19 @@
       }
     }
 
-    // Sincronizar automáticamente si compras un espíritu en espiritus.html en otra pestaña
+    // Sincronizar automáticamente si compras un espíritu o pase en otra pestaña
     window.addEventListener('storage', () => {
       actualizarHUDUsuario();
       actualizarVisorPublicar(espirituSeleccionadoVisor, false);
       renderizarListaPublicar();
+      renderizarMercadoGlobal();
     });
 
     window.addEventListener('focus', () => {
       actualizarHUDUsuario();
       actualizarVisorPublicar(espirituSeleccionadoVisor, false);
       renderizarListaPublicar();
+      renderizarMercadoGlobal();
     });
 
     window.volverMenuJuegos = function() {
