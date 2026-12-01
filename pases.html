@@ -492,7 +492,16 @@
     // 4. GESTIÓN DE SESIÓN, PIXELMONEDAS Y GUARDADO EN LOCALSTORAGE
     // =========================================================================
     function getActiveUser() {
-      return localStorage.getItem('pixelgames_session') || 'Invitado';
+      const params = new URLSearchParams(window.location.search);
+      const userUrl = params.get('user') || params.get('usuario') || params.get('username');
+      if (userUrl && userUrl.trim() !== '') {
+        try {
+          localStorage.setItem('pixelgames_session', userUrl.trim());
+          sessionStorage.setItem('pixelgames_session', userUrl.trim());
+        } catch (e) {}
+        return userUrl.trim();
+      }
+      return localStorage.getItem('pixelgames_session') || sessionStorage.getItem('pixelgames_session') || 'Invitado';
     }
 
     function getUsersDB() {
@@ -513,20 +522,27 @@
       if (!users[activeUser]) {
         users[activeUser] = {
           password: '',
-          monedas: 0,
-          coins: 0,
-          espiritus: [],
+          coins: 5000,
+          monedas: 5000,
+          espiritusComprados: ['espiritu_001'],
+          espirituEquipado: 'espiritu_001',
           pases: {},
           progreso: {}
         };
       }
-      if (!users[activeUser].pases) {
-        users[activeUser].pases = {};
+      if (!users[activeUser].pases || Array.isArray(users[activeUser].pases)) {
+        const oldArr = Array.isArray(users[activeUser].pases) ? users[activeUser].pases : [];
+        const objPases = {};
+        oldArr.forEach(p => { objPases[p] = true; });
+        users[activeUser].pases = objPases;
       }
-      // Sincronizar campos monedas / coins por si algún archivo usa uno u otro
-      const currentCoins = Number(users[activeUser].monedas ?? users[activeUser].coins ?? 0);
-      users[activeUser].monedas = currentCoins;
-      users[activeUser].coins = currentCoins;
+      // Priorizar 'coins' (el campo principal de juegos.html) y sincronizar con 'monedas'
+      const rawCoins = (typeof users[activeUser].coins === 'number' && !isNaN(users[activeUser].coins))
+        ? users[activeUser].coins
+        : Number(users[activeUser].monedas ?? 0);
+
+      users[activeUser].coins = rawCoins;
+      users[activeUser].monedas = rawCoins;
       saveUsersDB(users);
       return { activeUser, users, userData: users[activeUser] };
     }
@@ -554,7 +570,7 @@
         coinsEl.textContent = '∞';
         coinsEl.classList.add('infinity-glow', 'text-xl', 'sm:text-2xl');
       } else {
-        coinsEl.textContent = formatNumber(userData.monedas);
+        coinsEl.textContent = formatNumber(userData.coins);
         coinsEl.classList.remove('infinity-glow', 'text-xl', 'sm:text-2xl');
       }
 
@@ -682,7 +698,7 @@
       if (userData.pases && userData.pases[pass.id]) return;
 
       const infinite = hasInfiniteCoins(userData);
-      const saldoActual = Number(userData.monedas || 0);
+      const saldoActual = Number(userData.coins ?? userData.monedas ?? 0);
 
       if (!infinite && saldoActual < pass.price) {
         const faltan = pass.price - saldoActual;
@@ -727,7 +743,7 @@
       }
 
       const infinite = hasInfiniteCoins(userData);
-      let saldo = Number(userData.monedas || 0);
+      let saldo = Number(userData.coins ?? userData.monedas ?? 0);
 
       if (!infinite && saldo < pass.price) {
         cerrarModal();
@@ -738,7 +754,7 @@
 
       // 1. Restar el precio del pase si no tiene monedas infinitas
       if (!infinite) {
-        saldo -= pass.price;
+        saldo = Math.max(0, saldo - pass.price);
       }
 
       // 2. Activar el pase y aplicar su lógica específica
@@ -754,7 +770,6 @@
       } else if (pass.id === 'infinitas_monedas') {
         userData.pases.infinitas_monedas = true;
       } else if (pass.id === 'fundador_supremo') {
-        // Si aún no tenía el multiplicador x10 aplicado, aplicarlo antes de activar infinito
         if (!userData.pases.multiplicador_x10 && !infinite) {
           saldo = saldo * 10;
         }
@@ -765,9 +780,10 @@
         userData.pases.fundador_supremo = true;
       }
 
-      // Guardar saldo actualizado en ambos alias (monedas y coins)
-      userData.monedas = saldo;
+      // Guardar saldo actualizado en ambos alias (coins y monedas)
       userData.coins = saldo;
+      userData.monedas = saldo;
+      userData.ultimoGuardado = Date.now();
       users[activeUser] = userData;
       saveUsersDB(users);
 
@@ -776,11 +792,11 @@
       renderPasses();
 
       if (pass.id === 'multiplicador_x10' && !infinite) {
-        showToast(`¡${pass.name} conseguido! Tus monedas se han multiplicado ×10 (${formatNumber(saldo)} 🪙).`, '⚡');
+        showToast(`¡${pass.name} conseguido! Restados ${formatNumber(pass.price)} 🪙 y multiplicado ×10 (${formatNumber(saldo)} 🪙).`, '⚡');
       } else if (pass.id === 'infinitas_monedas' || pass.id === 'fundador_supremo') {
         showToast(`¡${pass.name} conseguido! Ahora tienes Pixelmonedas Infinitas (∞).`, '👑');
       } else {
-        showToast(`¡${pass.name} conseguido y activado en tu cuenta!`, '✅');
+        showToast(`¡${pass.name} conseguido! Se han restado ${formatNumber(pass.price)} 🪙 (Saldo: ${formatNumber(saldo)} 🪙).`, '✅');
       }
     }
 
@@ -804,14 +820,19 @@
     }
 
     function volverAJuegos() {
+      const activeUser = getActiveUser();
       const url = window.location.href;
       // En vista previa aislada (blob/about/srcdoc) avisamos sin romper la pantalla
       if (url.startsWith('blob:') || url.startsWith('about:') || url.startsWith('srcdoc')) {
-        showToast('En tu carpeta de Pixel Games este botón vuelve a juegos.html', '🎮');
+        showToast('En tu carpeta de Pixel Games este botón vuelve a juegos.html?user=' + encodeURIComponent(activeUser), '🎮');
         return;
       }
-      window.location.href = 'juegos.html';
+      window.location.href = 'juegos.html?user=' + encodeURIComponent(activeUser);
     }
+
+    // Sincronizar en vivo si cambia localStorage
+    window.addEventListener('storage', renderPasses);
+    window.addEventListener('focus', renderPasses);
 
     // Inicializar al cargar
     window.addEventListener('DOMContentLoaded', () => {
