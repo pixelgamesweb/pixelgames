@@ -491,6 +491,16 @@
     // =========================================================================
     // 4. GESTIÓN DE SESIÓN, PIXELMONEDAS Y GUARDADO EN LOCALSTORAGE
     // =========================================================================
+    function parseCoinsValue(val) {
+      if (typeof val === 'number' && !isNaN(val)) return val;
+      if (typeof val === 'string') {
+        const cleaned = val.replace(/\./g, '').replace(/,/g, '').replace(/[^\d-]/g, '');
+        const num = Number(cleaned);
+        return isNaN(num) ? 0 : num;
+      }
+      return 0;
+    }
+
     function getActiveUser() {
       const params = new URLSearchParams(window.location.search);
       const userUrl = params.get('user') || params.get('usuario') || params.get('username');
@@ -501,7 +511,26 @@
         } catch (e) {}
         return userUrl.trim();
       }
-      return localStorage.getItem('pixelgames_session') || sessionStorage.getItem('pixelgames_session') || 'Invitado';
+
+      const claves = ['pixelgames_session', 'pixelgames_usuario', 'usuarioActivo', 'currentUser', 'username', 'usuario', 'user'];
+      for (const c of claves) {
+        let val = null;
+        try {
+          val = localStorage.getItem(c) || sessionStorage.getItem(c);
+        } catch (e) {}
+        if (val && val.trim() !== '' && val !== 'Invitado') {
+          try {
+            const parsed = JSON.parse(val);
+            if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
+            if (parsed && (parsed.username || parsed.nombre || parsed.user)) {
+              return (parsed.username || parsed.nombre || parsed.user).trim();
+            }
+          } catch (e) {
+            return val.trim();
+          }
+        }
+      }
+      return 'Invitado';
     }
 
     function getUsersDB() {
@@ -536,15 +565,17 @@
         oldArr.forEach(p => { objPases[p] = true; });
         users[activeUser].pases = objPases;
       }
-      // Priorizar 'coins' (el campo principal de juegos.html) y sincronizar con 'monedas'
-      const rawCoins = (typeof users[activeUser].coins === 'number' && !isNaN(users[activeUser].coins))
-        ? users[activeUser].coins
-        : Number(users[activeUser].monedas ?? 0);
 
-      users[activeUser].coins = rawCoins;
-      users[activeUser].monedas = rawCoins;
+      const u = users[activeUser];
+      const rawCoins = u.coins !== undefined
+        ? parseCoinsValue(u.coins)
+        : (u.monedas !== undefined ? parseCoinsValue(u.monedas) : parseCoinsValue(u.pixelmonedas));
+
+      u.coins = rawCoins;
+      u.monedas = rawCoins;
+      u.pixelmonedas = rawCoins;
       saveUsersDB(users);
-      return { activeUser, users, userData: users[activeUser] };
+      return { activeUser, users, userData: u };
     }
 
     function hasInfiniteCoins(userData) {
@@ -698,7 +729,7 @@
       if (userData.pases && userData.pases[pass.id]) return;
 
       const infinite = hasInfiniteCoins(userData);
-      const saldoActual = Number(userData.coins ?? userData.monedas ?? 0);
+      const saldoActual = parseCoinsValue(userData.coins);
 
       if (!infinite && saldoActual < pass.price) {
         const faltan = pass.price - saldoActual;
@@ -743,9 +774,9 @@
       }
 
       const infinite = hasInfiniteCoins(userData);
-      let saldo = Number(userData.coins ?? userData.monedas ?? 0);
+      const saldoInicial = parseCoinsValue(userData.coins);
 
-      if (!infinite && saldo < pass.price) {
+      if (!infinite && saldoInicial < pass.price) {
         cerrarModal();
         playErrorSound();
         showToast('No tienes suficientes Pixelmonedas.', '⚠️');
@@ -753,15 +784,13 @@
       }
 
       // 1. Restar el precio del pase si no tiene monedas infinitas
-      if (!infinite) {
-        saldo = Math.max(0, saldo - pass.price);
-      }
+      let saldoFinal = infinite ? saldoInicial : Math.max(0, saldoInicial - pass.price);
 
       // 2. Activar el pase y aplicar su lógica específica
       if (pass.id === 'multiplicador_x10') {
         userData.pases.multiplicador_x10 = true;
         if (!infinite) {
-          saldo = saldo * 10;
+          saldoFinal = saldoFinal * 10;
         }
       } else if (pass.id === 'coleccionista_dorado') {
         userData.pases.coleccionista_dorado = true;
@@ -771,7 +800,7 @@
         userData.pases.infinitas_monedas = true;
       } else if (pass.id === 'fundador_supremo') {
         if (!userData.pases.multiplicador_x10 && !infinite) {
-          saldo = saldo * 10;
+          saldoFinal = saldoFinal * 10;
         }
         userData.pases.multiplicador_x10 = true;
         userData.pases.coleccionista_dorado = true;
@@ -780,9 +809,10 @@
         userData.pases.fundador_supremo = true;
       }
 
-      // Guardar saldo actualizado en ambos alias (coins y monedas)
-      userData.coins = saldo;
-      userData.monedas = saldo;
+      // Guardar saldo restado en todas las propiedades posibles para juegos.html
+      userData.coins = saldoFinal;
+      userData.monedas = saldoFinal;
+      userData.pixelmonedas = saldoFinal;
       userData.ultimoGuardado = Date.now();
       users[activeUser] = userData;
       saveUsersDB(users);
@@ -792,11 +822,11 @@
       renderPasses();
 
       if (pass.id === 'multiplicador_x10' && !infinite) {
-        showToast(`¡${pass.name} conseguido! Restados ${formatNumber(pass.price)} 🪙 y multiplicado ×10 (${formatNumber(saldo)} 🪙).`, '⚡');
+        showToast(`¡${pass.name} conseguido! (-${formatNumber(pass.price)} 🪙 y resto ×10 = ${formatNumber(saldoFinal)} 🪙).`, '⚡');
       } else if (pass.id === 'infinitas_monedas' || pass.id === 'fundador_supremo') {
         showToast(`¡${pass.name} conseguido! Ahora tienes Pixelmonedas Infinitas (∞).`, '👑');
       } else {
-        showToast(`¡${pass.name} conseguido! Se han restado ${formatNumber(pass.price)} 🪙 (Saldo: ${formatNumber(saldo)} 🪙).`, '✅');
+        showToast(`¡${pass.name} conseguido! Se han restado ${formatNumber(pass.price)} 🪙 (Nuevo saldo: ${formatNumber(saldoFinal)} 🪙).`, '✅');
       }
     }
 
