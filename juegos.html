@@ -632,7 +632,7 @@
       <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
       <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
       <button class="hud-btn btn-ruleta" onclick="abrirRuleta()">🎡 PIXELRULETA</button>
-      <a href="guarderia.html" class="hud-btn btn-guarderia">🏡 GUARDERÍA</a>
+      <button class="hud-btn btn-guarderia" onclick="abrirPaginaGuarderia()">🏡 GUARDERÍA</button>
       <button class="hud-btn" onclick="abrirModalLogros()">🏆 LOGROS</button>
       <button class="hud-btn" onclick="abrirModalAmigos()">👥 AMIGOS</button>
       <button class="hud-btn btn-cambiar-usuario" onclick="cerrarSesionUsuario()">🔄 SESIÓN</button>
@@ -823,7 +823,7 @@
         try {
           valor = localStorage.getItem(clave) || sessionStorage.getItem(clave);
         } catch (e) {}
-        if (valor && valor.trim() !== '' && valor !== 'polmega_95' && valor !== 'Invitado') {
+        if (valor && valor.trim() !== '' && valor !== 'Invitado') {
           try {
             const parsed = JSON.parse(valor);
             if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
@@ -1041,6 +1041,12 @@
       guardarEstadoActualUsuario();
       const destino = 'espiritus.html?user=' + encodeURIComponent(usuarioActivo);
       navegarSeguro(destino, `👻 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
+
+    function abrirPaginaGuarderia() {
+      guardarEstadoActualUsuario();
+      const destino = 'guarderia.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🏡 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
     }
 
     function mostrarToast(texto) {
