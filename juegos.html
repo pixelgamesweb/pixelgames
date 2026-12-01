@@ -194,6 +194,15 @@
       text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
       box-shadow: 0 0 15px rgba(255, 215, 0, 0.25);
       cursor: default;
+      transition: all 0.25s ease;
+    }
+
+    .coins-tag.infinite-vip {
+      background: linear-gradient(135deg, #2a1d04, #0a0804);
+      border: 1px solid #ffd700;
+      color: #ffe659;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.95), 0 0 22px rgba(212, 175, 55, 0.75);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.45);
     }
 
     .hud-btn {
@@ -226,6 +235,21 @@
       border-color: #00e5ff;
       color: #00e5ff;
       box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+    }
+
+    /* BOTÓN DORADO PASES VIP */
+    .btn-pases-vip {
+      background: linear-gradient(135deg, #3b2703 0%, #1a1204 50%, #4d3304 100%);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.75);
+      box-shadow: 0 0 16px rgba(255, 215, 0, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.15);
+    }
+
+    .btn-pases-vip:hover {
+      border-color: #fff08a;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.75), inset 0 0 14px rgba(255, 215, 0, 0.3);
     }
 
     .btn-ruleta {
@@ -605,6 +629,7 @@
     <div class="user-bar">
       <div class="user-tag" id="user-display">👤 Usuario: Invitado</div>
       <div class="coins-tag" id="coins-display">🪙 5.000 Pixelmonedas</div>
+      <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
       <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
       <button class="hud-btn btn-ruleta" onclick="abrirRuleta()">🎡 PIXELRULETA</button>
       <a href="guarderia.html" class="hud-btn btn-guarderia">🏡 GUARDERÍA</a>
@@ -770,6 +795,8 @@
     // ==========================================
     const COINS_INICIALES_NUEVO_USUARIO = 5000;
     const COSTE_GIRO_RULETA = 1000;
+    let currentAngle = 0;
+    let isSpinning = false;
 
     function detectarUsuarioSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -831,6 +858,18 @@
       } catch (e) {}
     }
 
+    // Comprueba si el usuario tiene un Pase VIP activo o el Pase Fundador Supremo (soporta objeto o array)
+    function tienePaseVIP(u, idPase) {
+      if (!u || !u.pases) return false;
+      if (Array.isArray(u.pases)) {
+        return u.pases.includes(idPase) || u.pases.includes('fundador_supremo');
+      }
+      if (typeof u.pases === 'object') {
+        return Boolean(u.pases[idPase] || u.pases.fundador_supremo);
+      }
+      return false;
+    }
+
     // Guarda explícitamente el estado y saldo actual del usuario en localStorage
     function guardarEstadoActualUsuario() {
       if (!usuarioActivo) return;
@@ -850,8 +889,10 @@
       if (!Object.prototype.hasOwnProperty.call(usuarios, nombre)) {
         usuarios[nombre] = {
           coins: COINS_INICIALES_NUEVO_USUARIO,
+          monedas: COINS_INICIALES_NUEVO_USUARIO,
           espiritusComprados: ['espiritu_001'],
           espirituEquipado: 'espiritu_001',
+          pases: [],
           logrosObtenidos: ['bienvenida'],
           logrosReclamados: [],
           amigos: ['Aether_X', 'Vortex_77', 'NeonPilot', 'Krono_Z'],
@@ -859,9 +900,26 @@
           ultimoGuardado: Date.now()
         };
         guardarUsuarios(usuarios);
-      } else if (typeof usuarios[nombre].coins !== 'number' || isNaN(usuarios[nombre].coins)) {
-        usuarios[nombre].coins = COINS_INICIALES_NUEVO_USUARIO;
-        guardarUsuarios(usuarios);
+      } else {
+        let modificado = false;
+        const saldoValido = typeof usuarios[nombre].coins === 'number' && !isNaN(usuarios[nombre].coins)
+          ? usuarios[nombre].coins
+          : (typeof usuarios[nombre].monedas === 'number' && !isNaN(usuarios[nombre].monedas)
+              ? usuarios[nombre].monedas
+              : COINS_INICIALES_NUEVO_USUARIO);
+
+        if (usuarios[nombre].coins !== saldoValido || usuarios[nombre].monedas !== saldoValido) {
+          usuarios[nombre].coins = saldoValido;
+          usuarios[nombre].monedas = saldoValido;
+          modificado = true;
+        }
+        if (!usuarios[nombre].pases) {
+          usuarios[nombre].pases = [];
+          modificado = true;
+        }
+        if (modificado) {
+          guardarUsuarios(usuarios);
+        }
       }
     }
     asegurarPerfilUsuario(usuarioActivo);
@@ -916,7 +974,7 @@
     });
 
     // ==========================================
-    // 2. ICONO DE ESPÍRITU EQUIPADO EN HUD Y ENLACE A ESPIRITUS.HTML
+    // 2. ICONO DE ESPÍRITU EQUIPADO EN HUD Y ENLACES VIP / ESPIRITUS.HTML
     // ==========================================
     const iconosEspiritus = [
       '👻', '🤖', '💠', '🐉', '🛸', '👁️‍🗨️', '⚡', '🔮', '🦾', '🌌',
@@ -925,28 +983,59 @@
 
     function obtenerIconoEspirituPorId(id) {
       if (!id) return null;
+      if (id === 'espiritu_151') return '👑';
       const num = parseInt(id.replace('espiritu_', ''), 10);
-      if (isNaN(num) || num < 1 || num > 150) return '👻';
+      if (isNaN(num) || num < 1 || num > 151) return '👻';
       return iconosEspiritus[(num * 7) % iconosEspiritus.length];
     }
 
     function actualizarHUDUsuario() {
       const u = obtenerUsuarios()[usuarioActivo] || {};
-      const saldo = typeof u.coins === 'number' ? u.coins : COINS_INICIALES_NUEVO_USUARIO;
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const saldo = typeof u.coins === 'number'
+        ? u.coins
+        : (typeof u.monedas === 'number' ? u.monedas : COINS_INICIALES_NUEVO_USUARIO);
       const iconoEquipado = obtenerIconoEspirituPorId(u.espirituEquipado);
       const badgeCompanero = iconoEquipado
         ? `<span class="equipped-companion-hud" title="Espíritu activo">${iconoEquipado}</span>`
         : '';
 
       document.getElementById('user-display').innerHTML = `👤 Usuario: ${usuarioActivo} ${badgeCompanero}`;
-      document.getElementById('coins-display').innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+
+      const coinsEl = document.getElementById('coins-display');
+      if (esInfinito) {
+        coinsEl.innerText = '🪙 ∞ Pixelmonedas';
+        coinsEl.classList.add('infinite-vip');
+      } else {
+        coinsEl.innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+        coinsEl.classList.remove('infinite-vip');
+      }
 
       const rouletteBadge = document.getElementById('roulette-balance-badge');
-      if (rouletteBadge) {
-        rouletteBadge.innerText = `Coste por giro: ${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙 • Saldo: ${saldo.toLocaleString('es-ES')} 🪙`;
+      const spinBtn = document.getElementById('btn-spin-action');
+      if (esInfinito) {
+        if (rouletteBadge) {
+          rouletteBadge.innerText = 'Coste por giro: GRATIS (Pase ∞) • Saldo: ∞ 🪙';
+        }
+        if (spinBtn && !isSpinning) {
+          spinBtn.innerText = '¡GIRAR RULETA! (GRATIS ∞)';
+        }
+      } else {
+        if (rouletteBadge) {
+          rouletteBadge.innerText = `Coste por giro: ${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙 • Saldo: ${saldo.toLocaleString('es-ES')} 🪙`;
+        }
+        if (spinBtn && !isSpinning) {
+          spinBtn.innerText = `¡GIRAR RULETA! (${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙)`;
+        }
       }
     }
     actualizarHUDUsuario();
+
+    function abrirPaginaPases() {
+      guardarEstadoActualUsuario();
+      const destino = 'pases.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `👑 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
 
     function abrirPaginaEspiritus() {
       guardarEstadoActualUsuario();
@@ -1160,11 +1249,9 @@
     }
 
     // ==========================================
-    // 4. PIXELRULETA ANIMADA (1.000 PIXELMONEDAS POR GIRO)
+    // 4. PIXELRULETA ANIMADA (1.000 PIXELMONEDAS POR GIRO O GRATIS CON PASE ∞)
     // ==========================================
     const premiosRuleta = [1000, 5000, 2000, 10000, 500, 3000, 15000, 2500, 8000, 1000, 20000, 4000, 6000, 1000, 50000, 3000, 7500, 1200, 9000, 4500, 25000, 1500, 3500, 7000, 100000];
-    let currentAngle = 0;
-    let isSpinning = false;
 
     function dibujarRuleta(angulo) {
       const canvas = document.getElementById('roulette-canvas');
@@ -1222,9 +1309,10 @@
 
       const allUsers = obtenerUsuarios();
       const u = allUsers[usuarioActivo];
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
       const saldoActual = u && typeof u.coins === 'number' ? u.coins : 0;
 
-      if (saldoActual < COSTE_GIRO_RULETA) {
+      if (!esInfinito && saldoActual < COSTE_GIRO_RULETA) {
         const resText = document.getElementById('roulette-result');
         resText.style.color = '#fca5a5';
         resText.innerText = `❌ Necesitas ${COSTE_GIRO_RULETA.toLocaleString('es-ES')} Pixelmonedas para girar.`;
@@ -1232,18 +1320,23 @@
         return;
       }
 
-      // Descontar 1.000 Pixelmonedas antes de girar y guardar en localStorage
-      u.coins = saldoActual - COSTE_GIRO_RULETA;
-      u.ultimoGuardado = Date.now();
-      guardarUsuarios(allUsers);
-      actualizarHUDUsuario();
+      // Descontar 1.000 Pixelmonedas solo si NO tiene el pase de monedas infinitas
+      if (!esInfinito) {
+        u.coins = saldoActual - COSTE_GIRO_RULETA;
+        u.monedas = u.coins;
+        u.ultimoGuardado = Date.now();
+        guardarUsuarios(allUsers);
+        actualizarHUDUsuario();
+      }
 
       isSpinning = true;
       const btn = document.getElementById('btn-spin-action');
       const resText = document.getElementById('roulette-result');
       btn.disabled = true;
       resText.style.color = '#00e5ff';
-      resText.innerText = `-${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙 • ¡GIRANDO ROTOR CUÁNTICO!`;
+      resText.innerText = esInfinito
+        ? 'GIRO GRATIS (PASE ∞) • ¡GIRANDO ROTOR CUÁNTICO!'
+        : `-${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙 • ¡GIRANDO ROTOR CUÁNTICO!`;
 
       const totalSpinTime = 4000;
       const startTime = performance.now();
@@ -1270,13 +1363,21 @@
           btn.disabled = false;
           const premio = premiosRuleta[targetRewardIdx];
           resText.style.color = '#ffd700';
-          resText.innerText = `¡PREMIO: +${premio.toLocaleString('es-ES')} PIXELMONEDAS! 🪙`;
 
           const usersActualizados = obtenerUsuarios();
-          if (usersActualizados[usuarioActivo]) {
-            usersActualizados[usuarioActivo].coins = (usersActualizados[usuarioActivo].coins || 0) + premio;
-            usersActualizados[usuarioActivo].ultimoGuardado = Date.now();
-            guardarUsuarios(usersActualizados);
+          const userAct = usersActualizados[usuarioActivo];
+          const sigueInfinito = tienePaseVIP(userAct, 'infinitas_monedas');
+
+          if (sigueInfinito) {
+            resText.innerText = `¡PREMIO: +${premio.toLocaleString('es-ES')} 🪙 (SALDO: ∞)!`;
+          } else {
+            resText.innerText = `¡PREMIO: +${premio.toLocaleString('es-ES')} PIXELMONEDAS! 🪙`;
+            if (userAct) {
+              userAct.coins = (userAct.coins || 0) + premio;
+              userAct.monedas = userAct.coins;
+              userAct.ultimoGuardado = Date.now();
+              guardarUsuarios(usersActualizados);
+            }
           }
           actualizarHUDUsuario();
         }
@@ -1290,12 +1391,13 @@
     function abrirModalLogros() {
       const u = obtenerUsuarios()[usuarioActivo] || { espiritusComprados: [], coins: 0 };
       const countEsp = (u.espiritusComprados || []).length;
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
       const lista = document.getElementById('logros-lista');
 
       const logros = [
         { titulo: 'Operador Conectado', desc: 'Inicia sesión en Cyber-Arcade OS', ok: true },
         { titulo: 'Coleccionista Espectral', desc: `Posee al menos 3 espíritus (${countEsp}/3)`, ok: countEsp >= 3 },
-        { titulo: 'Magnate Cuántico', desc: 'Acumula 25.000 Pixelmonedas', ok: (u.coins || 0) >= 25000 }
+        { titulo: 'Magnate Cuántico', desc: 'Acumula 25.000 Pixelmonedas', ok: esInfinito || (u.coins || 0) >= 25000 }
       ];
 
       lista.innerHTML = logros.map(l => `
