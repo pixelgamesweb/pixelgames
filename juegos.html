@@ -724,6 +724,84 @@
   <!-- NOTIFICACIÓN TOAST -->
   <div id="toast-msg"></div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDET-AMM3w5BlJO9dfbjXi0tOSJP2tMa-I",
+      authDomain: "pixel-games-9604c.firebaseapp.com",
+      projectId: "pixel-games-9604c",
+      storageBucket: "pixel-games-9604c.firebasestorage.app",
+      messagingSenderId: "582863321983",
+      appId: "1:582863321983:web:1b0b757b57bc049698384a",
+      measurementId: "G-72HY7H51XT"
+    };
+
+    (async function registrarPresenciaEnMenuJuegos() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        await signInAnonymously(auth);
+
+        const user = window.usuarioActivo || localStorage.getItem('pixelgames_session') || 'Invitado';
+        const sessionId = `menu_${user}_${Math.random().toString(36).slice(2, 8)}`;
+
+        let region = '🌐 Global';
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (tz.startsWith('America')) region = '🌎 América';
+          else if (tz.startsWith('Europe')) region = '🌍 Europa';
+          else if (tz.startsWith('Australia') || tz.startsWith('Pacific')) region = '🌏 Oceanía';
+          else if (tz.startsWith('Asia')) region = '🌏 Asia';
+          else if (tz.startsWith('Africa')) region = '🌍 África';
+        } catch (e) {}
+
+        const iconos = ['👻', '🤖', '💠', '🐉', '🛸', '👁️‍🗨️', '⚡', '🔮', '🦾', '🌌', '❄️', '🔷', '🛰️', '🛡️', '☄️', '🧬', '👾', '🦅', '💠', '🌀'];
+
+        async function enviarLatidoMenu() {
+          const usuarioActual = window.usuarioActivo || localStorage.getItem('pixelgames_session') || user;
+          let avatar = '👻';
+          let isVip = false;
+          try {
+            const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+            const u = users[usuarioActual] || {};
+            if (u.espirituEquipado === 'espiritu_151') avatar = '👑';
+            else if (u.espirituEquipado) {
+              const n = parseInt(u.espirituEquipado.replace('espiritu_', ''), 10);
+              if (!isNaN(n)) avatar = iconos[(n * 7) % iconos.length];
+            }
+            if (Array.isArray(u.pases)) isVip = u.pases.length > 0;
+            else if (u.pases && typeof u.pases === 'object') isVip = Object.values(u.pases).some(Boolean);
+          } catch (e) {}
+
+          await setDoc(doc(db, 'pixelgames_online_players', sessionId), {
+            sessionId,
+            username: usuarioActual,
+            avatar,
+            region,
+            activity: '🎮 En el Menú Principal',
+            isVip,
+            lastSeen: Date.now()
+          });
+        }
+
+        await enviarLatidoMenu();
+        setInterval(enviarLatidoMenu, 10000);
+
+        const desconectarMenu = () => {
+          deleteDoc(doc(db, 'pixelgames_online_players', sessionId)).catch(() => {});
+        };
+        window.addEventListener('beforeunload', desconectarMenu);
+        window.addEventListener('pagehide', desconectarMenu);
+      } catch (err) {
+        console.error('Error registrando presencia online en juegos.html:', err);
+      }
+    })();
+  </script>
+
   <script>
     // ==========================================
     // 0. FONDO FUTURISTA ANIMADO (NODOS AZULES Y GRISES)
@@ -839,7 +917,8 @@
       return 'Invitado';
     }
 
-    let usuarioActivo = detectarUsuarioSesion();
+    var usuarioActivo = detectarUsuarioSesion();
+    window.usuarioActivo = usuarioActivo;
     try {
       localStorage.setItem('pixelgames_session', usuarioActivo);
     } catch (e) {}
@@ -959,6 +1038,17 @@
       const actualizado = detectarUsuarioSesion();
       if (actualizado !== usuarioActivo) {
         usuarioActivo = actualizado;
+        window.usuarioActivo = usuarioActivo;
+        asegurarPerfilUsuario(usuarioActivo);
+      }
+      actualizarHUDUsuario();
+    });
+
+    window.addEventListener('focus', () => {
+      const actualizado = detectarUsuarioSesion();
+      if (actualizado !== usuarioActivo) {
+        usuarioActivo = actualizado;
+        window.usuarioActivo = usuarioActivo;
         asegurarPerfilUsuario(usuarioActivo);
       }
       actualizarHUDUsuario();
