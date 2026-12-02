@@ -29,6 +29,133 @@
       padding: 28px 0 50px;
       position: relative;
       overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+
+    /* =====================================================================
+       TEMA DORADO VIP (ACTIVO CON PASE COLECCIONISTA DORADO O FUNDADOR SUPREMO)
+       ===================================================================== */
+    body.gold-vip-theme {
+      background: radial-gradient(circle at 50% 15%, #3d2803 0%, #170f02 58%, #070501 100%);
+    }
+
+    body.gold-vip-theme .cyber-grid-overlay {
+      background-image: 
+        linear-gradient(to right, rgba(255, 215, 0, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.06) 1px, transparent 1px);
+    }
+
+    body.gold-vip-theme .hud-scanner-line {
+      background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.7), rgba(245, 158, 11, 0.5), transparent);
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.75);
+    }
+
+    body.gold-vip-theme .shop-container {
+      background: linear-gradient(160deg, rgba(16, 12, 4, 0.95), rgba(34, 24, 6, 0.93));
+      border-color: #ffd700;
+      border-top: 3px solid #ffd700;
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.35), inset 0 0 28px rgba(212, 175, 55, 0.18);
+    }
+
+    body.gold-vip-theme .shop-header-bar {
+      border-bottom-color: #785308;
+    }
+
+    body.gold-vip-theme .shop-title {
+      color: #ffd700;
+      text-shadow: 0 0 16px rgba(255, 215, 0, 0.85);
+    }
+
+    body.gold-vip-theme .user-pill {
+      background: rgba(24, 17, 4, 0.95);
+      border-color: #ffd700;
+      color: #ffd700;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+    }
+
+    body.gold-vip-theme .holo-viewer-panel {
+      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.28), rgba(10, 7, 2, 0.97) 75%);
+      border-color: #ffd700;
+      box-shadow: inset 0 0 35px rgba(255, 215, 0, 0.22);
+    }
+
+    body.gold-vip-theme .holo-ring-outer {
+      border-color: rgba(255, 215, 0, 0.75);
+    }
+
+    body.gold-vip-theme .holo-ring-inner {
+      border-color: rgba(217, 119, 6, 0.45);
+      border-top-color: #ffd700;
+      border-bottom-color: #ffd700;
+    }
+
+    body.gold-vip-theme .holo-pedestal {
+      background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.85) 0%, rgba(212, 175, 55, 0.2) 65%, transparent 100%);
+      box-shadow: 0 0 28px #ffd700;
+    }
+
+    body.gold-vip-theme .holo-beam {
+      background: linear-gradient(to top, rgba(255, 215, 0, 0.28), transparent);
+    }
+
+    body.gold-vip-theme .stat-cell {
+      background: rgba(20, 15, 5, 0.88);
+      border-color: #785308;
+    }
+
+    body.gold-vip-theme .stat-val {
+      color: #ffd700;
+    }
+
+    body.gold-vip-theme .stat-bar-fill {
+      background: linear-gradient(90deg, #b45309, #ffd700);
+      box-shadow: 0 0 10px #ffd700;
+    }
+
+    body.gold-vip-theme .btn-continuar {
+      background: linear-gradient(180deg, #ffd700, #b45309);
+      color: #090601;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.55);
+    }
+
+    body.gold-vip-theme .shop-search-input {
+      border-color: #ffd700;
+      background: rgba(14, 10, 3, 0.92);
+    }
+
+    body.gold-vip-theme .shop-filter-select {
+      border-color: #92650a;
+      background: rgba(22, 16, 4, 0.95);
+      color: #ffd700;
+    }
+
+    body.gold-vip-theme .spirit-row-card {
+      background: rgba(20, 15, 5, 0.88);
+      border-color: #6b4906;
+    }
+
+    body.gold-vip-theme .spirit-row-card:hover {
+      border-color: #facc15;
+      background: rgba(38, 28, 8, 0.92);
+    }
+
+    body.gold-vip-theme .spirit-row-card.selected {
+      border-color: #ffd700;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.32), rgba(20, 15, 5, 0.96));
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.38);
+    }
+
+    body.gold-vip-theme .price-owned {
+      background: rgba(255, 215, 0, 0.18);
+      border-color: #ffd700;
+      color: #ffd700;
+    }
+
+    body.gold-vip-theme #toast-msg {
+      background: rgba(20, 15, 4, 0.97);
+      border-color: #ffd700;
+      color: #fef08a;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.65);
     }
 
     /* CANVAS FONDO FUTURISTA EN MOVIMIENTO */
@@ -142,6 +269,25 @@
       font-weight: bold;
       font-size: 14px;
       box-shadow: 0 0 14px rgba(255, 215, 0, 0.25);
+    }
+
+    .shop-balance-pill.infinite-vip {
+      background: linear-gradient(135deg, #2a1d04, #0a0804);
+      border: 1px solid #ffd700;
+      color: #ffe659;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.95);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.45);
+    }
+
+    .vip-gold-badge {
+      background: linear-gradient(135deg, #3b2703, #1a1204);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 11px;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.4);
     }
 
     .btn-volver-menu {
@@ -409,6 +555,11 @@
       box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
     }
 
+    .spirit-row-card.vip-151 {
+      border: 1.5px solid #ffd700;
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(22, 16, 4, 0.96));
+    }
+
     .spirit-row-left {
       display: flex;
       align-items: center;
@@ -444,6 +595,13 @@
       color: #00e5ff;
     }
 
+    .price-discount-old {
+      text-decoration: line-through;
+      color: #94a3b8;
+      font-size: 10px;
+      margin-right: 4px;
+    }
+
     /* NOTIFICACIÓN TOAST FLOTANTE */
     #toast-msg {
       position: fixed;
@@ -476,12 +634,13 @@
   <div class="shop-container">
     <div class="shop-header-bar">
       <div>
-        <h1 class="shop-title">👻 LABORATORIO & TIENDA DE 150 ESPÍRITUS</h1>
-        <span class="shop-subtitle">Inspecciona las 150 entidades en el visor holográfico y adquiere compañeros de élite</span>
+        <h1 class="shop-title" id="shop-main-title">👻 LABORATORIO & TIENDA DE 150 ESPÍRITUS</h1>
+        <span class="shop-subtitle" id="shop-main-subtitle">Inspecciona las 150 entidades en el visor holográfico y adquiere compañeros de élite</span>
       </div>
       <div class="hud-right-group">
         <div class="user-pill" id="user-display">👤 Usuario: Invitado</div>
-        <div class="shop-balance-pill" id="shop-balance-display">🪙 150.000 Pixelmonedas</div>
+        <div class="shop-balance-pill" id="shop-balance-display">🪙 5.000 Pixelmonedas</div>
+        <div class="vip-gold-badge" id="vip-gold-badge" style="display:none;">👑 COLECCIONISTA DORADO (-80% + #151)</div>
         <button class="btn-volver-menu" onclick="volverMenuJuegos()">⬅ VOLVER AL MENÚ</button>
       </div>
     </div>
@@ -529,12 +688,12 @@
         </button>
       </div>
 
-      <!-- CATÁLOGO DERECHO DE 150 ESPÍRITUS -->
+      <!-- CATÁLOGO DERECHO DE ESPÍRITUS -->
       <div>
         <div class="shop-controls-bar">
-          <input type="text" id="shop-search-input" class="shop-search-input" placeholder="Buscar por nombre o # (1-150)..." oninput="renderizarListaEspiritus()">
+          <input type="text" id="shop-search-input" class="shop-search-input" placeholder="Buscar por nombre o #..." oninput="renderizarListaEspiritus()">
           <select id="shop-filter-select" class="shop-filter-select" onchange="renderizarListaEspiritus()">
-            <option value="ALL">Todos (150)</option>
+            <option value="ALL">Todos</option>
             <option value="OWNED">En Propiedad</option>
             <option value="AVAILABLE">Disponibles</option>
             <option value="Común Cyber">Común Cyber</option>
@@ -543,6 +702,7 @@
             <option value="Legendario Cuántico">Legendario Cuántico</option>
             <option value="Mítico Singularidad">Mítico Singularidad</option>
             <option value="Celestial Omega">Celestial Omega</option>
+            <option value="Exclusivo VIP Dorado" id="opt-vip-dorado" style="display:none;">Exclusivo VIP Dorado</option>
           </select>
         </div>
         <div style="font-size: 11px; color: #94a3b8; margin-bottom: 8px; display: flex; justify-content: space-between;">
@@ -559,8 +719,10 @@
 
   <script>
     // ==========================================
-    // 0. FONDO FUTURISTA ANIMADO
+    // 0. FONDO FUTURISTA ANIMADO (CAMBIA A DORADO CON EL PASE VIP)
     // ==========================================
+    let isGoldThemeGlobal = false;
+
     (function initFuturisticBg() {
       const canvas = document.getElementById('bg-futuristic');
       if (!canvas) return;
@@ -582,7 +744,7 @@
           vx: (Math.random() - 0.5) * 0.7,
           vy: (Math.random() - 0.5) * 0.7,
           size: Math.random() * 2.2 + 1,
-          isCyan: Math.random() > 0.35
+          isPrimary: Math.random() > 0.35
         });
       }
 
@@ -597,7 +759,11 @@
 
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = p.isCyan ? 'rgba(0, 229, 255, 0.75)' : 'rgba(148, 163, 184, 0.6)';
+          if (isGoldThemeGlobal) {
+            ctx.fillStyle = p.isPrimary ? 'rgba(255, 215, 0, 0.85)' : 'rgba(217, 119, 6, 0.65)';
+          } else {
+            ctx.fillStyle = p.isPrimary ? 'rgba(0, 229, 255, 0.75)' : 'rgba(148, 163, 184, 0.6)';
+          }
           ctx.fill();
 
           for (let j = i + 1; j < particles.length; j++) {
@@ -607,8 +773,12 @@
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);
-              const alpha = (1 - dist / 135) * 0.25;
-              ctx.strokeStyle = p.isCyan ? `rgba(0, 229, 255, ${alpha})` : `rgba(148, 163, 184, ${alpha})`;
+              const alpha = (1 - dist / 135) * 0.28;
+              if (isGoldThemeGlobal) {
+                ctx.strokeStyle = p.isPrimary ? `rgba(255, 215, 0, ${alpha})` : `rgba(217, 119, 6, ${alpha})`;
+              } else {
+                ctx.strokeStyle = p.isPrimary ? `rgba(0, 229, 255, ${alpha})` : `rgba(148, 163, 184, ${alpha})`;
+              }
               ctx.lineWidth = 1;
               ctx.stroke();
             }
@@ -620,7 +790,7 @@
     })();
 
     // ==========================================
-    // 1. GESTIÓN DE SESIÓN Y DATOS DE USUARIO
+    // 1. GESTIÓN DE SESIÓN, PASES VIP Y DATOS DE USUARIO
     // ==========================================
     function detectarUsuarioSesion() {
       const params = new URLSearchParams(window.location.search);
@@ -639,8 +809,16 @@
         try {
           valor = localStorage.getItem(clave) || sessionStorage.getItem(clave);
         } catch (e) {}
-        if (valor && valor.trim() !== '' && valor !== 'polmega_95' && valor !== 'Invitado') {
-          return valor.trim();
+        if (valor && valor.trim() !== '' && valor !== 'Invitado') {
+          try {
+            const parsed = JSON.parse(valor);
+            if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
+            if (parsed && (parsed.username || parsed.nombre || parsed.user)) {
+              return (parsed.username || parsed.nombre || parsed.user).trim();
+            }
+          } catch (e) {
+            return valor.trim();
+          }
         }
       }
       return 'Invitado';
@@ -662,31 +840,59 @@
       } catch (e) {}
     }
 
+    function tienePaseVIP(u, idPase) {
+      if (!u || !u.pases) return false;
+      if (Array.isArray(u.pases)) {
+        return u.pases.includes(idPase) || u.pases.includes('fundador_supremo');
+      }
+      if (typeof u.pases === 'object') {
+        return Boolean(u.pases[idPase] || u.pases.fundador_supremo);
+      }
+      return false;
+    }
+
     function asegurarPerfilUsuario(nombre) {
       const usuarios = obtenerUsuarios();
       if (!usuarios[nombre]) {
         usuarios[nombre] = {
-          coins: 150000,
+          coins: 5000,
+          monedas: 5000,
           espiritusComprados: ['espiritu_001'],
           espirituEquipado: 'espiritu_001',
-          logrosObtenidos: ['bienvenida', 'millonario'],
+          pases: {},
+          logrosObtenidos: ['bienvenida'],
           logrosReclamados: [],
           amigos: ['Aether_X', 'Vortex_77', 'NeonPilot', 'Krono_Z'],
           ruletaUsada: false
         };
-        guardarUsuarios(usuarios);
       }
+      if (!Array.isArray(usuarios[nombre].espiritusComprados)) {
+        usuarios[nombre].espiritusComprados = ['espiritu_001'];
+      }
+      // Si tiene Pase Coleccionista Dorado o Fundador Supremo, desbloquea gratis el Espíritu N.º 151
+      if (tienePaseVIP(usuarios[nombre], 'coleccionista_dorado') && !usuarios[nombre].espiritu151Entregado) {
+        if (!usuarios[nombre].espiritusComprados.includes('espiritu_151')) {
+          usuarios[nombre].espiritusComprados.push('espiritu_151');
+        }
+        usuarios[nombre].espiritu151Entregado = true;
+      }
+      guardarUsuarios(usuarios);
     }
     asegurarPerfilUsuario(usuarioActivo);
 
     function volverMenuJuegos() {
+      const url = window.location.href;
+      if (url.startsWith('blob:') || url.startsWith('about:') || url.startsWith('srcdoc')) {
+        mostrarToast('En tu carpeta/web local volverá a juegos.html?user=' + encodeURIComponent(usuarioActivo));
+        return;
+      }
       window.location.href = 'juegos.html?user=' + encodeURIComponent(usuarioActivo);
     }
 
     // ==========================================
-    // 2. GENERADOR DE 150 ESPÍRITUS Y VISOR HOLOGRÁFICO
+    // 2. GENERADOR DE 150 ESPÍRITUS + #151 VIP DORADO
     // ==========================================
-    const catalogoEspiritus = (function generar150Espiritus() {
+    const catalogoEspiritusBase = (function generar150Espiritus() {
       const prefijos = [
         'Espectro', 'Titán', 'Fantasma', 'Centinela', 'Orbe',
         'Dragón', 'Entidad', 'Núcleo', 'Valkiria', 'Sombra',
@@ -733,7 +939,7 @@
           icono: icono,
           rareza: tier.nombre,
           glow: tier.glow,
-          precio: precio,
+          precioOriginal: precio,
           poder: i === 150 ? '∞ INFINITO' : `${(i * 6200 + 2200).toLocaleString('es-ES')} MW`,
           vel: i >= 140 ? 'HIPERESPACIO' : `MACH ${(3.5 + i * 0.18).toFixed(1)}`,
           escudo: `${Math.min(100, 91.5 + i * 0.056).toFixed(1)}%`,
@@ -746,15 +952,99 @@
       return lista;
     })();
 
-    let espirituSeleccionadoVisor = catalogoEspiritus[0];
+    const espiritu151Vip = {
+      id: 'espiritu_151',
+      numero: 151,
+      numStr: '#151',
+      nombre: 'Soberano Áureo-151',
+      icono: '👑',
+      rareza: 'Exclusivo VIP Dorado',
+      glow: '#ffd700',
+      precioOriginal: 0,
+      poder: '∞ ORO SUPREMO',
+      vel: 'VELOCIDAD LUZ',
+      escudo: '100.0% DIVINO',
+      pctPoder: 100,
+      pctVel: 100,
+      pctEscudo: 100,
+      desc: 'Entidad imperial #151 exclusiva del Pase Coleccionista Dorado. Desbloqueada gratis en tu cuenta y comerciable en la Guardería Global.'
+    };
+
+    function obtenerCatalogoActual() {
+      const u = obtenerUsuarios()[usuarioActivo] || {};
+      const esColeccionistaDorado = tienePaseVIP(u, 'coleccionista_dorado');
+      const lista = catalogoEspiritusBase.map(esp => {
+        // Rebaja masiva del 80% en todos los espíritus si tiene Pase Coleccionista Dorado
+        const precioFinal = esColeccionistaDorado
+          ? Math.max(500, Math.round((esp.precioOriginal * 0.20) / 100) * 100)
+          : esp.precioOriginal;
+        return {
+          ...esp,
+          precio: precioFinal
+        };
+      });
+
+      if (esColeccionistaDorado) {
+        lista.push({
+          ...espiritu151Vip,
+          precio: 0
+        });
+      }
+      return lista;
+    }
+
+    let espirituSeleccionadoId = 'espiritu_001';
+
+    function obtenerEspirituSeleccionado() {
+      const cat = obtenerCatalogoActual();
+      return cat.find(e => e.id === espirituSeleccionadoId) || cat[0];
+    }
+
+    function aplicarTemaVIP() {
+      asegurarPerfilUsuario(usuarioActivo);
+      const u = obtenerUsuarios()[usuarioActivo] || {};
+      const esColeccionistaDorado = tienePaseVIP(u, 'coleccionista_dorado');
+      isGoldThemeGlobal = esColeccionistaDorado;
+
+      const badge = document.getElementById('vip-gold-badge');
+      const opt151 = document.getElementById('opt-vip-dorado');
+      const titleEl = document.getElementById('shop-main-title');
+      const subEl = document.getElementById('shop-main-subtitle');
+      const searchInput = document.getElementById('shop-search-input');
+
+      if (esColeccionistaDorado) {
+        document.body.classList.add('gold-vip-theme');
+        if (badge) badge.style.display = 'inline-block';
+        if (opt151) opt151.style.display = 'block';
+        if (titleEl) titleEl.innerText = '👑 LABORATORIO VIP DORADO • 151 ESPÍRITUS';
+        if (subEl) subEl.innerText = 'Tema Dorado VIP activo • Rebaja masiva (-80%) en todo el catálogo + Espíritu Exclusivo #151 incluido';
+        if (searchInput) searchInput.placeholder = 'Buscar por nombre o # (1-151)...';
+      } else {
+        document.body.classList.remove('gold-vip-theme');
+        if (badge) badge.style.display = 'none';
+        if (opt151) opt151.style.display = 'none';
+        if (titleEl) titleEl.innerText = '👻 LABORATORIO & TIENDA DE 150 ESPÍRITUS';
+        if (subEl) subEl.innerText = 'Inspecciona las 150 entidades en el visor holográfico y adquiere compañeros de élite';
+        if (searchInput) searchInput.placeholder = 'Buscar por nombre o # (1-150)...';
+      }
+    }
 
     function actualizarHUDUsuario() {
+      aplicarTemaVIP();
       const u = obtenerUsuarios()[usuarioActivo] || {};
-      const saldo = u.coins || 0;
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const saldo = Number(u.coins ?? u.monedas ?? 0);
+
       document.getElementById('user-display').innerText = `👤 Usuario: ${usuarioActivo}`;
-      document.getElementById('shop-balance-display').innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+      const balEl = document.getElementById('shop-balance-display');
+      if (esInfinito) {
+        balEl.innerText = '🪙 ∞ Pixelmonedas';
+        balEl.classList.add('infinite-vip');
+      } else {
+        balEl.innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+        balEl.classList.remove('infinite-vip');
+      }
     }
-    actualizarHUDUsuario();
 
     function mostrarToast(texto) {
       const toast = document.getElementById('toast-msg');
@@ -768,13 +1058,16 @@
     }
 
     function renderizarListaEspiritus() {
+      const catalogo = obtenerCatalogoActual();
       const listaEl = document.getElementById('spirit-catalog-list');
       const query = (document.getElementById('shop-search-input')?.value || '').trim().toLowerCase();
       const filtro = document.getElementById('shop-filter-select')?.value || 'ALL';
       const u = obtenerUsuarios()[usuarioActivo] || { espiritusComprados: [], espirituEquipado: null };
       const comprados = u.espiritusComprados || [];
+      const esColeccionistaDorado = tienePaseVIP(u, 'coleccionista_dorado');
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
 
-      const filtrados = catalogoEspiritus.filter(esp => {
+      const filtrados = catalogo.filter(esp => {
         const coincideTexto = esp.nombre.toLowerCase().includes(query) ||
                               esp.numStr.toLowerCase().includes(query) ||
                               String(esp.numero) === query;
@@ -786,7 +1079,7 @@
       });
 
       const countLabel = document.getElementById('shop-count-label');
-      if (countLabel) countLabel.innerText = `Mostrando ${filtrados.length} / 150`;
+      if (countLabel) countLabel.innerText = `Mostrando ${filtrados.length} / ${catalogo.length}`;
 
       listaEl.innerHTML = '';
       if (filtrados.length === 0) {
@@ -797,17 +1090,26 @@
       filtrados.forEach(esp => {
         const esPropiedad = comprados.includes(esp.id);
         const esEquipado = u.espirituEquipado === esp.id;
-        const seleccionado = espirituSeleccionadoVisor && espirituSeleccionadoVisor.id === esp.id;
+        const seleccionado = espirituSeleccionadoId === esp.id;
 
         const row = document.createElement('div');
-        row.className = `spirit-row-card ${seleccionado ? 'selected' : ''}`;
+        row.className = `spirit-row-card ${seleccionado ? 'selected' : ''} ${esp.id === 'espiritu_151' ? 'vip-151' : ''}`;
         row.onclick = () => {
-          espirituSeleccionadoVisor = esp;
+          espirituSeleccionadoId = esp.id;
           actualizarVisorEspiritu(esp);
           renderizarListaEspiritus();
         };
 
-        let badgeHtml = `<span class="spirit-price-badge price-expensive">${esp.precio.toLocaleString('es-ES')} 🪙</span>`;
+        let precioTexto = `${esp.precio.toLocaleString('es-ES')} 🪙`;
+        if (esInfinito) {
+          precioTexto = 'GRATIS (∞)';
+        } else if (esColeccionistaDorado && esp.precioOriginal > esp.precio) {
+          precioTexto = `<span class="price-discount-old">${esp.precioOriginal.toLocaleString('es-ES')}</span>${esp.precio.toLocaleString('es-ES')} 🪙`;
+        } else if (esp.precio === 0) {
+          precioTexto = 'GRATIS VIP 👑';
+        }
+
+        let badgeHtml = `<span class="spirit-price-badge price-expensive">${precioTexto}</span>`;
         if (esEquipado) {
           badgeHtml = `<span class="spirit-price-badge price-owned">★ EQUIPADO</span>`;
         } else if (esPropiedad) {
@@ -829,10 +1131,12 @@
     }
 
     function actualizarVisorEspiritu(esp) {
-      if (!esp) return;
+      if (!esp) esp = obtenerEspirituSeleccionado();
       const u = obtenerUsuarios()[usuarioActivo] || { espiritusComprados: [], espirituEquipado: null };
       const esPropiedad = (u.espiritusComprados || []).includes(esp.id);
       const esEquipado = u.espirituEquipado === esp.id;
+      const esColeccionistaDorado = tienePaseVIP(u, 'coleccionista_dorado');
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
 
       document.getElementById('visor-rareza').innerText = `${esp.numStr} • ${esp.rareza.toUpperCase()}`;
       document.getElementById('visor-rareza').style.borderColor = esp.glow;
@@ -847,7 +1151,17 @@
       document.getElementById('visor-poder').innerText = esp.poder;
       document.getElementById('visor-vel').innerText = esp.vel;
       document.getElementById('visor-sinc').innerText = esp.escudo;
-      document.getElementById('visor-precio').innerText = `${esp.precio.toLocaleString('es-ES')} 🪙`;
+
+      const visorPrecioEl = document.getElementById('visor-precio');
+      if (esInfinito) {
+        visorPrecioEl.innerHTML = 'GRATIS (∞)';
+      } else if (esColeccionistaDorado && esp.precioOriginal > esp.precio) {
+        visorPrecioEl.innerHTML = `<span style="text-decoration:line-through; color:#94a3b8; font-size:10px;">${esp.precioOriginal.toLocaleString('es-ES')}</span> ${esp.precio.toLocaleString('es-ES')} 🪙 (-80%)`;
+      } else if (esp.precio === 0) {
+        visorPrecioEl.innerText = 'GRATIS VIP 👑';
+      } else {
+        visorPrecioEl.innerText = `${esp.precio.toLocaleString('es-ES')} 🪙`;
+      }
 
       document.getElementById('bar-poder').style.width = `${esp.pctPoder}%`;
       document.getElementById('bar-vel').style.width = `${esp.pctVel}%`;
@@ -861,17 +1175,19 @@
         btn.innerText = '⚡ EQUIPAR EN PERFIL';
         btn.className = 'action-btn btn-continuar';
       } else {
-        btn.innerText = `🛒 ADQUIRIR ESPÍRITU (${esp.precio.toLocaleString('es-ES')} 🪙)`;
+        const costeBtn = esInfinito ? 'GRATIS ∞' : (esp.precio === 0 ? 'GRATIS VIP' : `${esp.precio.toLocaleString('es-ES')} 🪙`);
+        btn.innerText = `🛒 ADQUIRIR ESPÍRITU (${costeBtn})`;
         btn.className = 'action-btn btn-continuar';
       }
     }
 
     function ejecutarAccionVisor() {
-      const esp = espirituSeleccionadoVisor;
+      const esp = obtenerEspirituSeleccionado();
       if (!esp) return;
       const allUsers = obtenerUsuarios();
       const u = allUsers[usuarioActivo];
       if (!u.espiritusComprados) u.espiritusComprados = [];
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
 
       if (u.espirituEquipado === esp.id) {
         u.espirituEquipado = null;
@@ -893,13 +1209,17 @@
         return;
       }
 
-      if ((u.coins || 0) < esp.precio) {
-        const faltan = esp.precio - (u.coins || 0);
+      const saldoActual = Number(u.coins ?? u.monedas ?? 0);
+      if (!esInfinito && saldoActual < esp.precio) {
+        const faltan = esp.precio - saldoActual;
         mostrarToast(`❌ Saldo insuficiente. Faltan ${faltan.toLocaleString('es-ES')} Pixelmonedas`);
         return;
       }
 
-      u.coins -= esp.precio;
+      if (!esInfinito) {
+        u.coins = saldoActual - esp.precio;
+        u.monedas = u.coins;
+      }
       u.espiritusComprados.push(esp.id);
       u.espirituEquipado = esp.id;
       guardarUsuarios(allUsers);
@@ -909,9 +1229,23 @@
       mostrarToast(`🎉 ¡Has adquirido y equipado a ${esp.nombre}!`);
     }
 
+    // Sincronizar automáticamente si compras un Pase VIP en otra pestaña
+    window.addEventListener('storage', () => {
+      actualizarHUDUsuario();
+      renderizarListaEspiritus();
+      actualizarVisorEspiritu(obtenerEspirituSeleccionado());
+    });
+
+    window.addEventListener('focus', () => {
+      actualizarHUDUsuario();
+      renderizarListaEspiritus();
+      actualizarVisorEspiritu(obtenerEspirituSeleccionado());
+    });
+
     // Inicializar tienda al cargar la página
+    actualizarHUDUsuario();
     renderizarListaEspiritus();
-    actualizarVisorEspiritu(espirituSeleccionadoVisor);
+    actualizarVisorEspiritu(obtenerEspirituSeleccionado());
   </script>
 </body>
 </html>
