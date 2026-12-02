@@ -631,10 +631,10 @@
       <div class="coins-tag" id="coins-display">🪙 5.000 Pixelmonedas</div>
       <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
       <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
-      <button class="hud-btn btn-ruleta" onclick="abrirRuleta()">🎡 PIXELRULETA</button>
+      <button class="hud-btn btn-ruleta" onclick="abrirPaginaRuleta()">🎡 PIXELRULETA</button>
       <button class="hud-btn btn-guarderia" onclick="abrirPaginaGuarderia()">🏡 GUARDERÍA</button>
       <button class="hud-btn" onclick="abrirModalLogros()">🏆 LOGROS</button>
-      <button class="hud-btn" onclick="abrirModalAmigos()">👥 AMIGOS</button>
+      <button class="hud-btn" onclick="abrirPaginaAmigos()">👥 AMIGOS</button>
       <button class="hud-btn btn-cambiar-usuario" onclick="cerrarSesionUsuario()">🔄 SESIÓN</button>
       
       <div class="search-box">
@@ -1047,6 +1047,18 @@
       guardarEstadoActualUsuario();
       const destino = 'guarderia.html?user=' + encodeURIComponent(usuarioActivo);
       navegarSeguro(destino, `🏡 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
+
+    function abrirPaginaRuleta() {
+      guardarEstadoActualUsuario();
+      const destino = 'pixelruleta.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🎡 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
+
+    function abrirPaginaAmigos() {
+      guardarEstadoActualUsuario();
+      const destino = 'amigos.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `👥 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
     }
 
     function mostrarToast(texto) {
