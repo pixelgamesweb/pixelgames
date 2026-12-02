@@ -1,1 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PIXEL GAMES - Jugadores Online en Vivo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
+    :root {
+      --bg-deep: #04070d;
+      --bg-panel: rgba(15, 23, 42, 0.85);
+      --slate-dark: #1e293b;
+      --slate-mid: #475569;
+      --slate-light: #94a3b8;
+      --cyan-neon: #00e5ff;
+      --cyan-deep: #0284c7;
+      --gold-neon: #ffd700;
+      --green-neon: #00ff88;
+      --red-neon: #ff4757;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 15%, #0c192c 0%, #050912 60%, #020408 100%);
+      color: #f8fafc;
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 0 50px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #bg-futuristic {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cyber-grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 0;
+      pointer-events: none;
+      animation: gridDrift 25s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+
+    .hud-scanner-line {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.5), rgba(148, 163, 184, 0.4), transparent);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+      z-index: 1;
+      pointer-events: none;
+      animation: scanVertical 8s ease-in-out infinite;
+    }
+
+    @keyframes scanVertical {
+      0%, 100% { top: 0%; opacity: 0.2; }
+      50% { top: 100%; opacity: 0.8; }
+    }
+
+    .main-container {
+      position: relative;
+      z-index: 2;
+      width: 94%;
+      max-width: 1120px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.92));
+      backdrop-filter: blur(12px);
+      border: 1px solid #00e5ff;
+      border-top: 3px solid #00e5ff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 0 45px rgba(0, 229, 255, 0.3), inset 0 0 24px rgba(2, 132, 199, 0.14);
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      color: #00e5ff;
+      font-size: clamp(20px, 3vw, 26px);
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .hud-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #00e5ff;
+      color: #00e5ff;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 12px;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+    }
+
+    .online-counter-pill {
+      background: rgba(0, 255, 136, 0.12);
+      border: 1px solid #00ff88;
+      color: #00ff88;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 12px;
+      box-shadow: 0 0 14px rgba(0, 255, 136, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 10px #00ff88;
+      animation: pulseLive 1.4s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.45; }
+    }
+
+    .btn-volver-menu {
+      background: linear-gradient(180deg, #475569, #334155);
+      border: 1px solid #94a3b8;
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-volver-menu:hover {
+      border-color: #00e5ff;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* BARRA DE ESTADO ACTUAL DEL JUGADOR */
+    .my-status-bar {
+      background: rgba(4, 7, 13, 0.85);
+      border: 1px solid #334155;
+      border-left: 3px solid #00ff88;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cyber-select, .cyber-input {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #00e5ff;
+      background: #04070d;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* PESTAÑAS */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #475569;
+      color: #94a3b8;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #00e5ff, #0284c7);
+      border-color: #00e5ff;
+      color: #04070d;
+      font-weight: 900;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* GRID DE JUGADORES ONLINE */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .player-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      border-top: 2px solid #00ff88;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .player-card:hover {
+      border-color: #00e5ff;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .player-card.is-me {
+      border-color: #00e5ff;
+      background: linear-gradient(160deg, rgba(2, 132, 199, 0.22), rgba(15, 23, 42, 0.95));
+    }
+
+    .player-card.is-vip {
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.22);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .player-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(4, 7, 13, 0.9);
+      border: 1px solid #00e5ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .player-activity {
+      font-size: 11px;
+      color: #00ff88;
+      margin-top: 3px;
+      font-weight: bold;
+    }
+
+    .player-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #94a3b8;
+      background: rgba(4, 7, 13, 0.7);
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #00e5ff, #0284c7);
+      color: #04070d;
+    }
+    .btn-cyan:hover { filter: brightness(1.15); }
+
+    .btn-dark {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    .btn-dark:hover { border-color: #00e5ff; color: #ffffff; }
+
+    .btn-friend-added {
+      background: rgba(0, 255, 136, 0.14);
+      border-color: #00ff88;
+      color: #00ff88;
+    }
+
+    /* CHAT EN VIVO GLOBAL */
+    .chat-box {
+      background: rgba(4, 7, 13, 0.9);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chat-msg {
+      background: rgba(15, 23, 42, 0.9);
+      border-left: 2px solid #00e5ff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .chat-msg-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #00e5ff;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    /* TOAST */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #00e5ff;
+      color: #f8fafc;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13px;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.6);
+      z-index: 300;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      text-align: center;
+    }
+    #toast-msg.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-futuristic"></canvas>
+  <div class="cyber-grid-overlay"></div>
+  <div class="hud-scanner-line"></div>
+
+  <div class="main-container">
+    <div class="header-bar">
+      <div>
+        <h1 class="page-title">👥 RED GLOBAL ONLINE EN VIVO</h1>
+        <span class="page-subtitle">Visualiza a todos los jugadores conectados en este instante en PIXEL GAMES</span>
+      </div>
+      <div class="hud-right-group">
+        <div class="user-pill" id="user-display">👤 Usuario: Invitado</div>
+        <div class="cloud-pill" id="cloud-status" style="background: rgba(2, 6, 15, 0.9); border: 1px solid #f59e0b; color: #fbbf24; padding: 7px 14px; border-radius: 6px; font-weight: bold; font-size: 12px;">🟡 CONECTANDO NUBE...</div>
+        <div class="online-counter-pill" id="online-count-badge">
+          <span class="pulse-dot"></span>
+          <span id="online-count-text">1 EN LÍNEA AHORA</span>
+        </div>
+        <button class="btn-volver-menu" onclick="volverMenuJuegos()">⬅ VOLVER AL MENÚ</button>
+      </div>
+    </div>
+
+    <!-- ESTADO EN VIVO DEL USUARIO ACTUAL -->
+    <div class="my-status-bar">
+      <div style="font-size: 12px;">
+        <span style="color: #00ff88; font-weight: bold;">● TU PRESENCIA ACTIVA:</span>
+        <span id="my-live-status-text" style="color: #e2e8f0;">En Red de Amigos Online</span>
+      </div>
+      <div class="status-controls">
+        <select id="select-my-activity" class="cyber-select" onchange="actualizarMiPresencia(true)">
+          <option value="👥 Explorando Red Online">👥 Explorando Red Online</option>
+          <option value="🎮 Buscando partida 1v1">🎮 Buscando partida 1v1</option>
+          <option value="⚽ Jugando Football Legends">⚽ Jugando Football Legends</option>
+          <option value="🌲 Sobreviviendo en WAHC2.0">🌲 Sobreviviendo en WAHC2.0</option>
+          <option value="🎡 Girando PixelRuleta">🎡 Girando PixelRuleta</option>
+          <option value="🏡 Intercambiando en Guardería">🏡 Intercambiando en Guardería</option>
+        </select>
+        <input type="text" id="search-online-input" class="cyber-input" placeholder="Buscar jugador online..." oninput="renderizarJugadoresOnline()">
+      </div>
+    </div>
+
+    <!-- PESTAÑAS -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="cambiarTab('todos-online', this)">🌐 TODOS EN LÍNEA AHORA</button>
+      <button class="tab-btn" onclick="cambiarTab('mis-amigos', this)">⭐ MIS AMIGOS</button>
+      <button class="tab-btn" onclick="cambiarTab('chat-global', this)">💬 CHAT EN VIVO</button>
+    </div>
+
+    <!-- TAB 1: TODOS LOS JUGADORES ONLINE EN ESTE MOMENTO -->
+    <div id="tab-todos-online" class="tab-panel active">
+      <div class="players-grid" id="online-players-grid"></div>
+    </div>
+
+    <!-- TAB 2: MIS AMIGOS GUARDADOS -->
+    <div id="tab-mis-amigos" class="tab-panel">
+      <div style="display: flex; gap: 8px; margin-bottom: 16px; max-width: 460px;">
+        <input type="text" id="input-nuevo-amigo" class="cyber-input" style="flex:1;" placeholder="Añadir por nombre de usuario..." onkeypress="if(event.key==='Enter') agregarAmigoManual()">
+        <button class="action-btn btn-cyan" style="flex: 0 0 auto; padding: 0 18px;" onclick="agregarAmigoManual()">+ AÑADIR</button>
+      </div>
+      <div class="players-grid" id="my-friends-grid"></div>
+    </div>
+
+    <!-- TAB 3: CHAT GLOBAL EN TIEMPO REAL -->
+    <div id="tab-chat-global" class="tab-panel">
+      <div class="chat-box" id="global-chat-messages"></div>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="chat-input" class="cyber-input" style="flex: 1;" maxlength="180" placeholder="Escribe un mensaje para todos los jugadores conectados..." onkeypress="if(event.key==='Enter') enviarMensajeChat()">
+        <button class="action-btn btn-cyan" style="flex: 0 0 auto; padding: 0 22px;" onclick="enviarMensajeChat()">📨 ENVIAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, addDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDET-AMM3w5BlJO9dfbjXi0tOSJP2tMa-I",
+      authDomain: "pixel-games-9604c.firebaseapp.com",
+      projectId: "pixel-games-9604c",
+      storageBucket: "pixel-games-9604c.firebasestorage.app",
+      messagingSenderId: "582863321983",
+      appId: "1:582863321983:web:1b0b757b57bc049698384a",
+      measurementId: "G-72HY7H51XT"
+    };
+
+    // ==========================================
+    // 0. FONDO FUTURISTA ANIMADO
+    // ==========================================
+    (function initFuturisticBg() {
+      const canvas = document.getElementById('bg-futuristic');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const count = Math.min(75, Math.floor((w * h) / 18000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          size: Math.random() * 2.2 + 1,
+          isCyan: Math.random() > 0.35
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.isCyan ? 'rgba(0, 229, 255, 0.75)' : 'rgba(148, 163, 184, 0.6)';
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              const alpha = (1 - dist / 135) * 0.25;
+              ctx.strokeStyle = p.isCyan ? `rgba(0, 229, 255, ${alpha})` : `rgba(148, 163, 184, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    // ==========================================
+    // 1. DETECCIÓN DE USUARIO Y DATOS LOCALES
+    // ==========================================
+    function detectarUsuarioSesion() {
+      const params = new URLSearchParams(window.location.search);
+      const userUrl = params.get('user') || params.get('usuario') || params.get('username');
+      if (userUrl && userUrl.trim() !== '') {
+        try {
+          localStorage.setItem('pixelgames_session', userUrl.trim());
+          sessionStorage.setItem('pixelgames_session', userUrl.trim());
+        } catch (e) {}
+        return userUrl.trim();
+      }
+
+      const claves = ['pixelgames_session', 'pixelgames_usuario', 'usuarioActivo', 'currentUser', 'username', 'usuario', 'user'];
+      for (const clave of claves) {
+        let valor = null;
+        try {
+          valor = localStorage.getItem(clave) || sessionStorage.getItem(clave);
+        } catch (e) {}
+        if (valor && valor.trim() !== '' && valor !== 'Invitado') {
+          try {
+            const parsed = JSON.parse(valor);
+            if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
+            if (parsed && (parsed.username || parsed.nombre || parsed.user)) {
+              return (parsed.username || parsed.nombre || parsed.user).trim();
+            }
+          } catch (e) {
+            return valor.trim();
+          }
+        }
+      }
+      return 'Invitado_' + Math.floor(100 + Math.random() * 900);
+    }
+
+    const usuarioActivo = detectarUsuarioSesion();
+    const sessionTabId = `${usuarioActivo}_${Math.random().toString(36).slice(2, 8)}`;
+
+    function detectarRegion() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (tz.startsWith('America')) return '🌎 América';
+        if (tz.startsWith('Europe')) return '🌍 Europa';
+        if (tz.startsWith('Australia') || tz.startsWith('Pacific')) return '🌏 Oceanía';
+        if (tz.startsWith('Asia')) return '🌏 Asia';
+        if (tz.startsWith('Africa')) return '🌍 África';
+      } catch (e) {}
+      return '🌐 Global';
+    }
+    const regionUsuario = detectarRegion();
+
+    function obtenerUsuarios() {
+      try {
+        return JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function guardarUsuarios(data) {
+      try {
+        localStorage.setItem('pixelgames_users', JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function tienePaseVIP(u) {
+      if (!u || !u.pases) return false;
+      if (Array.isArray(u.pases)) return u.pases.length > 0;
+      if (typeof u.pases === 'object') return Object.values(u.pases).some(Boolean);
+      return false;
+    }
+
+    const iconosEspiritus = [
+      '👻', '🤖', '💠', '🐉', '🛸', '👁️‍🗨️', '⚡', '🔮', '🦾', '🌌',
+      '❄️', '🔷', '🛰️', '🛡️', '☄️', '🧬', '👾', '🦅', '💠', '🌀'
+    ];
+
+    function obtenerIconoEspiritu(id) {
+      if (!id) return '👻';
+      if (id === 'espiritu_151') return '👑';
+      const num = parseInt(id.replace('espiritu_', ''), 10);
+      if (isNaN(num) || num < 1 || num > 151) return '👻';
+      return iconosEspiritus[(num * 7) % iconosEspiritus.length];
+    }
+
+    function asegurarPerfil() {
+      const users = obtenerUsuarios();
+      if (!users[usuarioActivo]) {
+        users[usuarioActivo] = {
+          coins: 5000,
+          monedas: 5000,
+          espiritusComprados: ['espiritu_001'],
+          espirituEquipado: 'espiritu_001',
+          pases: [],
+          amigos: []
+        };
+        guardarUsuarios(users);
+      } else if (!Array.isArray(users[usuarioActivo].amigos)) {
+        users[usuarioActivo].amigos = [];
+        guardarUsuarios(users);
+      }
+    }
+    asegurarPerfil();
+
+    const perfilActual = obtenerUsuarios()[usuarioActivo] || {};
+    const miAvatar = obtenerIconoEspiritu(perfilActual.espirituEquipado);
+    const soyVip = tienePaseVIP(perfilActual);
+
+    document.getElementById('user-display').innerText = `👤 ${usuarioActivo} (${regionUsuario})`;
+
+    window.mostrarToast = function(texto) {
+      const toast = document.getElementById('toast-msg');
+      if (!toast) return;
+      toast.innerText = texto;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    };
+
+    // ==========================================
+    // 2. PRESENCIA ONLINE EN TIEMPO REAL (NUBE + PESTAÑAS LOCALES)
+    // ==========================================
+    let db = null;
+    let isCloudReady = false;
+    let jugadoresOnlineNube = [];
+    let mensajesChatNube = [];
+    const ONLINE_TIMEOUT_MS = 35000; // 35 segundos sin latido = desconectado
+
+    // Canal local instantáneo entre pestañas del mismo navegador
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('pixelgames_online_presence') : null;
+    let jugadoresLocales = {};
+
+    function obtenerMisDatosPresencia() {
+      const actividad = document.getElementById('select-my-activity')?.value || '👥 Explorando Red Online';
+      return {
+        sessionId: sessionTabId,
+        username: usuarioActivo,
+        avatar: miAvatar,
+        region: regionUsuario,
+        activity: actividad,
+        isVip: soyVip,
+        lastSeen: Date.now()
+      };
+    }
+
+    window.actualizarMiPresencia = async function(notificar = false) {
+      const data = obtenerMisDatosPresencia();
+      document.getElementById('my-live-status-text').innerText = data.activity;
+
+      jugadoresLocales[sessionTabId] = data;
+      if (bc) {
+        bc.postMessage({ type: 'heartbeat', player: data });
+      }
+
+      if (isCloudReady && db) {
+        try {
+          await setDoc(doc(db, 'pixelgames_online_players', sessionTabId), data);
+        } catch (e) {}
+      }
+
+      renderizarJugadoresOnline();
+      if (notificar) {
+        mostrarToast(`🟢 Estado actualizado: ${data.activity}`);
+      }
+    };
+
+    async function marcarDesconexion() {
+      if (bc) {
+        bc.postMessage({ type: 'offline', sessionId: sessionTabId });
+      }
+      if (isCloudReady && db) {
+        try {
+          await deleteDoc(doc(db, 'pixelgames_online_players', sessionTabId));
+        } catch (e) {}
+      }
+    }
+
+    window.addEventListener('beforeunload', marcarDesconexion);
+    window.addEventListener('pagehide', marcarDesconexion);
+
+    if (bc) {
+      bc.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg) return;
+        if (msg.type === 'heartbeat' && msg.player) {
+          jugadoresLocales[msg.player.sessionId] = msg.player;
+          renderizarJugadoresOnline();
+        } else if (msg.type === 'offline' && msg.sessionId) {
+          delete jugadoresLocales[msg.sessionId];
+          renderizarJugadoresOnline();
+        } else if (msg.type === 'who_is_online') {
+          bc.postMessage({ type: 'heartbeat', player: obtenerMisDatosPresencia() });
+        }
+      };
+      bc.postMessage({ type: 'who_is_online' });
+    }
+
+    function obtenerListaConsolidadaOnline() {
+      const ahora = Date.now();
+      const mapaPorUsuario = new Map();
+
+      // 1. Añadir mi propia sesión actual siempre como activa
+      mapaPorUsuario.set(usuarioActivo, obtenerMisDatosPresencia());
+
+      // 2. Añadir sesiones de pestañas locales activas
+      Object.values(jugadoresLocales).forEach(p => {
+        if (p && p.username && (ahora - (p.lastSeen || 0)) < ONLINE_TIMEOUT_MS) {
+          const prev = mapaPorUsuario.get(p.username);
+          if (!prev || (p.lastSeen || 0) > (prev.lastSeen || 0)) {
+            mapaPorUsuario.set(p.username, p);
+          }
+        }
+      });
+
+      // 3. Añadir jugadores conectados desde Firebase Cloud en tiempo real
+      jugadoresOnlineNube.forEach(p => {
+        if (p && p.username && (ahora - (p.lastSeen || 0)) < ONLINE_TIMEOUT_MS) {
+          const prev = mapaPorUsuario.get(p.username);
+          if (!prev || (p.lastSeen || 0) > (prev.lastSeen || 0)) {
+            mapaPorUsuario.set(p.username, p);
+          }
+        }
+      });
+
+      return Array.from(mapaPorUsuario.values()).sort((a, b) => {
+        if (a.username === usuarioActivo) return -1;
+        if (b.username === usuarioActivo) return 1;
+        return a.username.localeCompare(b.username);
+      });
+    }
+
+    // ==========================================
+    // 3. RENDERIZADO DE JUGADORES ONLINE Y AMIGOS
+    // ==========================================
+    window.renderizarJugadoresOnline = function() {
+      const grid = document.getElementById('online-players-grid');
+      const countText = document.getElementById('online-count-text');
+      const query = (document.getElementById('search-online-input')?.value || '').trim().toLowerCase();
+
+      const todosOnline = obtenerListaConsolidadaOnline();
+      countText.innerText = `${todosOnline.length} ${todosOnline.length === 1 ? 'JUGADOR EN LÍNEA' : 'JUGADORES EN LÍNEA'}`;
+
+      const u = obtenerUsuarios()[usuarioActivo] || { amigos: [] };
+      const misAmigos = u.amigos || [];
+
+      const filtrados = todosOnline.filter(p =>
+        p.username.toLowerCase().includes(query) ||
+        (p.activity || '').toLowerCase().includes(query) ||
+        (p.region || '').toLowerCase().includes(query)
+      );
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:30px;">No se encontraron jugadores conectados con ese filtro.</div>`;
+      } else {
+        grid.innerHTML = filtrados.map(p => {
+          const esYo = p.username === usuarioActivo;
+          const esAmigo = misAmigos.includes(p.username);
+          const vipBadge = p.isVip ? `<span style="color:#ffd700; font-size:11px;">👑 VIP</span>` : '';
+          const yoBadge = esYo ? `<span style="background:rgba(0,229,255,0.2); border:1px solid #00e5ff; color:#00e5ff; font-size:10px; padding:1px 6px; border-radius:4px;">TÚ</span>` : '';
+
+          let botonesHtml = '';
+          if (esYo) {
+            botonesHtml = `<button class="action-btn btn-dark" disabled style="cursor:default;">🟢 CONECTADO COMO TÚ</button>`;
+          } else {
+            const btnAmigo = esAmigo
+              ? `<button class="action-btn btn-friend-added" onclick="alternarAmigo('${p.username}')">✔ AMIGO</button>`
+              : `<button class="action-btn btn-cyan" onclick="alternarAmigo('${p.username}')">+ AÑADIR AMIGO</button>`;
+            const btnSaludar = `<button class="action-btn btn-dark" onclick="saludarJugador('${p.username}')">👋 SALUDAR</button>`;
+            botonesHtml = btnAmigo + btnSaludar;
+          }
+
+          return `
+            <div class="player-card ${esYo ? 'is-me' : ''} ${p.isVip ? 'is-vip' : ''}">
+              <div class="player-top">
+                <div class="player-avatar">${p.avatar || '👻'}</div>
+                <div>
+                  <div class="player-name">${p.username} ${vipBadge} ${yoBadge}</div>
+                  <div class="player-activity">🟢 ${p.activity || 'En línea en PIXEL GAMES'}</div>
+                </div>
+              </div>
+              <div class="player-meta">
+                <span>${p.region || '🌐 Global'}</span>
+                <span style="color:#00ff88; font-weight:bold;">ACTIVO AHORA</span>
+              </div>
+              <div class="player-actions">
+                ${botonesHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderizarMisAmigos(todosOnline);
+    };
+
+    function renderizarMisAmigos(todosOnline) {
+      const friendsGrid = document.getElementById('my-friends-grid');
+      if (!friendsGrid) return;
+
+      const u = obtenerUsuarios()[usuarioActivo] || { amigos: [] };
+      const misAmigos = u.amigos || [];
+      const mapaOnline = new Map(todosOnline.map(p => [p.username, p]));
+
+      if (misAmigos.length === 0) {
+        friendsGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:30px;">Aún no tienes amigos guardados. ¡Añade a cualquiera que veas en la pestaña "TODOS EN LÍNEA AHORA"!</div>`;
+        return;
+      }
+
+      friendsGrid.innerHTML = misAmigos.map(nombreAmigo => {
+        const onlineData = mapaOnline.get(nombreAmigo);
+        const estaOnline = Boolean(onlineData);
+
+        return `
+          <div class="player-card" style="border-top-color: ${estaOnline ? '#00ff88' : '#475569'};">
+            <div class="player-top">
+              <div class="player-avatar" style="border-color: ${estaOnline ? '#00ff88' : '#475569'};">
+                ${estaOnline ? (onlineData.avatar || '👻') : '👤'}
+              </div>
+              <div>
+                <div class="player-name">${nombreAmigo}</div>
+                <div class="player-activity" style="color: ${estaOnline ? '#00ff88' : '#64748b'};">
+                  ${estaOnline ? `🟢 ${onlineData.activity}` : '⚫ Desconectado'}
+                </div>
+              </div>
+            </div>
+            <div class="player-meta">
+              <span>${estaOnline ? (onlineData.region || '🌐 Global') : 'Sin conexión'}</span>
+              <span style="color: ${estaOnline ? '#00ff88' : '#64748b'}; font-weight:bold;">
+                ${estaOnline ? 'EN LÍNEA' : 'OFFLINE'}
+              </span>
+            </div>
+            <div class="player-actions">
+              ${estaOnline ? `<button class="action-btn btn-cyan" onclick="saludarJugador('${nombreAmigo}')">👋 SALUDAR</button>` : ''}
+              <button class="action-btn btn-dark" onclick="alternarAmigo('${nombreAmigo}')">✖ ELIMINAR</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.alternarAmigo = function(nombre) {
+      if (!nombre || nombre === usuarioActivo) return;
+      const allUsers = obtenerUsuarios();
+      const amigos = allUsers[usuarioActivo].amigos || [];
+      const idx = amigos.indexOf(nombre);
+
+      if (idx === -1) {
+        amigos.push(nombre);
+        mostrarToast(`⭐ ${nombre} añadido a tus amigos`);
+      } else {
+        amigos.splice(idx, 1);
+        mostrarToast(`🗑️ ${nombre} eliminado de tus amigos`);
+      }
+      allUsers[usuarioActivo].amigos = amigos;
+      guardarUsuarios(allUsers);
+      renderizarJugadoresOnline();
+    };
+
+    window.agregarAmigoManual = function() {
+      const input = document.getElementById('input-nuevo-amigo');
+      const nombre = input.value.trim();
+      if (!nombre) return;
+      if (nombre === usuarioActivo) {
+        mostrarToast('⚠️ No puedes añadirte a ti mismo');
+        return;
+      }
+      const allUsers = obtenerUsuarios();
+      if (!allUsers[usuarioActivo].amigos.includes(nombre)) {
+        allUsers[usuarioActivo].amigos.push(nombre);
+        guardarUsuarios(allUsers);
+        mostrarToast(`⭐ ${nombre} añadido a tus amigos`);
+      } else {
+        mostrarToast(`ℹ️ ${nombre} ya está en tu lista`);
+      }
+      input.value = '';
+      renderizarJugadoresOnline();
+    };
+
+    // ==========================================
+    // 4. CHAT EN VIVO ENTRE CONECTADOS
+    // ==========================================
+    window.saludarJugador = async function(destino) {
+      const texto = `👋 ¡Hola ${destino}! ¿Jugamos una partida?`;
+      await publicarMensajeEnChat(texto);
+      mostrarToast(`👋 Saludo enviado a ${destino} en el Chat en Vivo`);
+    };
+
+    window.enviarMensajeChat = async function() {
+      const input = document.getElementById('chat-input');
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = '';
+      await publicarMensajeEnChat(texto);
+    };
+
+    async function publicarMensajeEnChat(texto) {
+      const msg = {
+        sender: usuarioActivo,
+        avatar: miAvatar,
+        text: texto,
+        timestamp: Date.now()
+      };
+
+      if (isCloudReady && db) {
+        try {
+          await addDoc(collection(db, 'pixelgames_global_chat'), msg);
+        } catch (e) {
+          mensajesChatNube.push(msg);
+          renderizarChat();
+        }
+      } else {
+        mensajesChatNube.push(msg);
+        renderizarChat();
+      }
+    }
+
+    function renderizarChat() {
+      const box = document.getElementById('global-chat-messages');
+      if (!box) return;
+
+      if (mensajesChatNube.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:#64748b; margin-top:110px;">Aún no hay mensajes. ¡Saluda a los jugadores que están en línea!</div>`;
+        return;
+      }
+
+      const recientes = mensajesChatNube.slice(-40);
+      box.innerHTML = recientes.map(m => {
+        const hora = new Date(m.timestamp || Date.now()).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="chat-msg">
+            <div class="chat-msg-header">
+              <span>${m.avatar || '👻'} ${m.sender}</span>
+              <span style="color:#64748b;">${hora}</span>
+            </div>
+            <div style="color:#f8fafc;">${m.text.replace(/</g, '&lt;')}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.cambiarTab = function(tabName, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+    };
+
+    window.volverMenuJuegos = function() {
+      marcarDesconexion();
+      const url = window.location.href;
+      if (url.startsWith('blob:') || url.startsWith('about:') || url.startsWith('srcdoc')) {
+        mostrarToast('En tu carpeta/web local volverá a juegos.html?user=' + encodeURIComponent(usuarioActivo));
+        return;
+      }
+      window.location.href = 'juegos.html?user=' + encodeURIComponent(usuarioActivo);
+    };
+
+    // ==========================================
+    // 5. CONEXIÓN FIREBASE CLOUD EN TIEMPO REAL
+    // ==========================================
+    async function iniciarRedOnline() {
+      const statusEl = document.getElementById('cloud-status');
+      await actualizarMiPresencia(false);
+      // Latido cada 10 segundos para mantener al jugador visible mientras siga dentro
+      setInterval(() => actualizarMiPresencia(false), 10000);
+      // Refresco visual cada 5 segundos para limpiar jugadores que se desconectaron
+      setInterval(() => renderizarJugadoresOnline(), 5000);
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        await signInAnonymously(auth);
+        isCloudReady = true;
+
+        if (statusEl) {
+          statusEl.style.borderColor = '#00ff88';
+          statusEl.style.color = '#00ff88';
+          statusEl.innerText = '🟢 ONLINE GLOBAL';
+        }
+
+        await actualizarMiPresencia(false);
+
+        // Escuchar en tiempo real TODOS los jugadores conectados ahora (tanto en juegos.html como en amigos.html)
+        onSnapshot(collection(db, 'pixelgames_online_players'), (snapshot) => {
+          jugadoresOnlineNube = [];
+          snapshot.forEach(docSnap => {
+            jugadoresOnlineNube.push(docSnap.data());
+          });
+          renderizarJugadoresOnline();
+        }, (err) => {
+          console.error('Error en snapshot online:', err);
+        });
+
+        // Escuchar chat en vivo
+        onSnapshot(collection(db, 'pixelgames_global_chat'), (snapshot) => {
+          mensajesChatNube = [];
+          snapshot.forEach(docSnap => {
+            mensajesChatNube.push(docSnap.data());
+          });
+          mensajesChatNube.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          renderizarChat();
+        }, (err) => {
+          console.error('Error en snapshot chat:', err);
+        });
+      } catch (err) {
+        console.error('Error conectando red online:', err);
+        if (statusEl) {
+          statusEl.style.borderColor = '#ff4757';
+          statusEl.style.color = '#ff6b81';
+          statusEl.innerText = `🔴 ERROR NUBE: ${err.code || err.message}`;
+        }
+        renderizarJugadoresOnline();
+      }
+    }
+
+    renderizarChat();
+    iniciarRedOnline();
+  </script>
+</body>
+</html>
