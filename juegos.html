@@ -633,6 +633,7 @@
       <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
       <button class="hud-btn btn-ruleta" onclick="abrirPaginaRuleta()">🎡 PIXELRULETA</button>
       <button class="hud-btn btn-guarderia" onclick="abrirPaginaGuarderia()">🏡 GUARDERÍA</button>
+      <button class="hud-btn" style="border-color:#00ff88; color:#00ff88;" onclick="abrirPaginaCodigos()">🎟️ CÓDIGOS</button>
       <button class="hud-btn" onclick="abrirModalLogros()">🏆 LOGROS</button>
       <button class="hud-btn" onclick="abrirPaginaAmigos()">👥 AMIGOS</button>
       <button class="hud-btn btn-cambiar-usuario" onclick="cerrarSesionUsuario()">🔄 SESIÓN</button>
@@ -1149,6 +1150,12 @@
       guardarEstadoActualUsuario();
       const destino = 'amigos.html?user=' + encodeURIComponent(usuarioActivo);
       navegarSeguro(destino, `👥 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
+
+    function abrirPaginaCodigos() {
+      guardarEstadoActualUsuario();
+      const destino = 'codigos.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🎟️ Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
     }
 
     function mostrarToast(texto) {
