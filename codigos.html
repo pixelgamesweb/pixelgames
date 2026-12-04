@@ -1,1 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL GAMES — Tienda Oficial y Canje de Códigos</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --card: #141928;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    }
+    header {
+      width: 100%; max-width: 960px; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 28px; padding-bottom: 16px;
+      border-bottom: 1px solid #1f2937;
+    }
+    .brand { font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; color: var(--gold); }
+    .wallet {
+      background: #1f2937; padding: 8px 16px; border-radius: 999px;
+      font-weight: 700; color: var(--gold); border: 1px solid #374151;
+    }
+    .banner-exito {
+      display: none; width: 100%; max-width: 960px; background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--green); color: #a7f3d0; padding: 16px 20px;
+      border-radius: 12px; margin-bottom: 24px; text-align: center;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px; width: 100%; max-width: 960px; margin-bottom: 36px;
+    }
+    .pack {
+      background: var(--card); border: 1px solid #1f2937; border-radius: 16px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .pack:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .pack h3 { margin: 0 0 6px; font-size: 1.15rem; }
+    .coins { font-size: 1.35rem; font-weight: 800; color: var(--gold); margin: 8px 0; }
+    .price { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .btn {
+      display: inline-block; text-align: center; text-decoration: none;
+      background: var(--accent); color: white; font-weight: 700;
+      padding: 11px 16px; border-radius: 10px; border: none; cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
+    .redeem-box {
+      width: 100%; max-width: 540px; background: var(--card);
+      border: 1px solid #1f2937; border-radius: 16px; padding: 24px; text-align: center;
+    }
+    .redeem-row { display: flex; gap: 10px; margin-top: 14px; }
+    input {
+      flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #374151;
+      background: #0b0e17; color: white; font-size: 1rem; text-transform: uppercase;
+    }
+    #msg { margin-top: 12px; font-size: 0.95rem; min-height: 22px; }
+  </style>
+</head>
+<body>
 
+  <header>
+    <div class="brand">🎮 PIXEL GAMES STORE</div>
+    <div class="wallet">💎 <span id="saldo">0</span> Pixelmonedas</div>
+  </header>
+
+  <!-- Aviso automático cuando Stripe redirige con ?pago=exito -->
+  <div id="bannerExito" class="banner-exito">
+    ✅ <strong>¡Pago completado en Stripe!</strong> Tu código de regalo de 50.000 Pixelmonedas es:
+    <div style="font-size:1.3rem; font-weight:800; color:#fbbf24; margin-top:6px;" id="codigoGenerado"></div>
+    <small>Cópialo y canjéalo abajo o regálaselo a un amigo.</small>
+  </div>
+
+  <div class="grid">
+    <!-- PACK 1: CONECTADO A TU ENLACE REAL DE STRIPE -->
+    <div class="pack">
+      <div>
+        <h3>Pack Iniciado</h3>
+        <div class="coins">50.000 💎</div>
+        <div class="price">1,00 € (Pago único seguro)</div>
+      </div>
+      <a class="btn" href="https://buy.stripe.com/test_cNi00igZUdZNdCW6Ud7ss00">
+        Comprar con Stripe
+      </a>
+    </div>
+
+    <!-- PACK 2 (Pendiente de enlace) -->
+    <div class="pack">
+      <div>
+        <h3>Pack Competitivo</h3>
+        <div class="coins">250.000 💎</div>
+        <div class="price">6,99 €</div>
+      </div>
+      <button class="btn btn-disabled" disabled>Próximamente</button>
+    </div>
+
+    <!-- PACK 3 (Pendiente de enlace) -->
+    <div class="pack">
+      <div>
+        <h3>Cofre Cuántico</h3>
+        <div class="coins">1.500.000 💎</div>
+        <div class="price">19,99 €</div>
+      </div>
+      <button class="btn btn-disabled" disabled>Próximamente</button>
+    </div>
+
+    <!-- PACK 4 (Pendiente de enlace) -->
+    <div class="pack">
+      <div>
+        <h3>Bóveda Imperial</h3>
+        <div class="coins">12.000.000 💎</div>
+        <div class="price">49,99 €</div>
+      </div>
+      <button class="btn btn-disabled" disabled>Próximamente</button>
+    </div>
+  </div>
+
+  <div class="redeem-box">
+    <h2 style="margin:0 0 6px;">Terminal de Canje</h2>
+    <p style="margin:0; color:var(--muted); font-size:0.9rem;">
+      Introduce tu código comprado o promocional (ej. <code>PIXEL2026</code>)
+    </p>
+    <div class="redeem-row">
+      <input type="text" id="codigoInput" placeholder="PG-XXXX-XXXX" />
+      <button class="btn" onclick="canjearCodigo()">Canjear</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const PROMOS = {
+      "PIXEL2026": 10000,
+      "CYBERVIP": 25000,
+      "GOLD777": 50000
+    };
+
+    let saldo = Number(localStorage.getItem("pixel_saldo") || 0);
+    let usados = JSON.parse(localStorage.getItem("pixel_usados") || "[]");
+    let comprados = JSON.parse(localStorage.getItem("pixel_comprados") || "{}");
+
+    function actualizarUI() {
+      document.getElementById("saldo").textContent = saldo.toLocaleString("es-ES");
+    }
+
+    // Detectar vuelta desde Stripe (?pago=exito)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pago") === "exito") {
+      const nuevoCodigo = "PG-" + Math.random().toString(36).substring(2, 6).toUpperCase()
+                        + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      comprados[nuevoCodigo] = 50000;
+      localStorage.setItem("pixel_comprados", JSON.stringify(comprados));
+
+      document.getElementById("codigoGenerado").textContent = nuevoCodigo;
+      document.getElementById("bannerExito").style.display = "block";
+      document.getElementById("codigoInput").value = nuevoCodigo;
+
+      // Limpiar URL para que al recargar no genere códigos infinitos
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    function canjearCodigo() {
+      const input = document.getElementById("codigoInput");
+      const msg = document.getElementById("msg");
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) return;
+      if (usados.includes(code)) {
+        msg.style.color = "#f87171";
+        msg.textContent = "❌ Este código ya ha sido utilizado.";
+        return;
+      }
+
+      const premio = comprados[code] || PROMOS[code];
+      if (!premio) {
+        msg.style.color = "#f87171";
+        msg.textContent = "❌ Código inválido o inexistente.";
+        return;
+      }
+
+      saldo += premio;
+      usados.push(code);
+      localStorage.setItem("pixel_saldo", saldo);
+      localStorage.setItem("pixel_usados", JSON.stringify(usados));
+      actualizarUI();
+
+      msg.style.color = "#34d399";
+      msg.textContent = `✅ ¡Canjeado! Has recibido +${premio.toLocaleString("es-ES")} Pixelmonedas.`;
+      input.value = "";
+    }
+
+    actualizarUI();
+  </script>
+</body>
+</html>
