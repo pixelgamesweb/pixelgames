@@ -230,6 +230,22 @@
       box-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
     }
 
+    /* BOTÓN IA CYBER-NEURAL JUNTO A PIXELMONEDAS */
+    .btn-ia-neural {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(0, 229, 255, 0.22));
+      border: 1px solid #c084fc;
+      color: #f3e8ff;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.85);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45), inset 0 0 10px rgba(0, 229, 255, 0.18);
+      letter-spacing: 0.8px;
+    }
+
+    .btn-ia-neural:hover {
+      border-color: #00e5ff;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(192, 132, 252, 0.85), 0 0 14px rgba(0, 229, 255, 0.65);
+    }
+
     .btn-tienda-espiritus {
       background: linear-gradient(135deg, #0284c7, #0f172a);
       border-color: #00e5ff;
@@ -629,6 +645,7 @@
     <div class="user-bar">
       <div class="user-tag" id="user-display">👤 Usuario: Invitado</div>
       <div class="coins-tag" id="coins-display">🪙 5.000 Pixelmonedas</div>
+      <button class="hud-btn btn-ia-neural" onclick="abrirPaginaIA()">🤖 IA</button>
       <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
       <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
       <button class="hud-btn btn-ruleta" onclick="abrirPaginaRuleta()">🎡 PIXELRULETA</button>
@@ -1055,17 +1072,8 @@
       actualizarHUDUsuario();
     });
 
-    window.addEventListener('focus', () => {
-      const actualizado = detectarUsuarioSesion();
-      if (actualizado !== usuarioActivo) {
-        usuarioActivo = actualizado;
-        asegurarPerfilUsuario(usuarioActivo);
-      }
-      actualizarHUDUsuario();
-    });
-
     // ==========================================
-    // 2. ICONO DE ESPÍRITU EQUIPADO EN HUD Y ENLACES VIP / ESPIRITUS.HTML
+    // 2. ICONO DE ESPÍRITU EQUIPADO EN HUD Y ENLACES VIP / IA / ESPIRITUS.HTML
     // ==========================================
     const iconosEspiritus = [
       '👻', '🤖', '💠', '🐉', '🛸', '👁️‍🗨️', '⚡', '🔮', '🦾', '🌌',
@@ -1121,6 +1129,12 @@
       }
     }
     actualizarHUDUsuario();
+
+    function abrirPaginaIA() {
+      guardarEstadoActualUsuario();
+      const destino = 'ia.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🤖 Conectando con Módulo Neural... En carpeta local abriría: ${destino}`);
+    }
 
     function abrirPaginaPases() {
       guardarEstadoActualUsuario();
@@ -1181,7 +1195,7 @@
       { id: 1, name: "money up", icon: "🪙", file: "juego1.html" },
       { id: 2, name: "extrem 1", icon: "🌲", file: "juego2.html" },
       { id: 3, name: "Football Legends", icon: "⚽", file: "juego3.html" },
-      { id: 4, name: "Pixel AI", icon: "🤖", file: "juego4.html" },
+      { id: 4, name: "Cyber Drift", icon: "🏎️", file: "juego4.html" },
       { id: 5, name: "Ultra Labyrinths", icon: "🧩", file: "juego5.html" },
       { id: 6, name: "Dreamer up", icon: "🌙", file: "juego6.html" },
       { id: 7, name: "tic tac toe", icon: "🔴", file: "juego7.html" },
@@ -1435,7 +1449,6 @@
         return;
       }
 
-      // Descontar 1.000 Pixelmonedas solo si NO tiene el pase de monedas infinitas
       if (!esInfinito) {
         u.coins = saldoActual - COSTE_GIRO_RULETA;
         u.monedas = u.coins;
