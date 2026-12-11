@@ -31,7 +31,8 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      touch-action: none;
     }
 
     html, body {
@@ -70,7 +71,7 @@
       background-size: 100% 4px;
       pointer-events: none;
       z-index: 5;
-      opacity: 0.45;
+      opacity: 0.42;
     }
 
     .vignette-overlay {
@@ -92,14 +93,14 @@
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px 20px;
+      padding: 14px 18px;
     }
 
     .hud-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -109,20 +110,20 @@
       border: 1px solid rgba(0, 229, 255, 0.45);
       border-top: 2px solid var(--cyan-neon);
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
     }
 
     .hud-label {
       font-size: 10px;
-      letter-spacing: 2px;
+      letter-spacing: 1.8px;
       color: var(--slate-light);
       text-transform: uppercase;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .hud-value {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       color: var(--cyan-neon);
       text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
@@ -141,13 +142,13 @@
     /* INDICADOR CENTRAL DE DERRAPE EN VIVO */
     #drift-live-banner {
       position: absolute;
-      top: 95px;
+      top: 86px;
       left: 50%;
       transform: translateX(-50%) scale(0.9);
-      background: linear-gradient(135deg, rgba(255, 0, 127, 0.22), rgba(0, 229, 255, 0.18));
+      background: linear-gradient(135deg, rgba(255, 0, 127, 0.24), rgba(0, 229, 255, 0.2));
       border: 1px solid var(--magenta-neon);
       border-radius: 10px;
-      padding: 8px 22px;
+      padding: 7px 20px;
       text-align: center;
       opacity: 0;
       transition: opacity 0.18s ease, transform 0.18s ease;
@@ -167,7 +168,7 @@
     }
 
     .drift-combo-points {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 0 14px var(--magenta-neon), 0 0 24px var(--cyan-neon);
@@ -178,6 +179,7 @@
       display: flex;
       gap: 8px;
       pointer-events: auto;
+      flex-wrap: wrap;
     }
 
     .icon-btn {
@@ -185,56 +187,56 @@
       border: 1px solid var(--cyan-neon);
       color: var(--cyan-neon);
       border-radius: 8px;
-      padding: 8px 13px;
+      padding: 8px 12px;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
       transition: all 0.2s;
       box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
     }
 
-    .icon-btn:hover {
+    .icon-btn:hover, .icon-btn.active-toggle {
       background: var(--cyan-neon);
       color: var(--bg-void);
       box-shadow: 0 0 20px rgba(0, 229, 255, 0.7);
     }
 
     /* ==========================================================================
-       4. HUD INFERIOR (VELOCÍMETRO, NITRO, ESCUDO Y RADAR)
+       4. HUD INFERIOR (VELOCÍMETRO, NITRO Y ESCUDO)
        ========================================================================== */
     .hud-bottom-bar {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .telemetry-panel {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-width: 240px;
+      gap: 7px;
+      min-width: 220px;
     }
 
     .bar-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .bar-header {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: bold;
       letter-spacing: 1px;
     }
 
     .progress-track {
       width: 100%;
-      height: 10px;
+      height: 9px;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid #334155;
       border-radius: 6px;
@@ -259,11 +261,11 @@
 
     .speedometer-box {
       text-align: right;
-      min-width: 150px;
+      min-width: 135px;
     }
 
     .speed-number {
-      font-size: 38px;
+      font-size: 34px;
       font-weight: 900;
       line-height: 1;
       color: #ffffff;
@@ -277,64 +279,214 @@
     }
 
     /* ==========================================================================
-       5. CONTROLES TÁCTILES PARA MÓVIL / TABLET
+       5. SISTEMA MULTITÁCTIL AVANZADO (JOYSTICK VIRTUAL + PEDALES + ACCIONES)
        ========================================================================== */
     #touch-controls {
       position: absolute;
-      bottom: 88px;
-      left: 0;
-      right: 0;
+      inset: 0;
       display: none;
-      justify-content: space-between;
-      padding: 0 18px;
       pointer-events: none;
-      z-index: 15;
+      z-index: 18;
     }
 
-    @media (max-width: 900px) {
-      #touch-controls.visible {
-        display: flex;
-      }
+    #touch-controls.visible {
+      display: block;
     }
 
-    .touch-cluster {
+    /* Zona izquierda: Joystick analógico deslizante + botones direccionales */
+    .touch-left-zone {
+      position: absolute;
+      bottom: 84px;
+      left: 20px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 10px;
       pointer-events: auto;
     }
 
-    .touch-pad-btn {
-      width: 60px;
-      height: 60px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.78);
+    .virtual-joystick-base {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.12) 0%, rgba(15, 23, 42, 0.82) 75%);
       border: 2px solid rgba(0, 229, 255, 0.65);
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: bold;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.3), inset 0 0 18px rgba(0, 229, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
+    }
+
+    .virtual-joystick-base::before {
+      content: "◀  STEER  ▶";
+      position: absolute;
+      bottom: 12px;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: rgba(125, 211, 252, 0.7);
+      font-weight: bold;
+      pointer-events: none;
+    }
+
+    .virtual-joystick-knob {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #00e5ff, #0284c7);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.9);
+      transform: translate(0px, 0px);
+      transition: transform 0.05s ease-out;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #04070d;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .touch-dpad-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Zona derecha: Pedales Acelerar/Frenar + Botones Drift y Nitro */
+    .touch-right-zone {
+      position: absolute;
+      bottom: 84px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .touch-action-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .touch-pad-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(0, 229, 255, 0.7);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
+      transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .touch-pad-btn span.btn-sub {
+      font-size: 9px;
+      letter-spacing: 1px;
+      opacity: 0.88;
     }
 
     .touch-pad-btn:active, .touch-pad-btn.pressed {
-      background: rgba(0, 229, 255, 0.35);
-      transform: scale(0.94);
+      background: rgba(0, 229, 255, 0.42);
+      transform: scale(0.92);
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.85);
     }
 
     .touch-pad-btn.drift-btn {
+      width: 78px;
+      height: 72px;
       border-color: var(--magenta-neon);
+      background: rgba(50, 10, 34, 0.85);
       color: #fbcfe8;
-      font-size: 12px;
-      width: 72px;
+      font-size: 13px;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.4);
+    }
+
+    .touch-pad-btn.drift-btn.pressed {
+      background: rgba(255, 0, 127, 0.55);
+      box-shadow: 0 0 28px rgba(255, 0, 127, 0.9);
     }
 
     .touch-pad-btn.nitro-btn {
+      width: 78px;
+      height: 72px;
       border-color: var(--gold-neon);
+      background: rgba(45, 34, 6, 0.85);
       color: var(--gold-neon);
-      font-size: 12px;
-      width: 72px;
+      font-size: 13px;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.4);
+    }
+
+    .touch-pad-btn.nitro-btn.pressed {
+      background: rgba(255, 215, 0, 0.52);
+      color: #04070d;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.9);
+    }
+
+    .touch-pad-btn.gas-btn {
+      width: 78px;
+      height: 78px;
+      border-color: var(--green-neon);
+      background: rgba(6, 40, 28, 0.86);
+      color: var(--green-neon);
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+    }
+
+    .touch-pad-btn.gas-btn.pressed {
+      background: rgba(0, 255, 136, 0.48);
+      color: #04070d;
+      box-shadow: 0 0 28px rgba(0, 255, 136, 0.9);
+    }
+
+    .touch-pad-btn.brake-btn {
+      width: 68px;
+      height: 68px;
+      border-color: var(--danger-neon);
+      background: rgba(45, 10, 18, 0.86);
+      color: #fda4af;
+      font-size: 15px;
+      box-shadow: 0 0 16px rgba(255, 42, 85, 0.35);
+    }
+
+    .touch-pad-btn.brake-btn.pressed {
+      background: rgba(255, 42, 85, 0.52);
+      color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .hud-bottom-bar {
+        display: none;
+      }
+      .touch-left-zone, .touch-right-zone {
+        bottom: 18px;
+      }
+      .virtual-joystick-base {
+        width: 118px;
+        height: 118px;
+      }
+      .touch-pad-btn {
+        width: 58px;
+        height: 58px;
+      }
+      .touch-pad-btn.gas-btn {
+        width: 68px;
+        height: 68px;
+      }
+      .touch-pad-btn.drift-btn, .touch-pad-btn.nitro-btn {
+        width: 68px;
+        height: 62px;
+      }
     }
 
     /* ==========================================================================
@@ -351,6 +503,11 @@
       align-items: center;
       padding: 16px;
       overflow-y: auto;
+      touch-action: auto;
+    }
+
+    .screen-overlay * {
+      touch-action: auto;
     }
 
     .screen-overlay.hidden {
@@ -366,7 +523,7 @@
       border: 1px solid var(--cyan-neon);
       border-top: 3px solid var(--cyan-neon);
       border-radius: 16px;
-      padding: 26px 24px;
+      padding: 24px 22px;
       box-shadow: 0 0 45px rgba(0, 229, 255, 0.32), inset 0 0 25px rgba(2, 132, 199, 0.14);
       text-align: center;
     }
@@ -393,16 +550,16 @@
       font-size: 13px;
       color: var(--slate-light);
       letter-spacing: 2px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .profile-strip {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .pill-badge {
@@ -429,15 +586,15 @@
     .modes-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .mode-card {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       cursor: pointer;
       transition: all 0.22s ease;
       text-align: left;
@@ -456,15 +613,15 @@
     }
 
     .mode-icon {
-      font-size: 28px;
-      margin-bottom: 8px;
+      font-size: 26px;
+      margin-bottom: 6px;
     }
 
     .mode-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: #ffffff;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .mode-desc {
@@ -477,18 +634,18 @@
     .menu-buttons-row {
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-top: 10px;
     }
 
     .cyber-btn {
-      padding: 13px 24px;
+      padding: 12px 22px;
       border-radius: 8px;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       cursor: pointer;
       border: 1px solid transparent;
       transition: all 0.2s ease;
@@ -541,8 +698,8 @@
     .garage-layout {
       display: grid;
       grid-template-columns: 1.1fr 1fr;
-      gap: 18px;
-      margin: 16px 0;
+      gap: 16px;
+      margin: 14px 0;
       text-align: left;
     }
 
@@ -646,9 +803,9 @@
        ========================================================================== */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 12px;
-      margin: 18px 0;
+      margin: 16px 0;
     }
 
     .summary-card {
@@ -679,7 +836,7 @@
       color: var(--slate-light);
       display: flex;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -744,6 +901,7 @@
       </div>
 
       <div class="hud-actions">
+        <button class="icon-btn" id="btn-toggle-touch" onclick="game.toggleTouchControls()">📱 TÁCTIL</button>
         <button class="icon-btn" id="btn-toggle-audio" onclick="game.audio.toggleMute()">🔊 AUDIO</button>
         <button class="icon-btn" onclick="game.togglePause()">⏸ PAUSA</button>
       </div>
@@ -786,16 +944,42 @@
   </div>
 
   <!-- ======================================================================
-       CONTROLES TÁCTILES EN PANTALLA (MÓVIL / TABLET)
+       SISTEMA MULTITÁCTIL COMPLETO (JOYSTICK ANALÓGICO + PEDALES + DRIFT/NITRO)
        ====================================================================== -->
   <div id="touch-controls">
-    <div class="touch-cluster">
-      <button class="touch-pad-btn" id="btn-touch-left">◀</button>
-      <button class="touch-pad-btn" id="btn-touch-right">▶</button>
+    <!-- IZQUIERDA: JOYSTICK DESLIZANTE + BOTONES DIRECCIONALES -->
+    <div class="touch-left-zone">
+      <div class="virtual-joystick-base" id="virtual-joystick">
+        <div class="virtual-joystick-knob" id="virtual-joystick-knob">◈</div>
+      </div>
+      <div class="touch-dpad-row">
+        <button class="touch-pad-btn" id="btn-touch-left" aria-label="Izquierda">◀</button>
+        <button class="touch-pad-btn" id="btn-touch-right" aria-label="Derecha">▶</button>
+      </div>
     </div>
-    <div class="touch-cluster">
-      <button class="touch-pad-btn drift-btn" id="btn-touch-drift">DRIFT</button>
-      <button class="touch-pad-btn nitro-btn" id="btn-touch-nitro">NITRO</button>
+
+    <!-- DERECHA: DRIFT, NITRO, FRENO Y ACELERADOR -->
+    <div class="touch-right-zone">
+      <div class="touch-action-row">
+        <button class="touch-pad-btn drift-btn" id="btn-touch-drift" aria-label="Derrapar">
+          <span>DRIFT</span>
+          <span class="btn-sub">DERRAPE</span>
+        </button>
+        <button class="touch-pad-btn nitro-btn" id="btn-touch-nitro" aria-label="Turbo Nitro">
+          <span>NITRO</span>
+          <span class="btn-sub">TURBO</span>
+        </button>
+      </div>
+      <div class="touch-action-row">
+        <button class="touch-pad-btn brake-btn" id="btn-touch-brake" aria-label="Frenar">
+          <span>▼</span>
+          <span class="btn-sub">FRENO</span>
+        </button>
+        <button class="touch-pad-btn gas-btn" id="btn-touch-gas" aria-label="Acelerar">
+          <span>▲</span>
+          <span class="btn-sub">GAS</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -840,9 +1024,9 @@
 
       <div class="controls-legend">
         <span><span class="key-cap">W A S D</span> / <span class="key-cap">FLECHAS</span> Conducir</span>
-        <span><span class="key-cap">ESPACIO</span> Freno de Mano / Derrape</span>
-        <span><span class="key-cap">SHIFT</span> Turbo Nitro</span>
-        <span><span class="key-cap">P</span> Pausa</span>
+        <span><span class="key-cap">ESPACIO</span> Derrape</span>
+        <span><span class="key-cap">SHIFT</span> Nitro</span>
+        <span><span class="key-cap">📱 TÁCTIL</span> Joystick + Pedales en pantalla</span>
       </div>
     </div>
   </div>
@@ -930,8 +1114,6 @@
 <script>
   /* ============================================================================
      MÓDULO 1: SINTETIZADOR DE AUDIO PROCEDURAL (WEB AUDIO API)
-     Genera sonidos de motor, derrape de neumáticos, turbo nitro, monedas y choques
-     sin necesidad de archivos externos.
      ============================================================================ */
   class AudioEngine {
     constructor() {
@@ -952,7 +1134,6 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AudioCtx();
 
-        // Oscilador continuo para el motor
         this.engineOsc = this.ctx.createOscillator();
         this.engineGain = this.ctx.createGain();
         const engineFilter = this.ctx.createBiquadFilter();
@@ -968,7 +1149,6 @@
         this.engineGain.connect(this.ctx.destination);
         this.engineOsc.start();
 
-        // Generador de ruido blanco filtrado para el chirrido de derrape
         const bufferSize = this.ctx.sampleRate * 2;
         const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
@@ -1211,7 +1391,6 @@
     }
 
     render(ctx) {
-      // Dibujar marcas de derrape
       for (const s of this.skidMarks) {
         ctx.save();
         ctx.strokeStyle = s.color;
@@ -1224,7 +1403,6 @@
         ctx.restore();
       }
 
-      // Dibujar partículas activas
       for (const p of this.particles) {
         const alpha = Math.max(0, p.life / p.maxLife);
         ctx.save();
@@ -1378,7 +1556,6 @@
         localStorage.setItem(this.saveKey, serialized);
         localStorage.setItem(this.legacyKey, serialized);
 
-        // Registrar también en el objeto global pixelgames_users para que juegos.html detecte partida guardada
         const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
         if (!users[this.username]) {
           users[this.username] = { coins: 5000, monedas: 5000, pases: [], progreso: {} };
@@ -1433,7 +1610,7 @@
   }
 
   /* ============================================================================
-     MÓDULO 4: MOTOR PRINCIPAL DE CYBER DRIFT (FÍSICAS, MODOS Y RENDERIZADO)
+     MÓDULO 4: MOTOR PRINCIPAL DE CYBER DRIFT (FÍSICAS, MULTITÁCTIL Y RENDER)
      ============================================================================ */
   class CyberDriftGame {
     constructor() {
@@ -1443,12 +1620,26 @@
       this.audio = new AudioEngine();
       this.particles = new ParticleSystem();
 
-      this.state = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+      this.state = 'MENU';
       this.selectedMode = this.storage.state.selectedMode || 'endless';
 
-      // Estado de controles
+      // Estado de teclado y controles multitáctiles
       this.keys = {};
-      this.touch = { left: false, right: false, drift: false, nitro: false };
+      this.touch = {
+        left: false,
+        right: false,
+        gas: false,
+        brake: false,
+        drift: false,
+        nitro: false,
+        joyX: 0,
+        joyY: 0,
+        joyActiveId: null
+      };
+
+      // Detectar si es dispositivo táctil o pantalla pequeña
+      this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth <= 960;
+      this.touchControlsEnabled = this.isTouchDevice;
 
       // Variables de la cámara y entorno
       this.width = window.innerWidth;
@@ -1490,7 +1681,6 @@
       this.bestDriftRun = 0;
       this.driftGraceTimer = 0;
 
-      // Entidades de pista (tráfico, monedas, láseres, portales, balizas de arena)
       this.entities = [];
       this.spawnTimer = 0;
       this.skylineBuildings = [];
@@ -1500,6 +1690,7 @@
       this.generateSkyline();
       this.syncMenuUI();
       this.renderGarage();
+      this.updateTouchToggleButton();
 
       this.lastFrameTime = performance.now();
       requestAnimationFrame((t) => this.loop(t));
@@ -1524,26 +1715,142 @@
         this.keys[e.code] = false;
       });
 
-      // Vincular botones táctiles
+      // Vincular botones multitáctiles (soporte simultáneo con varios dedos)
       const bindTouchBtn = (id, prop) => {
         const el = document.getElementById(id);
         if (!el) return;
-        const setVal = (v) => {
-          this.touch[prop] = v;
-          if (v) el.classList.add('pressed');
-          else el.classList.remove('pressed');
+
+        const activate = (e) => {
+          if (e) e.preventDefault();
+          this.audio.init();
+          this.touch[prop] = true;
+          el.classList.add('pressed');
         };
-        el.addEventListener('touchstart', (e) => { e.preventDefault(); setVal(true); });
-        el.addEventListener('touchend', (e) => { e.preventDefault(); setVal(false); });
-        el.addEventListener('mousedown', () => setVal(true));
-        el.addEventListener('mouseup', () => setVal(false));
-        el.addEventListener('mouseleave', () => setVal(false));
+
+        const deactivate = (e) => {
+          if (e) e.preventDefault();
+          this.touch[prop] = false;
+          el.classList.remove('pressed');
+        };
+
+        el.addEventListener('touchstart', activate, { passive: false });
+        el.addEventListener('touchend', deactivate, { passive: false });
+        el.addEventListener('touchcancel', deactivate, { passive: false });
+        el.addEventListener('mousedown', activate);
+        el.addEventListener('mouseup', deactivate);
+        el.addEventListener('mouseleave', deactivate);
       };
 
       bindTouchBtn('btn-touch-left', 'left');
       bindTouchBtn('btn-touch-right', 'right');
+      bindTouchBtn('btn-touch-gas', 'gas');
+      bindTouchBtn('btn-touch-brake', 'brake');
       bindTouchBtn('btn-touch-drift', 'drift');
       bindTouchBtn('btn-touch-nitro', 'nitro');
+
+      // Vincular Joystick Virtual Analógico Multitáctil
+      this.initVirtualJoystick();
+    }
+
+    initVirtualJoystick() {
+      const base = document.getElementById('virtual-joystick');
+      const knob = document.getElementById('virtual-joystick-knob');
+      if (!base || !knob) return;
+
+      const maxRadius = 42;
+
+      const updateJoystickFromPoint = (clientX, clientY) => {
+        const rect = base.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        this.touch.joyX = dx / maxRadius;
+        this.touch.joyY = dy / maxRadius;
+      };
+
+      const resetJoystick = () => {
+        this.touch.joyActiveId = null;
+        this.touch.joyX = 0;
+        this.touch.joyY = 0;
+        knob.style.transform = 'translate(0px, 0px)';
+      };
+
+      base.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.audio.init();
+        if (this.touch.joyActiveId === null && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          this.touch.joyActiveId = t.identifier;
+          updateJoystickFromPoint(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (this.touch.joyActiveId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === this.touch.joyActiveId) {
+            updateJoystickFromPoint(t.clientX, t.clientY);
+            break;
+          }
+        }
+      }, { passive: true });
+
+      const endTouchHandler = (e) => {
+        if (this.touch.joyActiveId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === this.touch.joyActiveId) {
+            resetJoystick();
+            break;
+          }
+        }
+      };
+
+      window.addEventListener('touchend', endTouchHandler);
+      window.addEventListener('touchcancel', endTouchHandler);
+
+      // Soporte también con ratón en PC para probar el joystick
+      let mouseDragging = false;
+      base.addEventListener('mousedown', (e) => {
+        mouseDragging = true;
+        updateJoystickFromPoint(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (mouseDragging) updateJoystickFromPoint(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        if (mouseDragging) {
+          mouseDragging = false;
+          resetJoystick();
+        }
+      });
+    }
+
+    toggleTouchControls() {
+      this.touchControlsEnabled = !this.touchControlsEnabled;
+      this.updateTouchToggleButton();
+      const panel = document.getElementById('touch-controls');
+      if (panel && this.state === 'PLAYING') {
+        panel.classList.toggle('visible', this.touchControlsEnabled);
+      }
+      this.showToast(this.touchControlsEnabled ? '📱 Controles táctiles ACTIVADOS' : '⌨️ Controles táctiles OCULTOS');
+    }
+
+    updateTouchToggleButton() {
+      const btn = document.getElementById('btn-toggle-touch');
+      if (!btn) return;
+      btn.classList.toggle('active-toggle', this.touchControlsEnabled);
+      btn.innerText = this.touchControlsEnabled ? '📱 TÁCTIL ON' : '📱 TÁCTIL OFF';
     }
 
     resize() {
@@ -1746,7 +2053,7 @@
       this.currentCurveOffset = 0;
 
       this.car.x = this.width * 0.5;
-      this.car.y = this.selectedMode === 'arena' ? this.height * 0.5 : this.height * 0.74;
+      this.car.y = this.selectedMode === 'arena' ? this.height * 0.5 : this.height * 0.72;
       this.car.vx = 0;
       this.car.vy = 0;
       this.car.angle = 0;
@@ -1769,7 +2076,7 @@
       document.getElementById('screen-pause').classList.add('hidden');
       document.getElementById('screen-gameover').classList.add('hidden');
       document.getElementById('hud-layer').style.display = 'flex';
-      document.getElementById('touch-controls').classList.add('visible');
+      document.getElementById('touch-controls').classList.toggle('visible', this.touchControlsEnabled);
 
       const modeLabel = document.getElementById('hud-mode-label');
       if (this.selectedMode === 'timeattack') modeLabel.innerText = 'TIEMPO RESTANTE';
@@ -1778,12 +2085,11 @@
     }
 
     setupArenaEntities() {
-      // Crear 4 balizas de derrape alrededor de la arena + drones patrulla
       const positions = [
         { rx: 0.28, ry: 0.30 },
         { rx: 0.72, ry: 0.30 },
-        { rx: 0.28, ry: 0.70 },
-        { rx: 0.72, ry: 0.70 }
+        { rx: 0.28, ry: 0.68 },
+        { rx: 0.72, ry: 0.68 }
       ];
       positions.forEach((p, idx) => {
         this.entities.push({
@@ -1893,6 +2199,23 @@
       if (banner) banner.classList.remove('active');
     }
 
+    getSteeringAndPedalsInput() {
+      // Dirección analógica combinada (teclado + botones táctiles + joystick virtual)
+      let steer = 0;
+      if (this.keys['ArrowLeft'] || this.keys['KeyA'] || this.touch.left) steer -= 1;
+      if (this.keys['ArrowRight'] || this.keys['KeyD'] || this.touch.right) steer += 1;
+      if (Math.abs(this.touch.joyX) > 0.12) {
+        steer = Math.max(-1, Math.min(1, steer + this.touch.joyX));
+      }
+
+      const up = Boolean(this.keys['ArrowUp'] || this.keys['KeyW'] || this.touch.gas || this.touch.joyY < -0.35);
+      const down = Boolean(this.keys['ArrowDown'] || this.keys['KeyS'] || this.touch.brake || this.touch.joyY > 0.35);
+      const driftBtn = Boolean(this.keys['Space'] || this.touch.drift);
+      const nitroBtn = Boolean(this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.keys['KeyN'] || this.touch.nitro);
+
+      return { steer, up, down, driftBtn, nitroBtn };
+    }
+
     update(dt) {
       if (this.shakeTimer > 0) this.shakeTimer -= dt;
 
@@ -1904,16 +2227,10 @@
       }
 
       const spec = this.getActiveCarSpec();
-      const left = this.keys['ArrowLeft'] || this.keys['KeyA'] || this.touch.left;
-      const right = this.keys['ArrowRight'] || this.keys['KeyD'] || this.touch.right;
-      const up = this.keys['ArrowUp'] || this.keys['KeyW'];
-      const down = this.keys['ArrowDown'] || this.keys['KeyS'];
-      const driftBtn = this.keys['Space'] || this.touch.drift;
-      const nitroBtn = this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.keys['KeyN'] || this.touch.nitro;
+      const { steer, up, down, driftBtn, nitroBtn } = this.getSteeringAndPedalsInput();
 
       if (this.car.invulnTimer > 0) this.car.invulnTimer -= dt;
 
-      // Gestión del Nitro
       const isNitroActive = nitroBtn && this.car.nitro > 2;
       if (isNitroActive) {
         this.car.nitro = Math.max(0, this.car.nitro - 28 * dt);
@@ -1922,12 +2239,11 @@
       }
 
       if (this.selectedMode === 'arena') {
-        this.updateArenaPhysics(dt, spec, left, right, up, down, driftBtn, isNitroActive);
+        this.updateArenaPhysics(dt, spec, steer, up, down, driftBtn, isNitroActive);
       } else {
-        this.updateHighwayPhysics(dt, spec, left, right, up, down, driftBtn, isNitroActive);
+        this.updateHighwayPhysics(dt, spec, steer, up, down, driftBtn, isNitroActive);
       }
 
-      // Actualizar puntuación y banner de derrape
       if (this.car.isDrifting) {
         this.driftGraceTimer = 0.65;
         const driftGain = (140 + Math.abs(this.car.driftAngle) * 260) * spec.driftBonus * dt;
@@ -1945,7 +2261,6 @@
         }
       }
 
-      // Actualizar HUD
       this.updateHUD(spec, isNitroActive);
       this.audio.updateTelemetry(
         Math.min(1, this.car.speed / spec.topSpeed),
@@ -1955,30 +2270,25 @@
       );
     }
 
-    updateHighwayPhysics(dt, spec, left, right, up, down, driftBtn, isNitroActive) {
+    updateHighwayPhysics(dt, spec, steerInput, up, down, driftBtn, isNitroActive) {
       const targetMaxSpeed = spec.topSpeed * (isNitroActive ? 1.32 : 1.0);
       const accel = up ? 480 : (down ? -520 : 180);
       this.car.speed = Math.max(210, Math.min(targetMaxSpeed, this.car.speed + accel * dt));
 
-      // Curvatura dinámica de la autopista
       this.curvePhase += dt * 0.55;
       const roadCurveForce = Math.sin(this.curvePhase) * 165 * (this.car.speed / 500);
       this.currentCurveOffset = Math.sin(this.curvePhase) * 95;
 
-      // Dirección lateral y derrape
-      const steerInput = (right ? 1 : 0) - (left ? 1 : 0);
       const lateralAccel = steerInput * (driftBtn ? 980 : 760);
       this.car.vx += (lateralAccel - roadCurveForce * 0.65) * dt;
       this.car.vx *= driftBtn ? 0.94 : 0.87;
       this.car.x += this.car.vx * dt;
 
-      // Ángulo visual y ángulo de derrape
       const targetAngle = (this.car.vx / 480) * (driftBtn ? 0.68 : 0.36);
       this.car.angle += (targetAngle - this.car.angle) * Math.min(1, dt * 12);
       this.car.driftAngle = Math.abs(this.car.angle);
-      this.car.isDrifting = (driftBtn && Math.abs(steerInput) > 0) || Math.abs(this.car.vx) > 215;
+      this.car.isDrifting = (driftBtn && Math.abs(steerInput) > 0.1) || Math.abs(this.car.vx) > 215;
 
-      // Límites de la carretera
       const roadHalfWidth = Math.min(this.width * 0.42, 310);
       const roadCenter = this.width * 0.5 + this.currentCurveOffset;
       if (this.car.x < roadCenter - roadHalfWidth + 22) {
@@ -1991,13 +2301,11 @@
         this.applyDamage(12 * dt);
       }
 
-      // Avance de distancia y puntuación
       const stepDist = (this.car.speed * dt) / 10;
       this.distance += stepDist;
       this.score += stepDist * (isNitroActive ? 2.2 : 1.2);
       this.roadScroll += this.car.speed * dt;
 
-      // Modo Contrarreloj
       if (this.selectedMode === 'timeattack') {
         this.timeLeft -= dt;
         if (this.distance >= this.checkpointDist) {
@@ -2014,22 +2322,19 @@
         }
       }
 
-      // Partículas de derrape y turbo
-      this.emitCarParticles(spec, isNitroActive, this.car.speed);
+      this.emitCarParticles(spec, isNitroActive);
 
-      // Generar tráfico, monedas y obstáculos
       this.spawnTimer -= dt;
       if (this.spawnTimer <= 0) {
         this.spawnHighwayEntity(roadCenter, roadHalfWidth);
         this.spawnTimer = Math.max(0.32, 0.85 - this.distance / 22000);
       }
 
-      this.updateHighwayEntities(dt, roadCenter, roadHalfWidth);
+      this.updateHighwayEntities(dt);
       this.particles.update(dt, this.car.speed, 0);
     }
 
-    updateArenaPhysics(dt, spec, left, right, up, down, driftBtn, isNitroActive) {
-      const steer = (right ? 1 : 0) - (left ? 1 : 0);
+    updateArenaPhysics(dt, spec, steer, up, down, driftBtn, isNitroActive) {
       const turnRate = (driftBtn ? 3.8 : 2.7) * steer;
       this.car.angle += turnRate * dt;
 
@@ -2040,7 +2345,6 @@
       this.car.vx += forwardX * thrust * dt;
       this.car.vy += forwardY * thrust * dt;
 
-      // Descomponer velocidad en eje frontal y eje lateral (derrape real)
       const rightX = Math.cos(this.car.angle);
       const rightY = Math.sin(this.car.angle);
 
@@ -2060,7 +2364,6 @@
       this.car.driftAngle = Math.abs(dampedLateral) / Math.max(120, this.car.speed);
       this.car.isDrifting = this.car.speed > 180 && (Math.abs(dampedLateral) > 95 || driftBtn);
 
-      // Rebote suave en bordes de la arena
       const margin = 34;
       if (this.car.x < margin) { this.car.x = margin; this.car.vx *= -0.6; }
       if (this.car.x > this.width - margin) { this.car.x = this.width - margin; this.car.vx *= -0.6; }
@@ -2070,9 +2373,8 @@
       this.distance += (this.car.speed * dt) / 10;
       this.score += (this.car.speed * dt) * 0.08;
 
-      this.emitCarParticles(spec, isNitroActive, 0);
+      this.emitCarParticles(spec, isNitroActive);
 
-      // Actualizar balizas y drones de arena
       for (const ent of this.entities) {
         if (ent.type === 'beacon') {
           ent.pulse += dt * 3;
@@ -2100,7 +2402,6 @@
         }
       }
 
-      // Generar monedas periódicas en la arena
       if (this.entities.filter(e => e.type === 'coin').length < 6 && Math.random() < 0.04) {
         this.entities.push({
           type: 'coin',
@@ -2127,7 +2428,7 @@
       this.particles.update(dt, 0, 0);
     }
 
-    emitCarParticles(spec, isNitroActive, scrollSpeed) {
+    emitCarParticles(spec, isNitroActive) {
       const cos = Math.cos(this.car.angle);
       const sin = Math.sin(this.car.angle);
 
@@ -2168,7 +2469,6 @@
       const roll = Math.random();
 
       if (roll < 0.34) {
-        // Pixelmoneda dorada
         this.entities.push({
           type: 'coin',
           x,
@@ -2177,7 +2477,6 @@
           spin: 0
         });
       } else if (roll < 0.46) {
-        // Cápsula de Nitro / Escudo
         this.entities.push({
           type: 'battery',
           x,
@@ -2185,7 +2484,6 @@
           radius: 16
         });
       } else if (roll < 0.82) {
-        // Vehículo de tráfico cibernético
         const trafficColors = ['#ef4444', '#f97316', '#eab308', '#8b5cf6'];
         this.entities.push({
           type: 'traffic',
@@ -2197,7 +2495,6 @@
           color: trafficColors[Math.floor(Math.random() * trafficColors.length)]
         });
       } else {
-        // Barrera láser
         this.entities.push({
           type: 'laser',
           x,
@@ -2208,13 +2505,11 @@
       }
     }
 
-    updateHighwayEntities(dt, roadCenter, roadHalfWidth) {
+    updateHighwayEntities(dt) {
       for (let i = this.entities.length - 1; i >= 0; i--) {
         const ent = this.entities[i];
         const relSpeed = ent.type === 'traffic' ? (this.car.speed - ent.speed) : this.car.speed;
         ent.y += relSpeed * dt;
-
-        // Mantener entidades alineadas suavemente con la curva
         ent.x += Math.cos(this.curvePhase) * 45 * dt;
 
         if (ent.type === 'coin') {
@@ -2317,7 +2612,6 @@
         ctx.translate(dx, dy);
       }
 
-      // Fondo degradado espacial
       const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
       bgGrad.addColorStop(0, '#03060c');
       bgGrad.addColorStop(0.5, '#091426');
@@ -2342,7 +2636,6 @@
       const roadHalfWidth = Math.min(this.width * 0.42, 310);
       const roadCenter = this.width * 0.5 + this.currentCurveOffset;
 
-      // Rejilla lateral cyberpunk fuera de la carretera
       ctx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
       ctx.lineWidth = 1;
       const gridStep = 64;
@@ -2354,7 +2647,6 @@
         ctx.stroke();
       }
 
-      // Asfalto oscuro de la autopista
       const roadGrad = ctx.createLinearGradient(roadCenter - roadHalfWidth, 0, roadCenter + roadHalfWidth, 0);
       roadGrad.addColorStop(0, '#090f1d');
       roadGrad.addColorStop(0.5, '#111b30');
@@ -2362,7 +2654,6 @@
       ctx.fillStyle = roadGrad;
       ctx.fillRect(roadCenter - roadHalfWidth, 0, roadHalfWidth * 2, this.height);
 
-      // Guardarraíles de neón laterales
       ctx.strokeStyle = '#00e5ff';
       ctx.lineWidth = 4;
       ctx.shadowBlur = 14;
@@ -2375,7 +2666,6 @@
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      // Líneas discontinuas de carriles
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
       ctx.lineWidth = 3;
       ctx.setLineDash([36, 36]);
@@ -2391,7 +2681,6 @@
     }
 
     renderArenaWorld(ctx) {
-      // Suelo holográfico de rejilla 360°
       ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
       ctx.lineWidth = 1;
       const step = 60;
@@ -2408,7 +2697,6 @@
         ctx.stroke();
       }
 
-      // Perímetro neón de la arena
       ctx.strokeStyle = '#ff007f';
       ctx.lineWidth = 4;
       ctx.shadowBlur = 16;
@@ -2454,7 +2742,6 @@
           ctx.shadowColor = ent.color;
           ctx.fillRect(-ent.width / 2, -ent.height / 2, ent.width, ent.height);
           ctx.strokeRect(-ent.width / 2, -ent.height / 2, ent.width, ent.height);
-          // Luces traseras
           ctx.fillStyle = '#ff2a55';
           ctx.fillRect(-ent.width / 2 + 4, ent.height / 2 - 5, 8, 4);
           ctx.fillRect(ent.width / 2 - 12, ent.height / 2 - 5, 8, 4);
@@ -2508,18 +2795,15 @@
       const w = this.car.width;
       const h = this.car.height;
 
-      // Halo de neón inferior (underglow)
       ctx.shadowBlur = 22;
       ctx.shadowColor = spec.color;
 
-      // Ruedas
       ctx.fillStyle = '#020408';
       ctx.fillRect(-w / 2 - 4, -h / 2 + 8, 5, 14);
       ctx.fillRect(w / 2 - 1, -h / 2 + 8, 5, 14);
       ctx.fillRect(-w / 2 - 4, h / 2 - 22, 5, 14);
       ctx.fillRect(w / 2 - 1, h / 2 - 22, 5, 14);
 
-      // Chasis principal futurista
       ctx.fillStyle = '#0b1220';
       ctx.strokeStyle = spec.color;
       ctx.lineWidth = 2.5;
@@ -2534,7 +2818,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Cabina cristalina
       ctx.fillStyle = spec.accent;
       ctx.globalAlpha = 0.78;
       ctx.beginPath();
@@ -2546,11 +2829,9 @@
       ctx.fill();
       ctx.globalAlpha = 1;
 
-      // Alerón trasero neón
       ctx.fillStyle = spec.color;
       ctx.fillRect(-w / 2 - 2, h / 2 - 7, w + 4, 5);
 
-      // Faros delanteros proyectando haz de luz
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(-w / 2 + 5, -h / 2, 6, 3);
       ctx.fillRect(w / 2 - 11, -h / 2, 6, 3);
@@ -2571,7 +2852,6 @@
     }
   }
 
-  // Inicialización global del juego al cargar la ventana
   window.addEventListener('DOMContentLoaded', () => {
     window.game = new CyberDriftGame();
   });
