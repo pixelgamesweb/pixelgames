@@ -1,837 +1,1558 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>Juego 1 - Monedas</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PIXEL GAMES</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    
+    :root {
+      --bg-deep: #04070d;
+      --bg-panel: rgba(15, 23, 42, 0.78);
+      --slate-dark: #1e293b;
+      --slate-mid: #475569;
+      --slate-light: #94a3b8;
+      --cyan-neon: #00e5ff;
+      --cyan-deep: #0284c7;
+      --gold-neon: #ffd700;
+    }
 
-<style>
-*{
-    box-sizing:border-box;
-}
+    body {
+      background: radial-gradient(circle at 50% 15%, #0c192c 0%, #050912 60%, #020408 100%);
+      color: #f8fafc;
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 35px 0 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-html,body{
-    margin:0;
-    width:100%;
-    height:100%;
-    overflow:hidden;
-    font-family:Arial,sans-serif;
-    background:#02030a;
-}
+    /* CANVAS FONDO FUTURISTA EN MOVIMIENTO */
+    #bg-futuristic {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
 
-#game{
-    width:100vw;
-    height:100vh;
-}
+    /* REJILLA HOLOGRÁFICA Y ESCÁNER EN MOVIMIENTO */
+    .cyber-grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 0;
+      pointer-events: none;
+      animation: gridDrift 25s linear infinite;
+    }
 
-/* MARCADORES */
+    @keyframes gridDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
 
-#hud{
-    position:fixed;
-    top:18px;
-    left:50%;
-    transform:translateX(-50%);
-    z-index:20;
+    .hud-scanner-line {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.5), rgba(148, 163, 184, 0.4), transparent);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+      z-index: 1;
+      pointer-events: none;
+      animation: scanVertical 8s ease-in-out infinite;
+    }
 
-    display:flex;
-    gap:10px;
-    align-items:center;
+    @keyframes scanVertical {
+      0%, 100% { top: 0%; opacity: 0.2; }
+      50% { top: 100%; opacity: 0.8; }
+    }
 
-    background:rgba(0,0,0,.65);
-    padding:8px;
+    /* ANILLOS HUD DECORATIVOS GIRATORIOS */
+    .hud-ring {
+      position: fixed;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 229, 255, 0.16);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hud-ring-1 {
+      width: 580px; height: 580px;
+      top: -180px; right: -160px;
+      border-color: rgba(0, 229, 255, 0.18);
+      animation: spinSlow 45s linear infinite;
+    }
+    .hud-ring-2 {
+      width: 460px; height: 460px;
+      bottom: -150px; left: -140px;
+      border: 2px dotted rgba(148, 163, 184, 0.2);
+      animation: spinSlowReverse 35s linear infinite;
+    }
 
-    border-radius:18px;
-    border:1px solid rgba(255,255,255,.16);
+    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+    @keyframes spinSlowReverse { 100% { transform: rotate(-360deg); } }
 
-    backdrop-filter:blur(10px);
-}
+    header, main {
+      position: relative;
+      z-index: 2;
+    }
 
-.marcador{
-    min-width:95px;
-    padding:10px 15px;
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      width: 92%;
+      max-width: 1240px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-top: 2px solid #00e5ff;
+      border-bottom: 2px solid #475569;
+      clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
+      padding: 24px 20px;
+      box-shadow: 0 0 35px rgba(2, 132, 199, 0.25), inset 0 0 25px rgba(0, 229, 255, 0.08);
+    }
 
-    border-radius:13px;
+    .system-tag {
+      font-size: 11px;
+      color: #94a3b8;
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
 
-    background:rgba(0,0,0,.75);
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      color: #00e5ff;
+      text-shadow: 0 0 18px rgba(0, 229, 255, 0.85), 0 0 38px rgba(2, 132, 199, 0.6);
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+    }
 
-    color:white;
+    .subtitle {
+      color: #94a3b8;
+      font-size: 13px;
+      letter-spacing: 3px;
+      font-weight: bold;
+    }
 
-    font-size:21px;
-    font-weight:900;
+    /* BARRA SUPERIOR HUD */
+    .user-bar {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
 
-    text-align:center;
+    .user-tag {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #00e5ff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+      padding: 7px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #00e5ff;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
 
-    box-shadow:
-        inset 0 0 12px rgba(255,255,255,.04),
-        0 5px 18px rgba(0,0,0,.4);
-}
+    .equipped-companion-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 13px;
+      animation: floatMini 2.5s ease-in-out infinite;
+    }
 
-.btn-guardar {
-    background:#2ecc71;
-    color:#050505;
-    border:none;
-    font-weight:bold;
-    font-size:14px;
-    padding:10px 16px;
-    border-radius:13px;
-    cursor:pointer;
-}
+    @keyframes floatMini {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
 
-.btn-guardar:disabled {
-    opacity:0.75;
-    cursor:wait;
-}
+    /* INDICADOR DE PIXELMONEDAS (SOLO VISUAL, NO ES BOTÓN) */
+    .coins-tag {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid #ffd700;
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #ffd700;
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.25);
+      cursor: default;
+      transition: all 0.25s ease;
+    }
 
-.moneda{
-    color:#ffd21c;
-}
+    .coins-tag.infinite-vip {
+      background: linear-gradient(135deg, #2a1d04, #0a0804);
+      border: 1px solid #ffd700;
+      color: #ffe659;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.95), 0 0 22px rgba(212, 175, 55, 0.75);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.45);
+    }
 
-.dinero{
-    color:#63ff91;
-}
+    .hud-btn {
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      border: 1px solid #475569;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 0 10px rgba(2, 132, 199, 0.2);
+      text-decoration: none;
+    }
 
-.vida{
-    color:#ff4242;
-}
+    .hud-btn:hover {
+      transform: translateY(-2px);
+      border-color: #00e5ff;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
+    }
 
-/* CONTROLES */
+    .btn-tienda-espiritus {
+      background: linear-gradient(135deg, #0284c7, #0f172a);
+      border-color: #00e5ff;
+      color: #00e5ff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+    }
 
-#controles{
-    position:fixed;
-    left:50%;
-    bottom:22px;
-    transform:translateX(-50%);
-    z-index:20;
+    /* BOTÓN DORADO PASES VIP */
+    .btn-pases-vip {
+      background: linear-gradient(135deg, #3b2703 0%, #1a1204 50%, #4d3304 100%);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.75);
+      box-shadow: 0 0 16px rgba(255, 215, 0, 0.35), inset 0 0 10px rgba(255, 215, 0, 0.15);
+    }
 
-    width:min(90vw,520px);
+    .btn-pases-vip:hover {
+      border-color: #fff08a;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.75), inset 0 0 14px rgba(255, 215, 0, 0.3);
+    }
 
-    display:flex;
-    justify-content:space-between;
-    gap:20px;
-}
+    .btn-ruleta {
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
 
-.control{
-    width:150px;
-    height:75px;
+    .btn-guarderia {
+      border-color: #94a3b8;
+      color: #cbd5e1;
+    }
 
-    border:2px solid rgba(255,255,255,.2);
-    border-radius:22px;
+    .btn-cambiar-usuario {
+      border-color: #64748b;
+      color: #94a3b8;
+    }
 
-    background:rgba(0,0,0,.7);
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #00e5ff;
+      border-radius: 6px;
+      padding: 2px 3px 2px 10px;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
 
-    color:white;
+    .search-input {
+      background: transparent;
+      border: none;
+      color: #00e5ff;
+      font-family: inherit;
+      font-size: 12px;
+      width: 90px;
+      outline: none;
+    }
 
-    font-size:38px;
-    font-weight:bold;
+    .search-input::placeholder { color: #64748b; }
 
-    box-shadow:
-        0 8px 25px rgba(0,0,0,.5);
+    .btn-buscar {
+      background: linear-gradient(180deg, #00e5ff, #0284c7);
+      color: #04070d;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      transition: filter 0.15s;
+    }
+    .btn-buscar:hover { filter: brightness(1.15); }
 
-    touch-action:none;
-}
+    /* GRID DE JUEGOS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 20px;
+      width: 92%;
+      max-width: 1240px;
+    }
 
-.control:active{
-    transform:scale(.94);
-    background:#111;
-}
+    /* ANIMACIÓN DE PULSO CYBER AZUL Y GRIS METÁLICO */
+    @keyframes cyberPulse {
+      0% { border-color: #00e5ff; box-shadow: 0 0 18px rgba(0, 229, 255, 0.35), inset 0 0 12px rgba(0, 229, 255, 0.12); }
+      50% { border-color: #64748b; box-shadow: 0 0 22px rgba(2, 132, 199, 0.45), inset 0 0 14px rgba(148, 163, 184, 0.12); }
+      100% { border-color: #00e5ff; box-shadow: 0 0 18px rgba(0, 229, 255, 0.35), inset 0 0 12px rgba(0, 229, 255, 0.12); }
+    }
 
-/* GAME OVER */
+    /* TARJETA DESTACADA WAHC2.0 */
+    .card-featured {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.85));
+      backdrop-filter: blur(10px);
+      border: 2px solid #00e5ff;
+      border-radius: 14px;
+      padding: 26px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      animation: cyberPulse 5s ease-in-out infinite;
+    }
 
-#gameOver{
-    display:none;
+    .card-featured::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.08), transparent);
+      transform: skewX(-25deg);
+      animation: sheenSweep 6s infinite;
+      pointer-events: none;
+    }
 
-    position:fixed;
-    inset:0;
+    @keyframes sheenSweep {
+      0% { left: -100%; }
+      45%, 100% { left: 160%; }
+    }
 
-    z-index:50;
+    .featured-badge {
+      display: inline-block;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid #00e5ff;
+      color: #00e5ff;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 4px 11px;
+      border-radius: 4px;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
 
-    align-items:center;
-    justify-content:center;
+    .featured-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #f8fafc;
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.7);
+      margin-bottom: 8px;
+    }
 
-    background:rgba(0,0,0,.8);
-}
+    .featured-desc {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 15px;
+      max-width: 660px;
+    }
 
-.panel{
-    width:min(90vw,420px);
+    .featured-emojis {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
-    padding:35px;
+    .emoji-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
 
-    background:#080910;
+    .emoji-pill:hover {
+      transform: scale(1.18);
+      border-color: #00e5ff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+    }
 
-    border:1px solid rgba(255,255,255,.15);
+    /* TARJETAS DE JUEGOS */
+    .card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid #334155;
+      border-top: 2px solid #00e5ff;
+      border-radius: 12px;
+      padding: 25px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 225px;
+      position: relative;
+      animation: cyberPulse 6s ease-in-out infinite;
+      transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+    }
 
-    border-radius:25px;
+    .card-num {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 11px;
+      color: #00e5ff;
+      background: rgba(2, 132, 199, 0.18);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
 
-    color:white;
+    .card.available:hover {
+      transform: translateY(-6px);
+      border-color: #00e5ff;
+      box-shadow: 0 10px 28px rgba(0, 229, 255, 0.4), inset 0 0 18px rgba(0, 229, 255, 0.15);
+    }
 
-    text-align:center;
+    .card.highlight {
+      animation: highlightCyber 1s ease-in-out infinite alternate !important;
+      transform: scale(1.07) !important;
+      z-index: 10;
+    }
 
-    box-shadow:
-        0 25px 70px rgba(0,0,0,.8);
-}
+    @keyframes highlightCyber {
+      0% { border-color: #00e5ff; box-shadow: 0 0 30px #00e5ff, inset 0 0 18px rgba(0, 229, 255, 0.4); }
+      100% { border-color: #f8fafc; box-shadow: 0 0 48px #38bdf8, inset 0 0 25px rgba(56, 189, 248, 0.5); }
+    }
 
-.panel h1{
-    font-size:42px;
-    margin-top:0;
-}
+    .icon { font-size: 50px; margin-bottom: 12px; filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.55)); }
+    .name { font-size: 19px; font-weight: 800; margin-bottom: 15px; color: #f1f5f9; letter-spacing: 0.5px; }
 
-.reiniciar{
-    border:0;
-    border-radius:15px;
+    .play {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #00e5ff, #0284c7);
+      color: #04070d;
+      text-decoration: none;
+      font-weight: 900;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 1px;
+      border: 1px solid #7dd3fc;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+      transition: all 0.15s;
+      cursor: pointer;
+    }
 
-    padding:15px 28px;
+    .play:hover { transform: scale(1.05); filter: brightness(1.12); box-shadow: 0 0 24px rgba(0, 229, 255, 0.8); }
+    .play:active { transform: scale(0.98); }
 
-    background:#000;
-    color:white;
+    .locked {
+      opacity: 0.62;
+      animation: none;
+      border-color: #334155;
+      border-top-color: #475569;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .locked .card-num { color: #64748b; border-color: #334155; background: rgba(15, 23, 42, 0.6); }
+    .lock { font-size: 50px; margin-bottom: 12px; filter: grayscale(0.7) drop-shadow(0 6px 6px rgba(0,0,0,0.7)); }
+    .locked .name { color: #64748b; }
+    .badge {
+      font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #94a3b8;
+      border: 1px solid #334155; padding: 6px 12px; border-radius: 4px; background: rgba(30, 41, 59, 0.6);
+    }
 
-    font-size:19px;
-    font-weight:bold;
+    /* MODALES GENERALES FUTURISTAS */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
 
-    cursor:pointer;
-}
-</style>
+    .modal-card {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
+      border: 1px solid #00e5ff;
+      border-top: 3px solid #00e5ff;
+      border-radius: 14px;
+      padding: 25px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.35), inset 0 0 20px rgba(2, 132, 199, 0.15);
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card h2 { color: #00e5ff; font-size: 22px; margin-bottom: 6px; text-shadow: 0 0 12px rgba(0, 229, 255, 0.6); letter-spacing: 1.5px; }
+    .modal-sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
+
+    .modal-btn {
+      width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid transparent;
+      font-size: 14px; font-weight: bold; font-family: inherit; cursor: pointer; transition: all 0.2s;
+    }
+    .modal-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+    .btn-continuar { background: linear-gradient(180deg, #00e5ff, #0284c7); color: #04070d; font-weight: 900; box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); }
+    .btn-nueva { background: linear-gradient(180deg, #475569, #334155); color: #f8fafc; border-color: #94a3b8; }
+    .btn-cancelar { background: rgba(15, 23, 42, 0.8); border-color: #334155; color: #94a3b8; }
+    .alerta-error { color: #fca5a5; font-size: 12px; margin-top: 12px; display: none; font-weight: bold; background: rgba(127, 29, 29, 0.35); padding: 9px; border-radius: 6px; border: 1px solid #ef4444; }
+
+    /* RULETA ANIMADA INTERACTIVA */
+    .roulette-wrapper { position: relative; width: 300px; height: 300px; margin: 15px auto; }
+    #roulette-canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 30px rgba(0, 229, 255, 0.55); }
+    .roulette-pointer {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid #00e5ff; z-index: 10;
+      filter: drop-shadow(0 0 8px #00e5ff);
+    }
+    .roulette-cost-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-spin { background: linear-gradient(180deg, #00e5ff, #0284c7); color: #04070d; font-size: 15px; font-weight: 900; border: 1px solid #7dd3fc; box-shadow: 0 0 18px rgba(0, 229, 255, 0.5); }
+    .btn-spin:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    #roulette-result { font-size: 14px; font-weight: bold; color: #ffd700; min-height: 24px; margin-top: 8px; text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(4, 7, 13, 0.8);
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .neon-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 6px;
+      border: 1px solid #00e5ff;
+      background: #04070d;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    /* NOTIFICACIÓN TOAST FLOTANTE */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #00e5ff;
+      color: #f8fafc;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13px;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.6);
+      z-index: 300;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      text-align: center;
+    }
+    #toast-msg.show { transform: translateX(-50%) translateY(0); }
+  </style>
 </head>
 
 <body>
 
-<div id="game"></div>
+  <!-- CAPAS DE FONDO FUTURISTA EN MOVIMIENTO -->
+  <canvas id="bg-futuristic"></canvas>
+  <div class="cyber-grid-overlay"></div>
+  <div class="hud-scanner-line"></div>
+  <div class="hud-ring hud-ring-1"></div>
+  <div class="hud-ring hud-ring-2"></div>
 
-<!-- MARCADORES Y BOTÓN GUARDAR -->
-
-<div id="hud">
-
-    <button class="btn-guardar" id="btnSaveGame" onclick="saveGameProgress()">💾 GUARDAR</button>
-
-    <div class="marcador moneda">
-        🪙 <span id="monedas">0</span>
+  <header>
+    <div class="system-tag">// CYBER-ARCADE OS v4.2 • NÚCLEO ACTIVO //</div>
+    <h1>PIXEL GAMES</h1>
+    <div class="subtitle">SELECCIONA MÓDULO DE SIMULACIÓN</div>
+    <div class="user-bar">
+      <div class="user-tag" id="user-display">👤 Usuario: Invitado</div>
+      <div class="coins-tag" id="coins-display">🪙 5.000 Pixelmonedas</div>
+      <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
+      <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
+      <button class="hud-btn btn-ruleta" onclick="abrirPaginaRuleta()">🎡 PIXELRULETA</button>
+      <button class="hud-btn btn-guarderia" onclick="abrirPaginaGuarderia()">🏡 GUARDERÍA</button>
+      <button class="hud-btn" style="border-color:#00ff88; color:#00ff88;" onclick="abrirPaginaCodigos()">🎟️ CÓDIGOS</button>
+      <button class="hud-btn" onclick="abrirModalLogros()">🏆 LOGROS</button>
+      <button class="hud-btn" onclick="abrirPaginaAmigos()">👥 AMIGOS</button>
+      <button class="hud-btn btn-cambiar-usuario" onclick="cerrarSesionUsuario()">🔄 SESIÓN</button>
+      
+      <div class="search-box">
+        <input type="number" id="input-buscar-juego" class="search-input" min="1" max="100" placeholder="Nº (1-100)..." onkeypress="if(event.key === 'Enter') buscarJuego();">
+        <button class="btn-buscar" onclick="buscarJuego()">🔍 IR</button>
+      </div>
     </div>
+  </header>
 
-    <div class="marcador dinero">
-        🛍️ <span id="dinero">0</span>
+  <main class="grid" id="games">
+    <!-- TARJETA DESTACADA WAHC2.0 -->
+    <article class="card-featured">
+      <div>
+        <span class="featured-badge">★ SIMULACIÓN DESTACADA ★</span>
+        <h2 class="featured-title">WAHC2.0</h2>
+        <p class="featured-desc">Sobrevive juntando madera y manteniendo tu fuego encendido. ¡Resiste la aventura en la oscuridad cibernética!</p>
+        <div class="featured-emojis">
+          <span class="emoji-pill" title="Bosque" onclick="mostrarToast('🌲 Escaneando sector forestal... (+5 Madera)')">🌲</span>
+          <span class="emoji-pill" title="Madera" onclick="mostrarToast('🪵 Recursos de biomasa almacenados')">🪵</span>
+          <span class="emoji-pill" title="Hacha" onclick="mostrarToast('🪓 Herramienta de corte calibrada')">🪓</span>
+          <span class="emoji-pill" title="Zombie" onclick="mostrarToast('🧟 Alerta: Entidades hostiles detectadas')">🧟</span>
+          <span class="emoji-pill" title="Refugio" onclick="mostrarToast('🏕️ Escudo térmico del refugio al 100%')">🏕️</span>
+        </div>
+      </div>
+      <div>
+        <a href="menudegame.html" class="play" style="font-size: 15px; padding: 14px 28px;">▶ ENTRAR AL JUEGO</a>
+      </div>
+    </article>
+  </main>
+
+  <!-- MODAL PIXELRULETA -->
+  <div class="modal-overlay" id="modal-ruleta" onclick="if(event.target===this) cerrarModal('modal-ruleta')">
+    <div class="modal-card" style="max-width: 440px;">
+      <h2>🎡 PIXELRULETA (25 PREMIOS)</h2>
+      <p style="color: #94a3b8; font-size: 12px;">¡Gira el rotor cuántico y multiplica tus Pixelmonedas!</p>
+      <div class="roulette-cost-badge" id="roulette-balance-badge">Coste por giro: 1.000 🪙 • Saldo: 5.000 🪙</div>
+
+      <div class="roulette-wrapper">
+        <div class="roulette-pointer"></div>
+        <canvas id="roulette-canvas" width="320" height="320"></canvas>
+      </div>
+
+      <div id="roulette-result"></div>
+
+      <button class="modal-btn btn-spin" id="btn-spin-action" onclick="girarRuleta()">¡GIRAR RULETA! (1.000 🪙)</button>
+      <button class="modal-btn btn-cancelar" onclick="cerrarModal('modal-ruleta')">Volver</button>
     </div>
+  </div>
 
-    <div class="marcador vida">
-        ♥ <span id="vidas">3</span>
+  <!-- MODAL PARTIDA -->
+  <div class="modal-overlay" id="modal-partida" onclick="if(event.target===this) cerrarModal('modal-partida')">
+    <div class="modal-card" style="max-width: 460px;">
+      <h2 id="modal-titulo-juego">NOMBRE JUEGO</h2>
+      <p id="modal-archivo-juego" style="color: #00e5ff; font-size: 12px; margin-bottom: 4px;"></p>
+      <p class="modal-sub">Selecciona protocolo de inicio de sesión:</p>
+      <button class="modal-btn btn-continuar" onclick="continuarPartida()">▶️ CONTINUAR PARTIDA</button>
+      <button class="modal-btn btn-nueva" onclick="nuevaPartida()">➕ NUEVA PARTIDA</button>
+      <div class="alerta-error" id="alerta-sin-partida">❌ No existe registro guardado previo. Inicia una Nueva Partida primero.</div>
+      <button class="modal-btn btn-cancelar" onclick="cerrarModal('modal-partida')">Cancelar</button>
     </div>
+  </div>
 
-</div>
-
-
-<!-- SOLO IZQUIERDA Y DERECHA -->
-
-<div id="controles">
-
-    <button class="control" id="izquierda">
-        ←
-    </button>
-
-    <button class="control" id="derecha">
-        →
-    </button>
-
-</div>
-
-
-<div id="gameOver">
-
-    <div class="panel">
-
-        <h1>GAME OVER</h1>
-
-        <p>
-            Monedas:
-            <b id="resultadoMonedas">0</b>
-        </p>
-
-        <p>
-            Sacos:
-            <b id="resultadoDinero">0</b>
-        </p>
-
-        <button
-            class="reiniciar"
-            onclick="reiniciarJuego()">
-
-            Volver a jugar
-
-        </button>
-
+  <!-- MODAL LOGROS -->
+  <div class="modal-overlay" id="modal-logros" onclick="if(event.target===this) cerrarModal('modal-logros')">
+    <div class="modal-card">
+      <h2>🏆 REGISTRO DE LOGROS</h2>
+      <p class="modal-sub">Hitos desbloqueados en tu perfil Cyber-Tech.</p>
+      <div id="logros-lista"></div>
+      <button class="modal-btn btn-cancelar" onclick="cerrarModal('modal-logros')">Cerrar</button>
     </div>
-
-</div>
-
-
-<script type="module">
-
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-
-
-/* =====================================================
-   ESCENA
-===================================================== */
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x02040c);
-scene.fog = new THREE.Fog(0x02040c, 35, 190);
-
-
-/* =====================================================
-   CÁMARA
-===================================================== */
-
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 700);
-camera.position.set(0, 5.3, 10);
-
-
-/* =====================================================
-   RENDER
-===================================================== */
-
-const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-document.getElementById("game").appendChild(renderer.domElement);
-
-
-/* =====================================================
-   LUCES
-===================================================== */
-
-scene.add(new THREE.HemisphereLight(0x425c9a, 0x07100c, 1.1));
-
-const moonLight = new THREE.DirectionalLight(0x9db9ff, 2.2);
-moonLight.position.set(-30, 45, 15);
-moonLight.castShadow=true;
-scene.add(moonLight);
-
-
-/* =====================================================
-   LUNA MEDIO LLENA
-===================================================== */
-
-const moon = new THREE.Mesh(
-    new THREE.SphereGeometry(8, 32, 32),
-    new THREE.MeshStandardMaterial({
-        color:0xe7e9ef,
-        emissive:0x7b88a7,
-        emissiveIntensity:.45,
-        roughness:.9
-    })
-);
-moon.position.set(38, 35, -100);
-scene.add(moon);
-
-
-/* =====================================================
-   AURORA BOREAL
-===================================================== */
-
-const auroraColors=[0x31ffb0, 0x54ff9a, 0x7d5cff, 0xc44dff];
-
-for(let i=0; i<13; i++){
-    const geometry = new THREE.PlaneGeometry(18, 38, 12, 20);
-    const material = new THREE.MeshBasicMaterial({
-        color: auroraColors[i%auroraColors.length],
-        transparent:true,
-        opacity:.12,
-        side: THREE.DoubleSide,
-        depthWrite:false
-    });
-
-    const aurora = new THREE.Mesh(geometry, material);
-    aurora.position.set(-75+i*12, 35+(i%3)*4, -110);
-    aurora.rotation.y = (Math.random()-.5)*.4;
-    aurora.rotation.z = (Math.random()-.5)*.2;
-    scene.add(aurora);
-}
-
-
-/* =====================================================
-   ESTRELLAS
-===================================================== */
-
-const starGeometry = new THREE.BufferGeometry();
-const starPositions=[];
-
-for(let i=0; i<900; i++){
-    starPositions.push(
-        (Math.random()-.5)*350,
-        15+Math.random()*120,
-        -20-Math.random()*220
-    );
-}
-
-starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
-
-const stars = new THREE.Points(
-    starGeometry,
-    new THREE.PointsMaterial({
-        color:0xffffff,
-        size:.45,
-        transparent:true,
-        opacity:.8
-    })
-);
-scene.add(stars);
-
-
-/* =====================================================
-   TERRENO Y CARRETERA
-===================================================== */
-
-const terreno = new THREE.Mesh(
-    new THREE.PlaneGeometry(600, 600),
-    new THREE.MeshStandardMaterial({ color:0x08120f, roughness:1 })
-);
-terreno.rotation.x = -Math.PI/2;
-terreno.position.y=-.05;
-terreno.receiveShadow=true;
-scene.add(terreno);
-
-const carretera = new THREE.Mesh(
-    new THREE.PlaneGeometry(13, 600),
-    new THREE.MeshStandardMaterial({ color:0x20242b, roughness:.8, metalness:.1 })
-);
-carretera.rotation.x = -Math.PI/2;
-carretera.position.y=.02;
-carretera.receiveShadow=true;
-scene.add(carretera);
-
-const lineas=[];
-for(let z=-290; z<100; z+=11){
-    const linea = new THREE.Mesh(
-        new THREE.BoxGeometry(.18, .06, 5),
-        new THREE.MeshStandardMaterial({ color:0xdde1e6 })
-    );
-    linea.position.set(0, .08, z);
-    scene.add(linea);
-    lineas.push(linea);
-}
-
-
-/* =====================================================
-   AGUA Y MONTAÑAS
-===================================================== */
-
-const aguaMaterial = new THREE.MeshStandardMaterial({ color:0x071b2e, metalness:.5, roughness:.2 });
-for(const x of [-24,24]){
-    const agua = new THREE.Mesh(new THREE.PlaneGeometry(32, 600), aguaMaterial);
-    agua.rotation.x = -Math.PI/2;
-    agua.position.set(x, -.02, 0);
-    scene.add(agua);
-}
-
-for(let i=0; i<25; i++){
-    const montaña = new THREE.Mesh(
-        new THREE.ConeGeometry(12+Math.random()*12, 20+Math.random()*25, 7),
-        new THREE.MeshStandardMaterial({ color:0x111a29, roughness:1 })
-    );
-    const lado = Math.random()<.5 ? -1 : 1;
-    montaña.position.set(lado*(25+Math.random()*30), 10, -30-i*12);
-    montaña.castShadow=true;
-    scene.add(montaña);
-}
-
-
-/* =====================================================
-   ÁRBOLES
-===================================================== */
-
-function crearArbol(x, z, escala=1){
-    const grupo = new THREE.Group();
-    const tronco = new THREE.Mesh(
-        new THREE.CylinderGeometry(.35, .5, 4, 10),
-        new THREE.MeshStandardMaterial({ color:0x51341f })
-    );
-    tronco.position.y=2;
-    tronco.castShadow=true;
-    grupo.add(tronco);
-
-    const hojasMaterial = new THREE.MeshStandardMaterial({ color:0x0c4c32, roughness:1 });
-    for(let i=0; i<3; i++){
-        const hojas = new THREE.Mesh(
-            new THREE.ConeGeometry(2.3-i*.45, 3, 10),
-            hojasMaterial
-        );
-        hojas.position.y=4+i*1.5;
-        hojas.castShadow=true;
-        grupo.add(hojas);
-    }
-    grupo.position.set(x, 0, z);
-    grupo.scale.setScalar(escala);
-    scene.add(grupo);
-}
-
-for(let z=-280; z<80; z+=17){
-    crearArbol(-11-Math.random()*8, z, .7+Math.random()*.7);
-    crearArbol(11+Math.random()*8, z+7, .7+Math.random()*.7);
-}
-
-
-/* =====================================================
-   PERSONAJE
-===================================================== */
-
-function crearPersonaje(){
-    const persona = new THREE.Group();
-    const piel = new THREE.MeshStandardMaterial({ color:0xd89a73 });
-    const camiseta = new THREE.MeshStandardMaterial({ color:0x151b28 });
-    const pantalon = new THREE.MeshStandardMaterial({ color:0x090b10 });
-
-    const cabeza = new THREE.Mesh(new THREE.BoxGeometry(.55, .55, .55), piel);
-    cabeza.position.y=2.15;
-    cabeza.castShadow=true;
-    persona.add(cabeza);
-
-    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(.7, .85, .42), camiseta);
-    cuerpo.position.y=1.45;
-    cuerpo.castShadow=true;
-    persona.add(cuerpo);
-
-    for(const x of [-.22,.22]){
-        const pierna = new THREE.Mesh(new THREE.BoxGeometry(.22, .7, .25), pantalon);
-        pierna.position.set(x, .67, 0);
-        pierna.castShadow=true;
-        persona.add(pierna);
-    }
-    return persona;
-}
-
-const jugador = crearPersonaje();
-jugador.scale.setScalar(.75);
-jugador.position.set(0, 0, 5);
-scene.add(jugador);
-
-
-/* =====================================================
-   OBJETOS
-===================================================== */
-
-const monedas=[];
-const sacosBuenos=[];
-const sacosMalos=[];
-
-function crearMoneda(x, z){
-    const moneda = new THREE.Mesh(
-        new THREE.CylinderGeometry(.48, .48, .16, 24),
-        new THREE.MeshStandardMaterial({
-            color:0xffc400,
-            metalness:.85,
-            roughness:.16,
-            emissive:0x6b4000,
-            emissiveIntensity:.7
-        })
-    );
-    moneda.rotation.z = Math.PI/2;
-    moneda.position.set(x, 1.1, z);
-    moneda.castShadow=true;
-    scene.add(moneda);
-    monedas.push(moneda);
-}
-
-function crearSacoBueno(x, z){
-    const saco = new THREE.Group();
-    const cuerpo = new THREE.Mesh(
-        new THREE.SphereGeometry(.62, 16, 12),
-        new THREE.MeshStandardMaterial({ color:0x116b32, roughness:.8 })
-    );
-    cuerpo.scale.y=1.15;
-    cuerpo.position.y=.65;
-    cuerpo.castShadow=true;
-    saco.add(cuerpo);
-
-    const símbolo = new THREE.Mesh(
-        new THREE.PlaneGeometry(.45, .45),
-        new THREE.MeshBasicMaterial({ color:0x6cff9b, side:THREE.DoubleSide })
-    );
-    símbolo.position.set(0, .7, -.58);
-    saco.add(símbolo);
-
-    saco.position.set(x, 0, z);
-    scene.add(saco);
-    sacosBuenos.push(saco);
-}
-
-function crearSacoMalo(x, z){
-    const saco = new THREE.Group();
-    const cuerpo = new THREE.Mesh(
-        new THREE.SphereGeometry(.65, 16, 12),
-        new THREE.MeshStandardMaterial({ color:0x55351e, roughness:.9 })
-    );
-    cuerpo.scale.y=1.15;
-    cuerpo.position.y=.65;
-    cuerpo.castShadow=true;
-    saco.add(cuerpo);
-
-    const símbolo = new THREE.Mesh(
-        new THREE.PlaneGeometry(.45, .45),
-        new THREE.MeshBasicMaterial({ color:0xff2020, side:THREE.DoubleSide })
-    );
-    símbolo.position.set(0, .7, -.58);
-    saco.add(símbolo);
-
-    saco.position.set(x, 0, z);
-    scene.add(saco);
-    sacosMalos.push(saco);
-}
-
-const carriles=[-3.6, 0, 3.6];
-
-for(let z=-25; z>-330; z-=13){
-    const carril = carriles[Math.floor(Math.random()*3)];
-    crearMoneda(carril, z);
-
-    if(Math.random()<.55){
-        crearMoneda(carriles[Math.floor(Math.random()*3)], z-4);
-    }
-    if(Math.random()<.18){
-        crearSacoBueno(carriles[Math.floor(Math.random()*3)], z-7);
-    }
-    if(Math.random()<.28){
-        crearSacoMalo(carriles[Math.floor(Math.random()*3)], z-8);
-    }
-}
-
-
-/* =====================================================
-   VARIABLES Y ESTADO DEL JUEGO
-===================================================== */
-
-let monedasConseguidas=0;
-let dineroConseguido=0;
-let vidas=3;
-let velocidad=.22;
-let izquierda=false;
-let derecha=false;
-let isGameOver=false;
-
-
-/* =====================================================
-   SISTEMA DE GUARDADO
-===================================================== */
-
-window.saveGameProgress = function(){
-    const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
-    const btn = document.getElementById('btnSaveGame');
-
-    btn.innerText = "Pensando...";
-    btn.disabled = true;
-
-    setTimeout(() => {
-        const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-        if (!users[activeUser]) {
-            users[activeUser] = { password: '', progreso: {} };
-        }
-        if (!users[activeUser].progreso) {
-            users[activeUser].progreso = {};
-        }
-
-        users[activeUser].progreso['juego1.html'] = {
-            monedas: monedasConseguidas,
-            dinero: dineroConseguido,
-            vidas: vidas,
-            posX: jugador.position.x
-        };
-
-        localStorage.setItem('pixelgames_users', JSON.stringify(users));
-
-        btn.innerText = "¡Guardado!";
-        setTimeout(() => {
-            btn.innerText = "💾 GUARDAR";
-            btn.disabled = false;
-        }, 1500);
-    }, 400);
-};
-
-function loadSavedData(){
-    const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
-    const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-
-    if (users[activeUser] && users[activeUser].progreso && users[activeUser].progreso['juego1.html']){
-        return users[activeUser].progreso['juego1.html'];
-    }
-    return null;
-}
-
-
-/* =====================================================
-   CONTROLES
-===================================================== */
-
-function activarIzquierda(){ izquierda=true; }
-function desactivarIzquierda(){ izquierda=false; }
-function activarDerecha(){ derecha=true; }
-function desactivarDerecha(){ derecha=false; }
-
-const botonIzquierda = document.getElementById("izquierda");
-const botonDerecha = document.getElementById("derecha");
-
-botonIzquierda.addEventListener("pointerdown", activarIzquierda);
-botonIzquierda.addEventListener("pointerup", desactivarIzquierda);
-botonIzquierda.addEventListener("pointercancel", desactivarIzquierda);
-botonIzquierda.addEventListener("pointerleave", desactivarIzquierda);
-
-botonDerecha.addEventListener("pointerdown", activarDerecha);
-botonDerecha.addEventListener("pointerup", desactivarDerecha);
-botonDerecha.addEventListener("pointercancel", desactivarDerecha);
-botonDerecha.addEventListener("pointerleave", desactivarDerecha);
-
-addEventListener("keydown", e=>{
-    if(e.key==="ArrowLeft") izquierda=true;
-    if(e.key==="ArrowRight") derecha=true;
-});
-
-addEventListener("keyup", e=>{
-    if(e.key==="ArrowLeft") izquierda=false;
-    if(e.key==="ArrowRight") derecha=false;
-});
-
-
-/* =====================================================
-   COLISIÓN Y GAME OVER
-===================================================== */
-
-function colision(objeto, distancia=1.2){
-    return(
-        Math.abs(jugador.position.x - objeto.position.x)<distancia
-        &&
-        Math.abs(jugador.position.z - objeto.position.z)<2
-    );
-}
-
-function gameOver(){
-    isGameOver = true;
-    document.getElementById("resultadoMonedas").textContent = monedasConseguidas;
-    document.getElementById("resultadoDinero").textContent = dineroConseguido;
-    document.getElementById("gameOver").style.display = "flex";
-}
-
-window.reiniciarJuego = function(){
-    location.reload();
-};
-
-
-/* =====================================================
-   ACTUALIZAR JUEGO
-===================================================== */
-
-function actualizar(){
-    if (isGameOver) return;
-
-    if(izquierda) jugador.position.x-=.13;
-    if(derecha) jugador.position.x+=.13;
-
-    jugador.position.x = Math.max(-4.8, Math.min(4.8, jugador.position.x));
-
-    lineas.forEach(linea=>{
-        linea.position.z += velocidad;
-        if(linea.position.z>15){
-            linea.position.z = -290;
-        }
-    });
-
-    monedas.forEach(moneda=>{
-        moneda.position.z += velocidad;
-        moneda.rotation.y += .08;
-
-        if(moneda.position.z>14){
-            moneda.position.z = -320 - Math.random()*40;
-            moneda.position.x = carriles[Math.floor(Math.random()*3)];
-        }
-
-        if(colision(moneda, 1.15)){
-            monedasConseguidas++;
-            document.getElementById("monedas").textContent = monedasConseguidas;
-            moneda.position.z = -320 - Math.random()*50;
-            moneda.position.x = carriles[Math.floor(Math.random()*3)];
-        }
-    });
-
-    sacosBuenos.forEach(saco=>{
-        saco.position.z += velocidad;
-        saco.rotation.y += .02;
-
-        if(saco.position.z>14){
-            saco.position.z = -320 - Math.random()*50;
-        }
-
-        if(colision(saco, 1.2)){
-            dineroConseguido++;
-            document.getElementById("dinero").textContent = dineroConseguido;
-            saco.position.z = -320 - Math.random()*50;
-        }
-    });
-
-    sacosMalos.forEach(saco=>{
-        saco.position.z += velocidad;
-        saco.rotation.y += .025;
-
-        if(saco.position.z>14){
-            saco.position.z = -320 - Math.random()*50;
-        }
-
-        if(colision(saco, 1.2)){
-            vidas--;
-            document.getElementById("vidas").textContent = vidas;
-            saco.position.z = -320 - Math.random()*50;
-
-            if(vidas<=0){
-                gameOver();
+  </div>
+
+  <!-- MODAL AMIGOS -->
+  <div class="modal-overlay" id="modal-amigos" onclick="if(event.target===this) cerrarModal('modal-amigos')">
+    <div class="modal-card">
+      <h2>👥 RED DE AMIGOS</h2>
+      <p class="modal-sub">Conecta con otros operadores del sistema Pixel.</p>
+      <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <input type="text" id="input-nuevo-amigo" class="neon-input" style="margin-bottom: 0;" placeholder="ID del jugador...">
+        <button class="play" onclick="agregarAmigo()" style="padding: 0 16px;">+ AÑADIR</button>
+      </div>
+      <div id="amigos-lista"></div>
+      <button class="modal-btn btn-cancelar" onclick="cerrarModal('modal-amigos')">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div id="toast-msg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDET-AMM3w5BlJO9dfbjXi0tOSJP2tMa-I",
+      authDomain: "pixel-games-9604c.firebaseapp.com",
+      projectId: "pixel-games-9604c",
+      storageBucket: "pixel-games-9604c.firebasestorage.app",
+      messagingSenderId: "582863321983",
+      appId: "1:582863321983:web:1b0b757b57bc049698384a",
+      measurementId: "G-72HY7H51XT"
+    };
+
+    (async function registrarPresenciaEnMenuJuegos() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        await signInAnonymously(auth);
+
+        const user = window.usuarioActivo || localStorage.getItem('pixelgames_session') || 'Invitado';
+        const sessionId = `menu_${user}_${Math.random().toString(36).slice(2, 8)}`;
+
+        let region = '🌐 Global';
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (tz.startsWith('America')) region = '🌎 América';
+          else if (tz.startsWith('Europe')) region = '🌍 Europa';
+          else if (tz.startsWith('Australia') || tz.startsWith('Pacific')) region = '🌏 Oceanía';
+          else if (tz.startsWith('Asia')) region = '🌏 Asia';
+          else if (tz.startsWith('Africa')) region = '🌍 África';
+        } catch (e) {}
+
+        const iconos = ['👻', '🤖', '💠', '🐉', '🛸', '👁️‍🗨️', '⚡', '🔮', '🦾', '🌌', '❄️', '🔷', '🛰️', '🛡️', '☄️', '🧬', '👾', '🦅', '💠', '🌀'];
+
+        async function enviarLatidoMenu() {
+          const usuarioActual = window.usuarioActivo || localStorage.getItem('pixelgames_session') || user;
+          let avatar = '👻';
+          let isVip = false;
+          try {
+            const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+            const u = users[usuarioActual] || {};
+            if (u.espirituEquipado === 'espiritu_151') avatar = '👑';
+            else if (u.espirituEquipado) {
+              const n = parseInt(u.espirituEquipado.replace('espiritu_', ''), 10);
+              if (!isNaN(n)) avatar = iconos[(n * 7) % iconos.length];
             }
+            if (Array.isArray(u.pases)) isVip = u.pases.length > 0;
+            else if (u.pases && typeof u.pases === 'object') isVip = Object.values(u.pases).some(Boolean);
+          } catch (e) {}
+
+          await setDoc(doc(db, 'pixelgames_online_players', sessionId), {
+            sessionId,
+            username: usuarioActual,
+            avatar,
+            region,
+            activity: '🎮 En el Menú Principal',
+            isVip,
+            lastSeen: Date.now()
+          });
         }
+
+        await enviarLatidoMenu();
+        setInterval(enviarLatidoMenu, 10000);
+
+        const desconectarMenu = () => {
+          deleteDoc(doc(db, 'pixelgames_online_players', sessionId)).catch(() => {});
+        };
+        window.addEventListener('beforeunload', desconectarMenu);
+        window.addEventListener('pagehide', desconectarMenu);
+      } catch (err) {
+        console.error('Error registrando presencia online en juegos.html:', err);
+      }
+    })();
+  </script>
+
+  <script>
+    // ==========================================
+    // 0. FONDO FUTURISTA ANIMADO (NODOS AZULES Y GRISES)
+    // ==========================================
+    (function initFuturisticBg() {
+      const canvas = document.getElementById('bg-futuristic');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const count = Math.min(75, Math.floor((w * h) / 18000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          size: Math.random() * 2.2 + 1,
+          isCyan: Math.random() > 0.35
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.isCyan ? 'rgba(0, 229, 255, 0.75)' : 'rgba(148, 163, 184, 0.6)';
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              const alpha = (1 - dist / 135) * 0.25;
+              ctx.strokeStyle = p.isCyan ? `rgba(0, 229, 255, ${alpha})` : `rgba(148, 163, 184, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    // ==========================================
+    // 1. GESTIÓN DE SESIÓN Y DATOS DE USUARIO
+    // ==========================================
+    const COINS_INICIALES_NUEVO_USUARIO = 5000;
+    const COSTE_GIRO_RULETA = 1000;
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    function detectarUsuarioSesion() {
+      const params = new URLSearchParams(window.location.search);
+      const userUrl = params.get('user') || params.get('usuario') || params.get('username');
+      if (userUrl && userUrl.trim() !== '') {
+        try {
+          localStorage.setItem('pixelgames_session', userUrl.trim());
+          sessionStorage.setItem('pixelgames_session', userUrl.trim());
+        } catch (e) {}
+        return userUrl.trim();
+      }
+
+      const posiblesClaves = [
+        'pixelgames_session',
+        'pixelgames_usuario',
+        'usuarioActivo',
+        'currentUser',
+        'username',
+        'usuario',
+        'user'
+      ];
+      for (const clave of posiblesClaves) {
+        let valor = null;
+        try {
+          valor = localStorage.getItem(clave) || sessionStorage.getItem(clave);
+        } catch (e) {}
+        if (valor && valor.trim() !== '' && valor !== 'Invitado') {
+          try {
+            const parsed = JSON.parse(valor);
+            if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
+            if (parsed && (parsed.username || parsed.nombre || parsed.user)) {
+              return (parsed.username || parsed.nombre || parsed.user).trim();
+            }
+          } catch (e) {
+            return valor.trim();
+          }
+        }
+      }
+
+      return 'Invitado';
+    }
+
+    var usuarioActivo = detectarUsuarioSesion();
+    window.usuarioActivo = usuarioActivo;
+    try {
+      localStorage.setItem('pixelgames_session', usuarioActivo);
+    } catch (e) {}
+
+    function obtenerUsuarios() {
+      try {
+        return JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function guardarUsuarios(data) {
+      try {
+        localStorage.setItem('pixelgames_users', JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    // Comprueba si el usuario tiene un Pase VIP activo o el Pase Fundador Supremo (soporta objeto o array)
+    function tienePaseVIP(u, idPase) {
+      if (!u || !u.pases) return false;
+      if (Array.isArray(u.pases)) {
+        return u.pases.includes(idPase) || u.pases.includes('fundador_supremo');
+      }
+      if (typeof u.pases === 'object') {
+        return Boolean(u.pases[idPase] || u.pases.fundador_supremo);
+      }
+      return false;
+    }
+
+    // Guarda explícitamente el estado y saldo actual del usuario en localStorage
+    function guardarEstadoActualUsuario() {
+      if (!usuarioActivo) return;
+      const usuarios = obtenerUsuarios();
+      if (!usuarios[usuarioActivo]) {
+        asegurarPerfilUsuario(usuarioActivo);
+        return;
+      }
+      usuarios[usuarioActivo].ultimoGuardado = Date.now();
+      guardarUsuarios(usuarios);
+    }
+
+    // Si es la 1ª vez que este usuario inicia sesión (no existe en 'pixelgames_users'),
+    // se crea con exactamente 5.000 Pixelmonedas. Si ya existía, conserva su saldo guardado.
+    function asegurarPerfilUsuario(nombre) {
+      const usuarios = obtenerUsuarios();
+      if (!Object.prototype.hasOwnProperty.call(usuarios, nombre)) {
+        usuarios[nombre] = {
+          coins: COINS_INICIALES_NUEVO_USUARIO,
+          monedas: COINS_INICIALES_NUEVO_USUARIO,
+          espiritusComprados: ['espiritu_001'],
+          espirituEquipado: 'espiritu_001',
+          pases: [],
+          logrosObtenidos: ['bienvenida'],
+          logrosReclamados: [],
+          amigos: ['Aether_X', 'Vortex_77', 'NeonPilot', 'Krono_Z'],
+          ruletaUsada: false,
+          ultimoGuardado: Date.now()
+        };
+        guardarUsuarios(usuarios);
+      } else {
+        let modificado = false;
+        const saldoValido = typeof usuarios[nombre].coins === 'number' && !isNaN(usuarios[nombre].coins)
+          ? usuarios[nombre].coins
+          : (typeof usuarios[nombre].monedas === 'number' && !isNaN(usuarios[nombre].monedas)
+              ? usuarios[nombre].monedas
+              : COINS_INICIALES_NUEVO_USUARIO);
+
+        if (usuarios[nombre].coins !== saldoValido || usuarios[nombre].monedas !== saldoValido) {
+          usuarios[nombre].coins = saldoValido;
+          usuarios[nombre].monedas = saldoValido;
+          modificado = true;
+        }
+        if (!usuarios[nombre].pases) {
+          usuarios[nombre].pases = [];
+          modificado = true;
+        }
+        if (modificado) {
+          guardarUsuarios(usuarios);
+        }
+      }
+    }
+    asegurarPerfilUsuario(usuarioActivo);
+
+    // Guardar automáticamente al salir de la página o cerrar pestaña
+    window.addEventListener('beforeunload', guardarEstadoActualUsuario);
+    window.addEventListener('pagehide', guardarEstadoActualUsuario);
+
+    // Al pulsar SESIÓN: guarda explícitamente el saldo y datos del usuario antes de salir
+    function cerrarSesionUsuario() {
+      guardarEstadoActualUsuario();
+      try {
+        localStorage.removeItem('pixelgames_session');
+        localStorage.removeItem('pixelgames_usuario');
+        sessionStorage.removeItem('pixelgames_session');
+      } catch (e) {}
+      navegarSeguro('index.html', '🔄 Sesión cerrada y guardada. En entorno local abriría: index.html');
+    }
+
+    function navegarSeguro(destino, mensajePreview) {
+      try {
+        if (
+          window.location.protocol === 'blob:' ||
+          window.location.protocol === 'about:' ||
+          window.location.href.includes('srcdoc')
+        ) {
+          mostrarToast(mensajePreview || `🚀 En carpeta local abriría: ${destino}`);
+          return;
+        }
+        window.location.href = destino;
+      } catch (e) {
+        mostrarToast(mensajePreview || `🚀 Archivo destino: ${destino}`);
+      }
+    }
+
+    window.addEventListener('storage', () => {
+      const actualizado = detectarUsuarioSesion();
+      if (actualizado !== usuarioActivo) {
+        usuarioActivo = actualizado;
+        window.usuarioActivo = usuarioActivo;
+        asegurarPerfilUsuario(usuarioActivo);
+      }
+      actualizarHUDUsuario();
     });
 
-    camera.position.x += (jugador.position.x*.35 - camera.position.x)*.09;
-    camera.position.y += (5.1 - camera.position.y)*.08;
-    camera.position.z += (10 - camera.position.z)*.08;
+    window.addEventListener('focus', () => {
+      const actualizado = detectarUsuarioSesion();
+      if (actualizado !== usuarioActivo) {
+        usuarioActivo = actualizado;
+        window.usuarioActivo = usuarioActivo;
+        asegurarPerfilUsuario(usuarioActivo);
+      }
+      actualizarHUDUsuario();
+    });
 
-    camera.lookAt(jugador.position.x, 1.25, jugador.position.z-15);
-}
+    window.addEventListener('focus', () => {
+      const actualizado = detectarUsuarioSesion();
+      if (actualizado !== usuarioActivo) {
+        usuarioActivo = actualizado;
+        asegurarPerfilUsuario(usuarioActivo);
+      }
+      actualizarHUDUsuario();
+    });
 
+    // ==========================================
+    // 2. ICONO DE ESPÍRITU EQUIPADO EN HUD Y ENLACES VIP / ESPIRITUS.HTML
+    // ==========================================
+    const iconosEspiritus = [
+      '👻', '🤖', '💠', '🐉', '🛸', '👁️‍🗨️', '⚡', '🔮', '🦾', '🌌',
+      '❄️', '🔷', '🛰️', '🛡️', '☄️', '🧬', '👾', '🦅', '💠', '🌀'
+    ];
 
-/* =====================================================
-   AUTO-CARGA DE PARTIDA GUARDADA
-===================================================== */
+    function obtenerIconoEspirituPorId(id) {
+      if (!id) return null;
+      if (id === 'espiritu_151') return '👑';
+      const num = parseInt(id.replace('espiritu_', ''), 10);
+      if (isNaN(num) || num < 1 || num > 151) return '👻';
+      return iconosEspiritus[(num * 7) % iconosEspiritus.length];
+    }
 
-const savedData = loadSavedData();
-const action = localStorage.getItem('pixelgames_action_juego1.html');
+    function actualizarHUDUsuario() {
+      const u = obtenerUsuarios()[usuarioActivo] || {};
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const saldo = typeof u.coins === 'number'
+        ? u.coins
+        : (typeof u.monedas === 'number' ? u.monedas : COINS_INICIALES_NUEVO_USUARIO);
+      const iconoEquipado = obtenerIconoEspirituPorId(u.espirituEquipado);
+      const badgeCompanero = iconoEquipado
+        ? `<span class="equipped-companion-hud" title="Espíritu activo">${iconoEquipado}</span>`
+        : '';
 
-if (action === 'load' && savedData) {
-    localStorage.removeItem('pixelgames_action_juego1.html');
-    monedasConseguidas = savedData.monedas || 0;
-    dineroConseguido = savedData.dinero || 0;
-    vidas = savedData.vidas !== undefined ? savedData.vidas : 3;
-    jugador.position.x = savedData.posX || 0;
+      document.getElementById('user-display').innerHTML = `👤 Usuario: ${usuarioActivo} ${badgeCompanero}`;
 
-    document.getElementById("monedas").textContent = monedasConseguidas;
-    document.getElementById("dinero").textContent = dineroConseguido;
-    document.getElementById("vidas").textContent = vidas;
-}
+      const coinsEl = document.getElementById('coins-display');
+      if (esInfinito) {
+        coinsEl.innerText = '🪙 ∞ Pixelmonedas';
+        coinsEl.classList.add('infinite-vip');
+      } else {
+        coinsEl.innerText = `🪙 ${saldo.toLocaleString('es-ES')} Pixelmonedas`;
+        coinsEl.classList.remove('infinite-vip');
+      }
 
+      const rouletteBadge = document.getElementById('roulette-balance-badge');
+      const spinBtn = document.getElementById('btn-spin-action');
+      if (esInfinito) {
+        if (rouletteBadge) {
+          rouletteBadge.innerText = 'Coste por giro: GRATIS (Pase ∞) • Saldo: ∞ 🪙';
+        }
+        if (spinBtn && !isSpinning) {
+          spinBtn.innerText = '¡GIRAR RULETA! (GRATIS ∞)';
+        }
+      } else {
+        if (rouletteBadge) {
+          rouletteBadge.innerText = `Coste por giro: ${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙 • Saldo: ${saldo.toLocaleString('es-ES')} 🪙`;
+        }
+        if (spinBtn && !isSpinning) {
+          spinBtn.innerText = `¡GIRAR RULETA! (${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙)`;
+        }
+      }
+    }
+    actualizarHUDUsuario();
 
-/* =====================================================
-   ANIMACIÓN Y REDIMENSIONAR
-===================================================== */
+    function abrirPaginaPases() {
+      guardarEstadoActualUsuario();
+      const destino = 'pases.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `👑 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
 
-function animar(){
-    requestAnimationFrame(animar);
-    actualizar();
-    renderer.render(scene, camera);
-}
+    function abrirPaginaEspiritus() {
+      guardarEstadoActualUsuario();
+      const destino = 'espiritus.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `👻 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
 
-animar();
+    function abrirPaginaGuarderia() {
+      guardarEstadoActualUsuario();
+      const destino = 'guarderia.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🏡 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
 
-addEventListener("resize", ()=>{
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-});
+    function abrirPaginaRuleta() {
+      guardarEstadoActualUsuario();
+      const destino = 'pixelruleta.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🎡 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
 
-</script>
+    function abrirPaginaAmigos() {
+      guardarEstadoActualUsuario();
+      const destino = 'amigos.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `👥 Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
 
+    function abrirPaginaCodigos() {
+      guardarEstadoActualUsuario();
+      const destino = 'codigos.html?user=' + encodeURIComponent(usuarioActivo);
+      navegarSeguro(destino, `🎟️ Saldo guardado (${usuarioActivo}). En carpeta local abriría: ${destino}`);
+    }
+
+    function mostrarToast(texto) {
+      const toast = document.getElementById('toast-msg');
+      if (!toast) return;
+      toast.innerText = texto;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    function cerrarModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    }
+
+    // ==========================================
+    // 3. CATÁLOGO DE LOS 17 JUEGOS Y GESTIÓN DE GUARDADO EN LOCALSTORAGE
+    // ==========================================
+    const games = [
+      { id: 1, name: "money up", icon: "🪙", file: "juego1.html" },
+      { id: 2, name: "extrem 1", icon: "🌲", file: "juego2.html" },
+      { id: 3, name: "Football Legends", icon: "⚽", file: "juego3.html" },
+      { id: 4, name: "Pixel AI", icon: "🤖", file: "juego4.html" },
+      { id: 5, name: "Ultra Labyrinths", icon: "🧩", file: "juego5.html" },
+      { id: 6, name: "Dreamer up", icon: "🌙", file: "juego6.html" },
+      { id: 7, name: "tic tac toe", icon: "🔴", file: "juego7.html" },
+      { id: 8, name: "color snake", icon: "💎", file: "juego8.html" },
+      { id: 9, name: "gems mine", icon: "🍎", file: "juego9.html" },
+      { id: 10, name: "tadtic board", icon: "⚽", file: "juego10.html" },
+      { id: 11, name: "chess 3D", icon: "♟️", file: "juego11.html" },
+      { id: 12, name: "Galaxy Defender", icon: "👾", file: "juego12.html" },
+      { id: 13, name: "Pixel Chat", icon: "💬", file: "juego13.html" },
+      { id: 14, name: "Pixel Critic", icon: "⭐", file: "juego14.html" },
+      { id: 15, name: "boss slayer D2", icon: "⚡", file: "juego15.html" },
+      { id: 16, name: "Project X", icon: "❓", file: "juego16.html" },
+      { id: 17, name: "sliting puzle", icon: "🧩", file: "juego17.html" }
+    ];
+
+    const gamesMap = new Map(games.map(g => [g.id, g]));
+    const container = document.getElementById("games");
+
+    for (let i = 1; i <= 100; i++) {
+      const gameData = gamesMap.get(i);
+      const card = document.createElement("article");
+      card.id = `game-card-${i}`;
+      const numStr = `#${String(i).padStart(3, '0')}`;
+
+      if (gameData) {
+        card.className = "card available";
+        card.innerHTML = `
+          <span class="card-num">${numStr}</span>
+          <div class="icon">${gameData.icon}</div>
+          <div class="name">${gameData.name}</div>
+          <button class="play" onclick="clickJuego(${gameData.id})">▶ JUGAR</button>
+        `;
+      } else {
+        card.className = "card locked";
+        card.innerHTML = `
+          <span class="card-num">${numStr}</span>
+          <div class="lock">🔒</div>
+          <div class="name">Módulo ${i}</div>
+          <div class="badge">BLOQUEADO</div>
+        `;
+      }
+      container.appendChild(card);
+    }
+
+    function obtenerClavesGuardadoJuego(juego) {
+      const baseFile = juego.file.replace('.html', '');
+      return [
+        `pixelgames_save_${usuarioActivo}_${juego.id}`,
+        `pixelgames_save_${usuarioActivo}_${baseFile}`,
+        `pixelgames_save_${juego.id}`,
+        `pixelgames_save_${baseFile}`,
+        `save_${usuarioActivo}_${juego.id}`,
+        `save_${juego.id}`,
+        `save_${baseFile}`,
+        `${baseFile}_save`,
+        `${baseFile}_save_${usuarioActivo}`
+      ];
+    }
+
+    function tienePartidaGuardada(juego) {
+      try {
+        const usuarios = obtenerUsuarios();
+        if (
+          usuarios[usuarioActivo] &&
+          usuarios[usuarioActivo].progreso &&
+          usuarios[usuarioActivo].progreso[juego.file]
+        ) {
+          return true;
+        }
+
+        const claves = obtenerClavesGuardadoJuego(juego);
+        for (const k of claves) {
+          const val = localStorage.getItem(k);
+          if (val !== null && val !== '' && val !== 'null' && val !== 'undefined') {
+            return true;
+          }
+        }
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key) continue;
+          if (
+            key !== 'pixelgames_session' &&
+            key !== 'pixelgames_usuario' &&
+            key !== 'pixelgames_users' &&
+            (key.includes(`_${juego.id}`) || key.includes(juego.file.replace('.html', '')))
+          ) {
+            const val = localStorage.getItem(key);
+            if (val !== null && val !== '' && val !== 'null') return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function borrarPartidaGuardada(juego) {
+      try {
+        const usuarios = obtenerUsuarios();
+        if (
+          usuarios[usuarioActivo] &&
+          usuarios[usuarioActivo].progreso &&
+          usuarios[usuarioActivo].progreso[juego.file]
+        ) {
+          delete usuarios[usuarioActivo].progreso[juego.file];
+          guardarUsuarios(usuarios);
+        }
+
+        const claves = obtenerClavesGuardadoJuego(juego);
+        claves.forEach(k => localStorage.removeItem(k));
+
+        const baseFile = juego.file.replace('.html', '');
+        const aBorrar = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key) continue;
+          if (
+            key !== 'pixelgames_session' &&
+            key !== 'pixelgames_usuario' &&
+            key !== 'pixelgames_users' &&
+            (key.endsWith(`_${juego.id}`) || key.includes(`${baseFile}_`) || key.includes(`_${baseFile}`))
+          ) {
+            aBorrar.push(key);
+          }
+        }
+        aBorrar.forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem(`pixelgames_action_${juego.file}`);
+      } catch (e) {}
+    }
+
+    let juegoSeleccionado = null;
+    function clickJuego(id) {
+      const g = gamesMap.get(id);
+      if (!g) return;
+      juegoSeleccionado = g;
+      document.getElementById('modal-titulo-juego').innerText = g.name.toUpperCase();
+      document.getElementById('modal-archivo-juego').innerText = `Archivo vinculado: ${g.file}`;
+      document.getElementById('alerta-sin-partida').style.display = 'none';
+      document.getElementById('modal-partida').style.display = 'flex';
+    }
+
+    function nuevaPartida() {
+      if (!juegoSeleccionado) return;
+      guardarEstadoActualUsuario();
+      borrarPartidaGuardada(juegoSeleccionado);
+
+      const destino = `${juegoSeleccionado.file}?mode=new&user=${encodeURIComponent(usuarioActivo)}`;
+      cerrarModal('modal-partida');
+      navegarSeguro(destino, `🗑️ Datos anteriores borrados. En carpeta local abriría: ${destino}`);
+    }
+
+    function continuarPartida() {
+      if (!juegoSeleccionado) return;
+      if (!tienePartidaGuardada(juegoSeleccionado)) {
+        document.getElementById('alerta-sin-partida').style.display = 'block';
+        return;
+      }
+
+      guardarEstadoActualUsuario();
+      try {
+        localStorage.setItem(`pixelgames_action_${juegoSeleccionado.file}`, 'load');
+      } catch (e) {}
+
+      const destino = `${juegoSeleccionado.file}?mode=continue&user=${encodeURIComponent(usuarioActivo)}`;
+      cerrarModal('modal-partida');
+      navegarSeguro(destino, `▶️ Cargando partida guardada en: ${destino}`);
+    }
+
+    function buscarJuego() {
+      const num = parseInt(document.getElementById('input-buscar-juego').value);
+      if (isNaN(num) || num < 1 || num > 100) {
+        mostrarToast('⚠️ Introduce un número entre 1 y 100');
+        return;
+      }
+      const card = document.getElementById(`game-card-${num}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('highlight');
+        setTimeout(() => card.classList.remove('highlight'), 3500);
+      }
+    }
+
+    // ==========================================
+    // 4. PIXELRULETA ANIMADA (1.000 PIXELMONEDAS POR GIRO O GRATIS CON PASE ∞)
+    // ==========================================
+    const premiosRuleta = [1000, 5000, 2000, 10000, 500, 3000, 15000, 2500, 8000, 1000, 20000, 4000, 6000, 1000, 50000, 3000, 7500, 1200, 9000, 4500, 25000, 1500, 3500, 7000, 100000];
+
+    function dibujarRuleta(angulo) {
+      const canvas = document.getElementById('roulette-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const numSlices = premiosRuleta.length;
+      const sliceAngle = (Math.PI * 2) / numSlices;
+      const palette = ['#0284c7', '#1e293b', '#00e5ff', '#334155', '#0f172a'];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < numSlices; i++) {
+        const start = angulo + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(160, 160);
+        ctx.arc(160, 160, 155, start, end);
+        ctx.closePath();
+
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#04070d';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(160, 160);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = (i % palette.length === 2) ? "#04070d" : "#f8fafc";
+        ctx.font = "bold 9px monospace";
+        ctx.fillText("+" + premiosRuleta[i], 145, 4);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(160, 160, 25, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function abrirRuleta() {
+      actualizarHUDUsuario();
+      document.getElementById('roulette-result').innerText = '';
+      document.getElementById('modal-ruleta').style.display = 'flex';
+      dibujarRuleta(currentAngle);
+    }
+
+    function girarRuleta() {
+      if (isSpinning) return;
+
+      const allUsers = obtenerUsuarios();
+      const u = allUsers[usuarioActivo];
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const saldoActual = u && typeof u.coins === 'number' ? u.coins : 0;
+
+      if (!esInfinito && saldoActual < COSTE_GIRO_RULETA) {
+        const resText = document.getElementById('roulette-result');
+        resText.style.color = '#fca5a5';
+        resText.innerText = `❌ Necesitas ${COSTE_GIRO_RULETA.toLocaleString('es-ES')} Pixelmonedas para girar.`;
+        mostrarToast(`❌ Saldo insuficiente (tienes ${saldoActual.toLocaleString('es-ES')} 🪙)`);
+        return;
+      }
+
+      // Descontar 1.000 Pixelmonedas solo si NO tiene el pase de monedas infinitas
+      if (!esInfinito) {
+        u.coins = saldoActual - COSTE_GIRO_RULETA;
+        u.monedas = u.coins;
+        u.ultimoGuardado = Date.now();
+        guardarUsuarios(allUsers);
+        actualizarHUDUsuario();
+      }
+
+      isSpinning = true;
+      const btn = document.getElementById('btn-spin-action');
+      const resText = document.getElementById('roulette-result');
+      btn.disabled = true;
+      resText.style.color = '#00e5ff';
+      resText.innerText = esInfinito
+        ? 'GIRO GRATIS (PASE ∞) • ¡GIRANDO ROTOR CUÁNTICO!'
+        : `-${COSTE_GIRO_RULETA.toLocaleString('es-ES')} 🪙 • ¡GIRANDO ROTOR CUÁNTICO!`;
+
+      const totalSpinTime = 4000;
+      const startTime = performance.now();
+      const extraRounds = Math.floor(Math.random() * 5 + 6) * Math.PI * 2;
+      const targetRewardIdx = Math.floor(Math.random() * premiosRuleta.length);
+      const sliceAngle = (Math.PI * 2) / premiosRuleta.length;
+
+      const finalAngleOffset = (Math.PI * 2) - (targetRewardIdx * sliceAngle + sliceAngle / 2) - (Math.PI / 2);
+      const startAngle = currentAngle;
+      const totalRotation = extraRounds + (finalAngleOffset - (startAngle % (Math.PI * 2)));
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / totalSpinTime, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+
+        currentAngle = startAngle + totalRotation * easeOut;
+        dibujarRuleta(currentAngle);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          btn.disabled = false;
+          const premio = premiosRuleta[targetRewardIdx];
+          resText.style.color = '#ffd700';
+
+          const usersActualizados = obtenerUsuarios();
+          const userAct = usersActualizados[usuarioActivo];
+          const sigueInfinito = tienePaseVIP(userAct, 'infinitas_monedas');
+
+          if (sigueInfinito) {
+            resText.innerText = `¡PREMIO: +${premio.toLocaleString('es-ES')} 🪙 (SALDO: ∞)!`;
+          } else {
+            resText.innerText = `¡PREMIO: +${premio.toLocaleString('es-ES')} PIXELMONEDAS! 🪙`;
+            if (userAct) {
+              userAct.coins = (userAct.coins || 0) + premio;
+              userAct.monedas = userAct.coins;
+              userAct.ultimoGuardado = Date.now();
+              guardarUsuarios(usersActualizados);
+            }
+          }
+          actualizarHUDUsuario();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // ==========================================
+    // 5. LOGROS Y AMIGOS
+    // ==========================================
+    function abrirModalLogros() {
+      const u = obtenerUsuarios()[usuarioActivo] || { espiritusComprados: [], coins: 0 };
+      const countEsp = (u.espiritusComprados || []).length;
+      const esInfinito = tienePaseVIP(u, 'infinitas_monedas');
+      const lista = document.getElementById('logros-lista');
+
+      const logros = [
+        { titulo: 'Operador Conectado', desc: 'Inicia sesión en Cyber-Arcade OS', ok: true },
+        { titulo: 'Coleccionista Espectral', desc: `Posee al menos 3 espíritus (${countEsp}/3)`, ok: countEsp >= 3 },
+        { titulo: 'Magnate Cuántico', desc: 'Acumula 25.000 Pixelmonedas', ok: esInfinito || (u.coins || 0) >= 25000 }
+      ];
+
+      lista.innerHTML = logros.map(l => `
+        <div class="list-row">
+          <div>
+            <div style="font-weight:bold; color:${l.ok ? '#00e5ff' : '#94a3b8'};">${l.titulo}</div>
+            <div style="font-size:11px; color:#64748b;">${l.desc}</div>
+          </div>
+          <span style="font-weight:bold; color:${l.ok ? '#00e5ff' : '#475569'};">${l.ok ? '✔ COMPLETADO' : '🔒 BLOQUEADO'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-logros').style.display = 'flex';
+    }
+
+    function abrirModalAmigos() {
+      const u = obtenerUsuarios()[usuarioActivo] || { amigos: [] };
+      const lista = document.getElementById('amigos-lista');
+      lista.innerHTML = (u.amigos || []).map(am => `
+        <div class="list-row">
+          <span>🟢 <strong>${am}</strong></span>
+          <span style="font-size:11px; color:#00e5ff;">EN LÍNEA</span>
+        </div>
+      `).join('');
+      document.getElementById('modal-amigos').style.display = 'flex';
+    }
+
+    function agregarAmigo() {
+      const input = document.getElementById('input-nuevo-amigo');
+      const nombre = input.value.trim();
+      if (!nombre) return;
+      const allUsers = obtenerUsuarios();
+      if (!allUsers[usuarioActivo].amigos.includes(nombre)) {
+        allUsers[usuarioActivo].amigos.push(nombre);
+        guardarUsuarios(allUsers);
+        input.value = '';
+        abrirModalAmigos();
+        mostrarToast(`👥 ${nombre} vinculado a tu red`);
+      }
+    }
+  </script>
 </body>
 </html>
