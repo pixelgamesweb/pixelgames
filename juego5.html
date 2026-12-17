@@ -1,1047 +1,2567 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>ultra Laberintos</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Ultra Laberintos · Pixel Games</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02030a;color:white;font-family:Arial,sans-serif}
-button{border:1px solid rgba(255,255,255,.18);border-radius:14px;background:#090d18;color:#62aaff;font-weight:bold;padding:14px 20px;cursor:pointer;font-size:16px}
-button:active{transform:scale(.96)}
-
-.screen{position:fixed;inset:0;display:none;z-index:10}
-.screen.active{display:flex}
-
-#cover{
- flex-direction:column;align-items:center;justify-content:center;text-align:center;
- background:
- radial-gradient(circle at 20% 20%,rgba(50,90,255,.28),transparent 35%),
- radial-gradient(circle at 80% 70%,rgba(150,40,255,.22),transparent 35%),
- linear-gradient(145deg,#03051a,#08020f)
-}
-
-.pixelTitle{
- font-size:clamp(42px,10vw,82px);font-weight:900;letter-spacing:4px;
- text-shadow:4px 4px 0 #15152d,0 0 20px rgba(90,150,255,.7);
- margin-bottom:15px
-}
-
-.subtitle{font-size:18px;color:rgba(255,255,255,.75);margin-bottom:35px}
-.mainButton{min-width:190px;font-size:21px;padding:17px 30px;background:#080c18;color:#69adff}
-
-#levels{
- flex-direction:column;
- background:
- radial-gradient(circle at 20% 10%,rgba(50,100,255,.18),transparent 35%),
- radial-gradient(circle at 80% 80%,rgba(160,50,255,.18),transparent 40%),#03040b
-}
-
-.levelHeader{padding:30px 20px 15px;text-align:center}
-.levelTitle{font-size:clamp(38px,8vw,65px);font-weight:900;letter-spacing:3px}
-
-.levelsGrid{
- width:min(1100px,94%);margin:auto;padding:10px 0 40px;
- display:grid;grid-template-columns:repeat(5,1fr);gap:14px;overflow:auto
-}
-
-.level{
- min-height:105px;display:flex;flex-direction:column;align-items:center;
- justify-content:center;gap:7px;border-radius:17px;
- border:1px solid rgba(255,255,255,.14);background:rgba(10,14,28,.9);
- color:white;font-size:17px
-}
-
-.level small{color:#65aaff}
-.level.locked{opacity:.45;cursor:not-allowed}
-.lock{font-size:27px}
-.backButton{position:absolute;left:18px;top:18px}
-
-#game{display:none;background:#000}
-#game.active{display:block}
-
-#canvas{position:absolute;inset:0;width:100%;height:100%}
-
-.gameTop{
- position:absolute;top:15px;right:15px;z-index:20;display:flex;gap:9px
-}
-
-.topButton{
- padding:10px 13px;font-size:14px;background:rgba(4,7,15,.85);
- backdrop-filter:blur(8px)
-}
-
-.btn-guardar {
- background:#2ecc71;
- color:#080b12;
- font-weight:bold;
- border:none;
-}
-
-#mapPanel{
- position:absolute;right:15px;top:65px;width:230px;height:230px;
- background:rgba(4,5,10,.95);border:2px solid rgba(255,255,255,.2);
- border-radius:18px;z-index:25;display:none;padding:10px
-}
-
-#mapCanvas{width:100%;height:100%}
-
-.hud{
- position:absolute;left:15px;top:15px;z-index:20;
- background:rgba(4,7,15,.8);border:1px solid rgba(255,255,255,.12);
- border-radius:14px;padding:10px 14px;font-weight:bold;
- display:flex;flex-direction:column;gap:6px
-}
-
-.healthContainer {
- width: 140px;
- height: 12px;
- background: rgba(0,0,0,0.6);
- border: 1px solid rgba(255,255,255,0.4);
- border-radius: 6px;
- overflow: hidden;
- margin-top: 3px;
-}
-
-#healthBar {
- width: 100%;
- height: 100%;
- background: #2ecc71;
- transition: width 0.15s;
-}
-
-#keyHud{
- display:none;
- margin-left:10px;
- color:#ffd84d;
- font-size:18px
-}
-
-#controls{
- position:absolute;bottom:20px;left:20px;right:20px;z-index:30;
- display:flex;justify-content:space-between;pointer-events:none
-}
-
-.controlGroup{display:flex;gap:10px;pointer-events:auto}
-
-.control{
- width:62px;height:62px;padding:0;border-radius:18px;font-size:25px;
- background:rgba(5,8,17,.8);backdrop-filter:blur(8px)
-}
-
-#pauseMenu,#finish,#gameOverMenu{
- position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.8);
- display:none;align-items:center;justify-content:center;
- flex-direction:column;gap:15px;text-align:center;
- backdrop-filter:blur(5px)
-}
-
-.pauseTitle{font-size:52px;font-weight:900}
-
-.finish{z-index:60}
-.finish h2{font-size:45px;margin:0;color:#2ecc71}
-
-.gameOver h2{font-size:45px;margin:0;color:#e74c3c}
-
-@media(max-width:700px){
- .levelsGrid{grid-template-columns:repeat(3,1fr);gap:10px}
- .level{min-height:85px;font-size:14px}
- .control{width:58px;height:58px}
-}
-
-@media(max-width:430px){
- .levelsGrid{grid-template-columns:repeat(3,1fr)}
- .gameTop{top:10px;right:10px}
- .topButton{padding:9px 10px}
-}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%,#1d3a8a55,transparent 60%),
+      radial-gradient(800px 500px at 110% 110%,#7c2d1255,transparent 60%),
+      #02030a;
+    color:#eef2ff;min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  [hidden]{display:none !important}
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 14px 28px}
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand .cube{width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:linear-gradient(145deg,#2563eb,#0ea5e9);display:grid;place-items:center;box-shadow:0 8px 24px #2563eb66}
+  .brand h1{font-size:clamp(22px,4vw,34px);margin:0;letter-spacing:.5px;line-height:1.05}
+  .brand p{margin:2px 0 0;color:#a5b4fc;font-size:14px}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid #3b4a8a;background:#141d42;color:#eef2ff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn:hover{background:#1d2a5e}
+  .btn.primary{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#4ade80;color:#fff;box-shadow:0 8px 22px #16a34a55}
+  .btn.warn{background:linear-gradient(180deg,#f59e0b,#b45309);border-color:#fbbf24;color:#fff}
+  .btn.save{background:#2ecc71;border-color:#2ecc71;color:#080b12}
+  .btn.fullscreen{background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#7dd3fc;color:#fff;box-shadow:0 8px 22px #0284c755}
+  .hud .btn.fullscreen{padding:7px 14px;font-size:14px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .stage-card{background:#0b1230;border:1px solid #2b3a7d;border-radius:20px;padding:12px;box-shadow:0 24px 60px #00000088}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .chip{background:#111a3f;border:1px solid #2e3f8f;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+  .chip .dot{width:10px;height:10px;border-radius:50%;background:#38bdf8;flex:0 0 auto}
+  .chip.lava .dot{background:#fb923c}.chip.mine .dot{background:#facc15}.chip.ad .dot{background:#e879f9}
+  .chip.key{color:#fde68a;border-color:#a16207}
+  .chip.key.got{background:#713f12;color:#fef08a}
+  .healthbar{flex:1 1 170px;min-width:150px;background:#111a3f;border:1px solid #2e3f8f;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
+  .healthbar .track{flex:1;height:13px;background:#3f1230;border-radius:99px;overflow:hidden}
+  .healthbar .fill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:99px;transition:width .25s}
+  .canvas-box{position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid #22306e}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;touch-action:none}
+  .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%) translateY(-8px);background:#0b1230ee;border:1px solid #38bdf8;color:#e0f2fe;border-radius:999px;padding:9px 18px;font-weight:800;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92%;text-align:center;z-index:5}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .overlay{position:absolute;inset:0;background:rgba(2,3,10,.82);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:6;overflow:auto}
+  .panel{background:linear-gradient(180deg,#101a4a,#080d2b);border:2px solid #3b82f6;border-radius:20px;padding:24px;max-width:640px;width:100%;text-align:center;box-shadow:0 30px 80px #000c;max-height:100%;overflow:auto}
+  .panel h2{margin:0 0 10px;font-size:clamp(24px,5vw,38px);line-height:1.12}
+  .panel .game-title{font-size:clamp(36px,8vw,62px);font-weight:900;letter-spacing:3px;text-shadow:4px 4px 0 #15152d,0 0 22px rgba(90,150,255,.75);margin:0 0 6px}
+  .panel .subtitle{color:rgba(255,255,255,.78);font-size:18px;margin:0 0 16px}
+  .panel p{color:#c7d2fe;line-height:1.55;margin:8px 0}
+  .panel .stages{text-align:left;margin:14px auto;max-width:500px;display:grid;gap:8px}
+  .panel .stages div{background:#0b1230;border:1px solid #2e3f8f;border-radius:12px;padding:9px 13px;font-size:15px}
+  .panel .stages b{color:#7dd3fc}
+  .panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .panel .row .btn{font-size:17px;padding:12px 22px}
+  .level-select{margin:16px auto 0;max-width:540px;text-align:left}
+  .level-select summary{cursor:pointer;font-weight:800;color:#7dd3fc;text-align:center;padding:8px}
+  .stage-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+  .stage-tabs button{border:1px solid #3b4a8a;background:#141d42;color:#eef2ff;border-radius:10px;padding:8px 12px;font-weight:700}
+  .stage-tabs button.sel{background:#2563eb;border-color:#7dd3fc}
+  .levels-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+  .levels-grid button{border:1px solid rgba(255,255,255,.16);background:rgba(10,14,28,.92);color:#fff;border-radius:12px;padding:10px 2px;font-weight:800;min-width:0;overflow:hidden}
+  .levels-grid button small{display:block;color:#65aaff;font-size:9px;margin-top:2px;letter-spacing:0}
+  .levels-grid button:disabled{opacity:.38;cursor:not-allowed}
+  .ad-screen{border-radius:14px;overflow:hidden;border:2px solid #e879f9;margin:14px 0;background:linear-gradient(135deg,#581c87,#be185d 55%,#f59e0b);min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;position:relative}
+  .ad-screen video{width:100%;max-height:300px;display:block;background:#000}
+  .ad-screen .play{width:64px;height:64px;border-radius:50%;background:#ffffffdd;display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .ad-screen .ad-title{font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 10px #0008}
+  .ad-screen .ad-text{color:#ffe4f5;font-size:16px;max-width:440px;line-height:1.45}
+  .ad-tag{position:absolute;top:10px;left:10px;background:#000a;color:#fde68a;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:800}
+  .side{display:grid;gap:14px}
+  .card{background:#0b1230;border:1px solid #2b3a7d;border-radius:20px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:18px}
+  .card p,.card li{color:#c7d2fe;line-height:1.55;font-size:15px}
+  .card ul{margin:0;padding-left:20px;display:grid;gap:5px}
+  kbd{background:#1e2a63;border:1px solid #4356b8;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800;color:#fff;font-size:13px}
+  .progress{display:grid;gap:7px}
+  .progress .step{display:flex;justify-content:space-between;gap:8px;background:#111a3f;border:1px solid #2e3f8f;border-radius:11px;padding:8px 12px;font-size:14px;font-weight:700}
+  .progress .step.done{border-color:#22c55e;color:#bbf7d0}
+  .progress .step.now{border-color:#38bdf8;color:#bae6fd}
+  /* Flechas EN PANTALLA, encima del laberinto (antes iban debajo
+     del juego y en móvil/tablet quedaban fuera de la vista).
+     Se ven por defecto en pantallas de hasta 1024px y en
+     pantallas táctiles, sin depender solo de que el navegador
+     detecte puntero táctil; en cualquier pantalla se pueden
+     mostrar u ocultar con el botoncito pequeñito de la esquina
+     (✕ para quitarlas, ▲ para volver a ponerlas). La elección
+     se recuerda en localStorage. Mantén pulsado para seguir
+     girando, avanzando o retrocediendo.
+     Al ir dentro de .canvas-box nunca tapan el botón Guardar
+     de las salas (debajo del juego) ni el de pantalla grande
+     (encima, en la barra HUD), tampoco en pantalla grande. */
+  .touch{display:none;position:absolute;left:0;right:0;bottom:0;z-index:4;
+    padding:8px;gap:8px;align-items:flex-end;justify-content:space-between;
+    pointer-events:none}
+  body.flechas-visibles .touch{display:flex}
+  @media (max-width:1024px){
+    body:not(.flechas-ocultas) .touch{display:flex}
+  }
+  .touch .grupo{display:flex;gap:8px;pointer-events:auto}
+  .touch button{width:68px;height:68px;border:2px solid #7dd3fc;
+    background:linear-gradient(180deg,rgba(29,42,94,.88),rgba(11,18,48,.88));
+    color:#fff;border-radius:18px;font-size:30px;font-weight:900;line-height:1;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px #00000088;
+    text-shadow:0 2px 6px #000;display:grid;place-items:center;align-content:center;gap:2px;padding:4px 2px}
+  .touch button .etiqueta{font-size:10px;font-weight:800;letter-spacing:.2px;opacity:.9}
+  .touch button:active,.touch button.pulsado{transform:scale(.95);background:linear-gradient(180deg,#38bdf8,#2563eb);border-color:#fff}
+  .big-action{position:absolute;right:8px;bottom:8px;z-index:4;
+    width:104px !important;height:56px !important;border-radius:16px !important;
+    font-size:14px !important;line-height:1.2;pointer-events:auto;
+    border:2px solid #fca5a5;color:#fff;font-weight:900;cursor:pointer;
+    touch-action:none;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 6px 18px #00000088;
+    background:linear-gradient(180deg,rgba(220,38,38,.92),rgba(153,27,27,.92)) !important;
+    border-color:#fca5a5 !important;color:#fff !important;padding:6px}
+  .big-action:disabled{opacity:.35}
+  /* Botoncito MUY pequeñito y discreto, en la esquina superior
+     derecha del juego, para quitar o volver a poner las flechas. */
+  .btn-flechas{position:absolute;top:6px;right:6px;z-index:7;
+    width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;
+    border:1px solid rgba(125,211,252,.65);background:rgba(11,18,48,.55);
+    color:#bae6fd;font-size:13px;font-weight:900;line-height:1;
+    display:grid;place-items:center;opacity:.85;
+    -webkit-tap-highlight-color:transparent}
+  .btn-flechas:hover,.btn-flechas:focus-visible{opacity:1;background:rgba(29,42,94,.9)}
+  /* Botoncito del mini mapa: SOLO en Ultra Laberintos, justo al
+     lado (a la izquierda) del botoncito de las flechas. */
+  .btn-minimapa{position:absolute;top:6px;right:42px;z-index:7;
+    width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;
+    border:1px solid rgba(125,211,252,.65);background:rgba(11,18,48,.55);
+    color:#bae6fd;font-size:15px;font-weight:900;line-height:1;
+    display:grid;place-items:center;opacity:.9;
+    -webkit-tap-highlight-color:transparent}
+  .btn-minimapa:hover,.btn-minimapa:focus-visible{opacity:1;background:rgba(29,42,94,.9)}
+  .btn-minimapa[aria-pressed="true"]{background:#2563eb;border-color:#fff;color:#fff;opacity:1}
+  .minimapa{position:absolute;top:42px;right:6px;z-index:7;
+    background:rgba(5,8,31,.92);border:2px solid #38bdf8;border-radius:14px;
+    padding:8px 8px 6px;box-shadow:0 14px 36px #000000aa;pointer-events:none;
+    width:248px;max-width:72vw}
+  .minimapa h3{margin:0 0 5px;font-size:13px;letter-spacing:.4px;color:#bae6fd;text-align:center}
+  .minimapa canvas{display:block;width:100%;height:auto;aspect-ratio:auto;background:#0b1230;border-radius:8px}
+  .minimapa .leyenda{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    font-size:11px;font-weight:800;color:#dbeafe;margin-top:5px}
+  .minimapa .leyenda span{display:inline-flex;align-items:center;gap:4px}
+  .minimapa .punto{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .btn.restaurar{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fda4af;color:#fff}
+  @media (max-width:760px){
+    .overlay{position:fixed;inset:0;z-index:60;align-items:flex-start;padding:12px}
+    .panel{margin:auto;max-height:calc(100dvh - 24px)}
+  }
+  @media (max-width:560px){
+    .minimapa{width:184px;padding:6px 6px 4px}
+    .minimapa h3{font-size:12px;margin-bottom:3px}
+    .minimapa .leyenda{font-size:10px;gap:7px;margin-top:3px}
+    .wrap{padding:10px 8px 22px}.stage-card{padding:8px;border-radius:16px}
+    /* En móvil las flechas siguen bien grandes para los dedos y
+       la dinamita queda a su derecha, sin taparlas. */
+    .touch{padding:6px;gap:6px}
+    .touch .grupo{gap:6px}
+    .touch .grupo button{width:56px;height:62px;font-size:27px;border-radius:15px}
+    .touch button .etiqueta{font-size:9px}
+    .big-action{right:6px;bottom:6px;width:86px !important;height:52px !important;font-size:12px !important}
+    .panel{padding:18px 14px}.levels-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  }
+  @media (max-width:380px){
+    .touch .grupo button{width:48px;height:56px;font-size:24px}
+    .big-action{width:70px !important;font-size:11px !important}
+  }
+  .room-bar{display:none;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .room-bar.show{display:flex}
+  .room-bar .btn{flex:1 1 180px;font-size:16px;padding:13px}
+  .foot{color:#8ea0e8;font-size:14px;text-align:center;margin-top:16px;line-height:1.6}
+  /* Pantalla grande: el contenedor del juego llena toda la pantalla.
+     Vale para el fullscreen real (:fullscreen) y para el respaldo
+     .pantalla-grande de los navegadores que no lo permiten (iPhone). */
+  .stage-card:fullscreen,.stage-card.pantalla-grande{
+    display:flex;flex-direction:column;width:100%;height:100dvh;
+    border-radius:0;border:none;overflow:hidden;background:#05081f;
+    padding:10px 12px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),10px);
+  }
+  .stage-card.pantalla-grande{position:fixed;inset:0;z-index:80}
+  body.sin-scroll{overflow:hidden}
+  .stage-card:fullscreen .hud,.stage-card.pantalla-grande .hud{flex:0 0 auto}
+  .stage-card:fullscreen .canvas-box,.stage-card.pantalla-grande .canvas-box{
+    flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+  }
+  .stage-card:fullscreen canvas,.stage-card.pantalla-grande canvas{
+    width:100%;height:100%;aspect-ratio:auto;background:#000;
+  }
+  .stage-card:fullscreen .room-bar,.stage-card.pantalla-grande .room-bar{flex:0 0 auto}
+  /* En pantalla grande las flechas siguen encima del juego si
+     están activadas (body.flechas-visibles), y el botoncito de
+     la esquina las quita o las pone igual que fuera. */
+  .stage-card:fullscreen .overlay,.stage-card.pantalla-grande .overlay{
+    position:absolute;inset:0;z-index:6;align-items:center;padding:16px;
+  }
+  .foot a{color:#7dd3fc}
 </style>
 </head>
-
 <body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="cube" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 4h20v20H4z M4 10h13 M10 10v8h14 M10 24v-6"/></svg>
+      </div>
+      <div>
+        <h1>Ultra Laberintos</h1>
+        <p>En primera persona · Encuentra la llave y escapa.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn save" id="btn-save-top" type="button" hidden>Guardar</button>
+      <button class="btn fullscreen btn-fullscreen-toggle" id="btn-fullscreen-top" type="button" aria-pressed="false">⛶ Pantalla grande</button>
+      <button class="btn" id="btn-pause" type="button">Pausa</button>
+      <button class="btn" id="btn-restart" type="button">Reiniciar nivel</button>
+      <a class="btn" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">Volver a Pixel Games</a>
+    </div>
+  </header>
 
-<section id="cover" class="screen active">
- <div class="pixelTitle">MEGA LABERINTOS</div>
- <div class="subtitle">Encuentra la llave y escapa</div>
- <button class="mainButton" onclick="showLevels()">JUGAR</button>
-</section>
+  <div class="layout">
+    <section class="stage-card" id="game-stage" aria-label="Juego Ultra Laberintos">
+      <div class="hud">
+        <span class="chip" id="chip-stage"><span class="dot"></span><span id="hud-stage">Ultra Laberintos</span></span>
+        <span class="chip" id="hud-level">Nivel 1 / 30</span>
+        <span class="chip key" id="hud-key">Llave: búscala</span>
+        <span class="healthbar" aria-label="Vida">
+          <span>Vida</span>
+          <span class="track"><span class="fill" id="hud-health-fill" style="display:block"></span></span>
+          <span id="hud-health">100</span>
+        </span>
+        <span class="chip" id="hud-dynamite" hidden>Dinamitas: 30</span>
+        <span class="chip" id="hud-coins" hidden>Pixelmonedas: ∞</span>
+        <button class="btn fullscreen btn-fullscreen-toggle" id="btn-fullscreen-hud" type="button" aria-pressed="false">⛶ Pantalla grande</button>
+      </div>
 
-<section id="levels" class="screen">
- <button class="backButton" onclick="showCover()">← VOLVER</button>
- <div class="levelHeader">
-  <div class="levelTitle">NIVELES</div>
- </div>
- <div id="levelsGrid" class="levelsGrid"></div>
-</section>
+      <div class="canvas-box">
+        <canvas id="game" width="960" height="640" aria-label="Laberinto en primera persona"></canvas>
+        <div class="toast" id="toast" role="status"></div>
+        <!-- Flechas delante / atrás / izquierda / derecha para
+             móvil, tablet y cualquier pantalla sin teclado. -->
+        <div class="touch" id="controles-flechas" aria-label="Flechas para moverte">
+          <div class="grupo">
+            <button data-dir="left" type="button" aria-label="Girar a la izquierda" aria-pressed="false"><span aria-hidden="true">◀</span><span class="etiqueta" aria-hidden="true">izquierda</span></button>
+            <button data-dir="up" type="button" aria-label="Avanzar, hacia delante" aria-pressed="false"><span aria-hidden="true">▲</span><span class="etiqueta" aria-hidden="true">delante</span></button>
+            <button data-dir="down" type="button" aria-label="Retroceder, hacia atrás" aria-pressed="false"><span aria-hidden="true">▼</span><span class="etiqueta" aria-hidden="true">atrás</span></button>
+            <button data-dir="right" type="button" aria-label="Girar a la derecha" aria-pressed="false"><span aria-hidden="true">▶</span><span class="etiqueta" aria-hidden="true">derecha</span></button>
+          </div>
+        </div>
+        <!-- La dinamita va fuera de .touch: quitar las flechas
+             con el botoncito ✕ no debe quitar también este botón. -->
+        <button class="big-action" id="btn-dynamite" type="button" disabled hidden>Lanzar dinamita</button>
+        <!-- Mini mapa: SOLO en la etapa Ultra Laberintos. En
+             Sublaberintos, Anunciante, salas y Las Minas el
+             botón ni siquiera aparece. -->
+        <button class="btn-minimapa" id="btn-minimapa" type="button" hidden
+          aria-pressed="false" aria-label="Desplegar el mini mapa"
+          title="Mini mapa">🗺</button>
+        <div class="minimapa" id="minimapa" hidden role="img"
+          aria-label="Mini mapa del laberinto: paredes, tu posición, la llave y la puerta">
+          <h3>Mini mapa</h3>
+          <canvas id="minimapa-canvas" width="232" height="176"></canvas>
+          <div class="leyenda">
+            <span><i class="punto" style="background:#38bdf8"></i>Tú</span>
+            <span><i class="punto" style="background:#facc15"></i>Llave</span>
+            <span><i class="punto" style="background:#22c55e"></i>Puerta</span>
+          </div>
+        </div>
+        <button class="btn-flechas" id="btn-flechas" type="button"
+          aria-pressed="true" aria-label="Quitar las flechas de la pantalla"
+          title="Quitar las flechas">✕</button>
+        <div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+      </div>
 
-<section id="game" class="screen">
+      <div class="room-bar" id="room-bar">
+        <button class="btn save" id="btn-save" type="button">Guardar partida</button>
+        <button class="btn restaurar" id="btn-restaurar-vida" type="button">♥ Restaurar vida</button>
+        <button class="btn primary" id="btn-next-stage" type="button">Entrar por la puerta</button>
+        <button class="btn warn" id="btn-door" type="button" hidden>Abrir puerta</button>
+      </div>
+    </section>
 
- <canvas id="canvas"></canvas>
-
- <div class="hud">
-  <div>NIVEL <span id="levelNumber">1</span> <span id="keyHud">🔑</span></div>
-  <div style="font-size: 11px; color: #a0aab8;">SALUD: <span id="healthText">100</span>/100</div>
-  <div class="healthContainer">
-    <div id="healthBar"></div>
+    <aside class="side">
+      <div class="card">
+        <h2>Tu aventura</h2>
+        <div class="progress" id="progress">
+          <div class="step" data-step="ultra"><span>Ultra Laberintos</span><span>30 puertas</span></div>
+          <div class="step" data-step="sub"><span>Sublaberintos de lava</span><span>30 puertas</span></div>
+          <div class="step" data-step="anunciante"><span>Laberinto Anunciante</span><span>5 anuncios</span></div>
+          <div class="step" data-step="minas"><span>Las Minas</span><span>30 puertas</span></div>
+        </div>
+        <p id="side-tip">En cada nivel busca primero la llave: sin ella la puerta no se abre.</p>
+      </div>
+      <div class="card">
+        <h2>Controles</h2>
+        <ul>
+          <li><kbd>W</kbd> / <kbd>▲</kbd>: avanzar. <kbd>S</kbd> / <kbd>▼</kbd>: retroceder.</li>
+          <li><kbd>A</kbd><kbd>D</kbd> o <kbd>◀</kbd><kbd>▶</kbd>: girar la vista.</li>
+          <li><kbd>Espacio</kbd>: lanzar dinamita (desde Sublaberintos).</li>
+          <li><kbd>Esc</kbd>: pausa. En móvil y tablet: flechas ◀ ▲ ▼ ▶ encima del juego, mantén pulsado para moverte. El botoncito pequeñito ✕ de la esquina las quita de la pantalla y el ▲ las vuelve a poner. A su lado, en Ultra Laberintos, el botoncito 🗺 despliega el mini mapa.</li>
+          <li><b>⛶ Pantalla grande</b>: el juego llena toda la pantalla; púlsalo otra vez (o <kbd>Esc</kbd>) para volver.</li>
+          <li><b>Mini mapa:</b> solo en Ultra Laberintos, con el botoncito 🗺 al lado del de las flechas. En las demás etapas no hay mini mapa: ves solo lo que tienes delante.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Reglas de cada etapa</h2>
+        <ul>
+          <li><b>Llave:</b> cógela en cada nivel para abrir la puerta de salida.</li>
+          <li><b>Puertas:</b> cada vez que cruces una puerta (fin de nivel, sala de guardado o puerta final del Anunciante) el juego se pone en pausa y tienes que pulsar <b>Continuar</b> para entrar en el siguiente nivel o etapa. Mientras tanto los monstruos no se mueven ni te quitan vida.</li>
+          <li><b>Paredes azules:</b> chocan, pero no matan.</li>
+          <li><b>Paredes de lava:</b> tocarlas mata al instante.</li>
+          <li><b>Dinamita:</b> 30 por etapa, gástalas como quieras.</li>
+          <li><b>Pixel Dog:</b> te seguirá desde el Laberinto Anunciante; gira para verlo detrás de ti.</li>
+          <li><b>Monstruos:</b> desde el nivel 1, de 1 a 7 según el nivel. Van por los pasillos: no atraviesan paredes ni te dañan a través de ellas.</li>
+          <li><b>Restaurar vida:</b> en la sala de guardado, pulsa «♥ Restaurar vida» (o acércate a la estación de la cruz roja) y tu vida vuelve a 100.</li>
+          <li><b>Guardar:</b> solo puedes guardar partida en la sala de guardado, entre etapa y etapa. En los niveles no aparece el botón. Si sales en mitad de una etapa sin guardar, ese progreso no se guarda: al volver y pulsar Continuar apareces en la sala anterior a esa etapa y la empiezas desde su nivel 1.</li>
+        </ul>
+      </div>
+    </aside>
   </div>
- </div>
 
- <div class="gameTop">
-  <button class="topButton btn-guardar" id="btnSaveGame" onclick="saveGameProgress()">💾 GUARDAR</button>
-  <button class="topButton" onclick="toggleMap()">🗺️ MAPA</button>
-  <button class="topButton" onclick="pauseGame()">⏸️</button>
- </div>
-
- <div id="mapPanel">
-  <canvas id="mapCanvas"></canvas>
- </div>
-
- <div id="controls">
-  <div class="controlGroup">
-   <button class="control"
-    onpointerdown="keys.left=true"
-    onpointerup="keys.left=false"
-    onpointerleave="keys.left=false">◀</button>
-
-   <button class="control"
-    onpointerdown="keys.back=true"
-    onpointerup="keys.back=false"
-    onpointerleave="keys.back=false">▼</button>
-
-   <button class="control"
-    onpointerdown="keys.forward=true"
-    onpointerup="keys.forward=false"
-    onpointerleave="keys.forward=false">▲</button>
-
-   <button class="control"
-    onpointerdown="keys.right=true"
-    onpointerup="keys.right=false"
-    onpointerleave="keys.right=false">▶</button>
-  </div>
- </div>
-
- <div id="pauseMenu">
-  <div class="pauseTitle">PAUSA</div>
-  <button onclick="continueGame()">▶ CONTINUAR</button>
-  <button onclick="backToLevels()">↩ VOLVER</button>
- </div>
-
- <div id="finish" class="finish">
-  <h2>¡NIVEL COMPLETADO!</h2>
-  <div id="finishText"></div>
-  <button onclick="nextLevel()">SIGUIENTE NIVEL →</button>
-  <button onclick="backToLevels()">NIVELES</button>
- </div>
-
- <div id="gameOverMenu" class="gameOver">
-  <h2>¡HAS MUERTO!</h2>
-  <p style="color:#a0aab8;">Un monstruo te ha alcanzado.</p>
-  <button onclick="retryLevel()">🔄 REINTENTAR</button>
-  <button onclick="backToLevels()">NIVELES</button>
- </div>
-
-</section>
+  <p class="foot">Ultra Laberintos forma parte de <a href="https://pixelgamesweb.github.io/pixelgames/juegos.html">Pixel Games</a>. Si te pasas todo el juego, ganas infinitas Pixelmonedas.</p>
+</div>
 
 <script>
+"use strict";
+/* ================================================================
+   ULTRA LABERINTOS · Pixel Games
+   Primera persona con raycasting en canvas, como el código de
+   ejemplo de Pol (MEGA LABERINTOS): giras con izquierda/derecha,
+   avanzas y retrocedes, buscas la llave y escapas por la puerta.
+   Un solo archivo HTML: guárdalo como ultra-laberintos.html y
+   súbelo a GitHub Pages junto a juegos.html.
+   ================================================================ */
 
-const cover=document.getElementById("cover");
-const levelsScreen=document.getElementById("levels");
-const gameScreen=document.getElementById("game");
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
-const mapCanvas=document.getElementById("mapCanvas");
-const mapCtx=mapCanvas.getContext("2d");
+/* ----------------------------------------------------------------
+   ANUNCIOS DEL LABERINTO ANUNCIANTE  ← EDITA ESTO
+   Aquí pondrás la publicidad de las webs de tus amigos de clase
+   o de sus canales de YouTube. Para cada anuncio puedes poner:
+     titulo : nombre de la web o del canal
+     texto  : frase corta del anuncio
+     url    : enlace a la web o al canal (o "" si aún no hay)
+     video  : ruta de un vídeo, por ejemplo "anuncio-amigo.mp4"
+              (súbelo a la misma carpeta; o "" si aún no hay)
+   De momento son anuncios de ejemplo.
+   ---------------------------------------------------------------- */
+var ANUNCIOS = [
+  { titulo:"Anuncio de ejemplo 1", texto:"Aquí irá la web de un amigo de clase. Edita el array ANUNCIOS en el código.", url:"", video:"" },
+  { titulo:"Anuncio de ejemplo 2", texto:"Aquí irá un canal de YouTube de un amigo. Podrás poner su vídeo y su enlace.", url:"", video:"" },
+  { titulo:"Anuncio de ejemplo 3", texto:"Espacio reservado para publicidad de Pixel Games y de tus amigos.", url:"", video:"" },
+  { titulo:"Anuncio de ejemplo 4", texto:"Cuando tengas el vídeo del anuncio, pon su nombre en el campo video.", url:"", video:"" },
+  { titulo:"Anuncio de ejemplo 5", texto:"Último anuncio antes de la puerta de Las Minas. ¡Ya casi llegas!", url:"", video:"" }
+];
 
-let currentLevel=1;
-let unlocked=1;
-let maze=[];
-let mazeSize=9;
+/* ----------------------------------------------------------------
+   GUARDADO
+   - ultraLaberintosPartida / ultraLaberintosDesbloqueo: etapas.
+   - pixelgames_users -> progreso['juego5.html']: compatible con
+     el sistema de cuentas de Pixel Games de tu código de ejemplo
+     (pixelgames_session indica el usuario activo).
+   - pixelGamesMonedasInfinitas / pixelGamesSaldo: el premio, que
+     juegos.html puede leer para sincronizar el saldo.
+   ---------------------------------------------------------------- */
+var CLAVE_PARTIDA = "ultraLaberintosPartida";
+var CLAVE_DESBLOQUEO = "ultraLaberintosDesbloqueo";
+var CLAVE_MONEDAS_INFINITAS = "pixelGamesMonedasInfinitas";
+var CLAVE_SALDO = "pixelGamesSaldo";
 
-let player={
- x:1.5,
- y:1.5,
- angle:0,
- hp:100,
- maxHp:100
+/* ============================ ESTADO ============================ */
+var cv = document.getElementById("game");
+var ctx = cv.getContext("2d");
+var W = 960, H = 640;
+var FOV = Math.PI / 3;               /* 60°, como en tu código */
+
+var ETAPAS = {
+  ultra:      { nombre:"Ultra Laberintos",    niveles:30, chip:"" },
+  sub:        { nombre:"Sublaberintos",       niveles:30, chip:"lava" },
+  anunciante: { nombre:"Laberinto Anunciante",niveles:5,  chip:"ad" },
+  minas:      { nombre:"Las Minas",           niveles:30, chip:"mine" }
+};
+var ORDEN = ["ultra","sub","anunciante","minas"];
+
+var juego = {
+  modo:"inicio",            // inicio | jugando | sala | pausa | final
+  modoAnterior:"jugando",
+  etapa:"ultra",
+  nivel:1,
+  vida:100,
+  dinamitas:0,
+  mascota:false,            // Pixel Dog te sigue
+  monedasInfinitas:false,
+  muertes:0,
+  siguienteEtapa:null,
+  tiempo:0,
+  sacudida:0,
+  generacion:0,
+  desbloqueo:{ etapa:"ultra", nivel:1 }
 };
 
-let key={
- x:0,
- y:0,
- collected:false
-};
+/* r pequeño a propósito: en primera persona no ves tu cuerpo y así
+   girar en una esquina de lava no te mata por rozar el rincón. */
+var jugador = { x:80, y:80, r:9, angulo:0, dirX:1, dirY:0, paso:0, invulnerable:0 };
+var teclas = {};
+var laberinto = null;
+var llave = { x:0, y:0, recogida:false, avisoT:0 };
+var monstruos = [];
+var mineros = [];
+var dinamitasEnVuelo = [];
+var particulas = [];
+var rastro = [];            // camino recorrido, para que Pixel Dog siga
+var perro = null;           // {x,y,paso,dirX,dirY}
+var tunel = null;
+var sala = null;
+var zBuffer = [];           // profundidad de la pared en cada columna
 
-let door={
- x:0,
- y:0,
- open:false
-};
-
-let monsters=[];
-
-let gamePaused=false;
-let gameWon=false;
-let gameOver=false;
-
-const keys={
- forward:false,
- back:false,
- left:false,
- right:false
-};
-
-
-/* =========================
-   SISTEMA DE GUARDADO
-========================= */
-
-function saveGameProgress(){
- const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
- const btn = document.getElementById('btnSaveGame');
-
- btn.innerText = "Pensando...";
- btn.disabled = true;
-
- setTimeout(()=>{
-   const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-   if (!users[activeUser]) {
-     users[activeUser] = { password: '', progreso: {} };
-   }
-   if (!users[activeUser].progreso) {
-     users[activeUser].progreso = {};
-   }
-
-   users[activeUser].progreso['juego5.html'] = {
-     unlockedLevel: unlocked,
-     currentLevel: currentLevel,
-     hp: player.hp,
-     x: player.x,
-     y: player.y,
-     keyCollected: key.collected,
-     keyX: key.x,
-     keyY: key.y,
-     mazeSize: mazeSize,
-     maze: maze
-   };
-
-   localStorage.setItem('pixelgames_users', JSON.stringify(users));
-
-   btn.innerText = "¡Guardado!";
-   setTimeout(()=>{
-     btn.innerText = "💾 GUARDAR";
-     btn.disabled = false;
-   }, 1500);
- }, 400);
+/* ========================= UTILIDADES =========================== */
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function dist(ax,ay,bx,by){ var dx=ax-bx, dy=ay-by; return Math.sqrt(dx*dx + dy*dy); }
+function normalizarAngulo(a){
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function rngSemilla(semilla){
+  var a = semilla >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var toastTimer = null;
+function toast(texto){
+  var el = document.getElementById("toast");
+  el.textContent = texto;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
 }
 
-function loadSavedData(){
- const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
- const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-
- if (users[activeUser] && users[activeUser].progreso && users[activeUser].progreso['juego5.html']){
-   const p = users[activeUser].progreso['juego5.html'];
-   unlocked = p.unlockedLevel || 1;
-   return p;
- }
- return null;
-}
-
-/* =========================
-   PANTALLAS
-========================= */
-
-function hideScreens(){
- cover.classList.remove("active");
- levelsScreen.classList.remove("active");
- gameScreen.classList.remove("active");
-}
-
-function showCover(){
- hideScreens();
- cover.classList.add("active");
-}
-
-function showLevels(){
- hideScreens();
- levelsScreen.classList.add("active");
- createLevelButtons();
-}
-
-function backToLevels(){
- gamePaused=false;
- gameOver=false;
- document.getElementById("pauseMenu").style.display="none";
- document.getElementById("finish").style.display="none";
- document.getElementById("gameOverMenu").style.display="none";
- hideScreens();
- levelsScreen.classList.add("active");
- createLevelButtons();
-}
-
-
-/* =========================
-   NIVELES
-========================= */
-
-function createLevelButtons(){
- const grid=document.getElementById("levelsGrid");
- grid.innerHTML="";
-
- for(let i=1;i<=100;i++){
-  const b=document.createElement("button");
-  b.className="level";
-
-  if(i>unlocked){
-   b.classList.add("locked");
-   b.innerHTML=
-   `<div class="lock">🔒</div>
-    <div>Nivel ${i}</div>`;
-  }else{
-   b.innerHTML=
-   `<div>⭐</div>
-    <div>Nivel ${i}</div>
-    <small>JUGAR</small>`;
-   b.onclick=()=>startLevel(i);
+/* ========================= LABERINTOS =========================== */
+function generarLaberinto(etapa, nivel){
+  var semilla = (ORDEN.indexOf(etapa) + 1) * 100003 + nivel * 7919;
+  var rnd = rngSemilla(semilla);
+  var cols, rows;
+  if (etapa === "minas"){ cols = 15 + Math.floor((nivel - 1) / 3); rows = 9 + Math.floor((nivel - 1) / 6); }
+  /* Las filas crecen despacio para que la celda no se haga tan
+     pequeña que en Sublaberintos no quepas entre paredes de lava. */
+  else if (etapa === "sub"){ cols = 12 + Math.floor((nivel - 1) / 3); rows = 10 + Math.floor((nivel - 1) / 5); }
+  else if (etapa === "ultra"){
+    /* Dificultad progresiva de verdad: el nivel 1 es muy, muy
+       fácil (laberinto pequeñito de 5x4, salida cercana) y el
+       tamaño crece poco a poco hasta 18x13 en el nivel 30. */
+    cols = 5 + Math.round((nivel - 1) * 13 / 29);
+    rows = 4 + Math.round((nivel - 1) * 9 / 29);
   }
-  grid.appendChild(b);
- }
-}
+  else { cols = 11 + Math.floor((nivel - 1) / 3); rows = 9 + Math.floor((nivel - 1) / 5); }
+  var celda = Math.min((W - 70) / cols, (H - 70) / rows);
+  var ox = (W - cols * celda) / 2, oy = (H - rows * celda) / 2;
 
-
-/* =========================
-   GENERADOR DE LABERINTO
-========================= */
-
-function generateMaze(size){
- const grid=[];
-
- for(let y=0;y<size;y++){
-  grid[y]=[];
-  for(let x=0;x<size;x++){
-   grid[y][x]=1;
+  var murosV = [], murosH = [], visitado = [];
+  for (var c = 0; c < cols; c++){
+    murosV.push([]); murosH.push([]); visitado.push([]);
+    for (var r = 0; r < rows; r++){ murosV[c].push(true); murosH[c].push(true); visitado[c].push(false); }
   }
- }
-
- function carve(x,y){
-  grid[y][x]=0;
-  const directions=[[2,0],[-2,0],[0,2],[0,-2]];
-  directions.sort(()=>Math.random()-.5);
-
-  for(const [dx,dy] of directions){
-   const nx=x+dx;
-   const ny=y+dy;
-
-   if(nx>0 && nx<size-1 && ny>0 && ny<size-1 && grid[ny][nx]===1){
-    grid[y+dy/2][x+dx/2]=0;
-    carve(nx,ny);
-   }
+  var pila = [[0,0]];
+  visitado[0][0] = true;
+  while (pila.length){
+    var actual = pila[pila.length - 1], cx = actual[0], cy = actual[1];
+    var vecinos = [], dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (var i = 0; i < 4; i++){
+      var nx = cx + dirs[i][0], ny = cy + dirs[i][1];
+      if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && !visitado[nx][ny]) vecinos.push([nx,ny]);
+    }
+    if (!vecinos.length){ pila.pop(); continue; }
+    var sig = vecinos[Math.floor(rnd() * vecinos.length)];
+    if (sig[0] === cx + 1) murosV[cx][cy] = false;
+    if (sig[0] === cx - 1) murosV[sig[0]][cy] = false;
+    if (sig[1] === cy + 1) murosH[cx][cy] = false;
+    if (sig[1] === cy - 1) murosH[cx][sig[1]] = false;
+    visitado[sig[0]][sig[1]] = true;
+    pila.push(sig);
   }
- }
-
- carve(1,1);
- grid[size-2][size-2]=0;
- return grid;
-}
-
-
-/* =========================
-   BUSCAR POSICIÓN LIBRE
-========================= */
-
-function randomFreeCell(){
- let x,y;
- do{
-  x=1+Math.floor(Math.random()*(mazeSize-2));
-  y=1+Math.floor(Math.random()*(mazeSize-2));
- }while(
-  maze[y][x]!==0 ||
-  Math.hypot(x+.5-player.x,y+.5-player.y)<3.5 ||
-  (x>=mazeSize-3 && y>=mazeSize-3)
- );
- return {x:x+.5,y:y+.5};
-}
-
-
-/* =========================
-   INICIAR / REINICIAR NIVEL
-========================= */
-
-function startLevel(level, loadedData = null){
- currentLevel=level;
-
- if (loadedData && loadedData.maze) {
-   mazeSize = loadedData.mazeSize;
-   maze = loadedData.maze;
-   player.x = loadedData.x;
-   player.y = loadedData.y;
-   player.hp = loadedData.hp;
-   key.x = loadedData.keyX;
-   key.y = loadedData.keyY;
-   key.collected = loadedData.keyCollected;
- } else {
-   mazeSize=Math.min(9+Math.floor(level/5)*2, 31);
-   if(mazeSize%2===0) mazeSize++;
-
-   maze=generateMaze(mazeSize);
-
-   player.x=1.5;
-   player.y=1.5;
-   player.hp=100;
-
-   const k=randomFreeCell();
-   key.x=k.x;
-   key.y=k.y;
-   key.collected=false;
- }
-
- player.angle=0;
-
- door.x=mazeSize-1.5;
- door.y=mazeSize-1.5;
- door.open=false;
-
- // CREAR MONSTRUOS A PARTIR DEL NIVEL 5
- monsters = [];
- if (currentLevel >= 5) {
-   const cantMonstruos = Math.min(Math.floor((currentLevel - 4) / 2) + 1, 6);
-   for (let i = 0; i < cantMonstruos; i++) {
-     const pos = randomFreeCell();
-     monsters.push({
-       x: pos.x,
-       y: pos.y,
-       speed: 0.022 + (currentLevel * 0.001),
-       detectionRadius: 5.5,
-       chasing: false,
-       size: 0.35
-     });
-   }
- }
-
- gamePaused=false;
- gameWon=false;
- gameOver=false;
-
- document.getElementById("levelNumber").textContent=level;
- document.getElementById("keyHud").style.display=key.collected ? "inline" : "none";
- document.getElementById("pauseMenu").style.display="none";
- document.getElementById("finish").style.display="none";
- document.getElementById("gameOverMenu").style.display="none";
- document.getElementById("mapPanel").style.display="none";
-
- updateHealthUI();
-
- hideScreens();
- gameScreen.classList.add("active");
-
- resizeCanvas();
- updateMap();
-}
-
-function retryLevel(){
- startLevel(currentLevel);
-}
-
-
-/* =========================
-   ACTUALIZAR SALUD EN HUD
-========================= */
-
-function updateHealthUI(){
- const bar = document.getElementById("healthBar");
- const text = document.getElementById("healthText");
- const pct = Math.max(0, player.hp);
-
- bar.style.width = pct + "%";
- text.innerText = Math.round(pct);
-
- if (pct > 50) bar.style.background = "#2ecc71";
- else if (pct > 20) bar.style.background = "#f39c12";
- else bar.style.background = "#e74c3c";
-}
-
-
-/* =========================
-   CANVAS
-========================= */
-
-function resizeCanvas(){
- canvas.width=window.innerWidth;
- canvas.height=window.innerHeight;
- mapCanvas.width=210;
- mapCanvas.height=210;
-}
-
-window.addEventListener("resize",resizeCanvas);
-
-
-/* =========================
-   TECLADO
-========================= */
-
-window.addEventListener("keydown",e=>{
- if(e.key==="w"||e.key==="ArrowUp") keys.forward=true;
- if(e.key==="s"||e.key==="ArrowDown") keys.back=true;
- if(e.key==="a"||e.key==="ArrowLeft") keys.left=true;
- if(e.key==="d"||e.key==="ArrowRight") keys.right=true;
- if(e.key==="Escape") pauseGame();
-});
-
-window.addEventListener("keyup",e=>{
- if(e.key==="w"||e.key==="ArrowUp") keys.forward=false;
- if(e.key==="s"||e.key==="ArrowDown") keys.back=false;
- if(e.key==="a"||e.key==="ArrowLeft") keys.left=false;
- if(e.key==="d"||e.key==="ArrowRight") keys.right=false;
-});
-
-
-/* =========================
-   COLISIÓN Y MOVIMIENTO
-========================= */
-
-function isWall(x,y){
- const gx=Math.floor(x);
- const gy=Math.floor(y);
- if(gy<0||gy>=maze.length||gx<0||gx>=maze[0].length) return true;
- return maze[gy][gx]===1;
-}
-
-function movePlayer(){
- if(gamePaused||gameWon||gameOver) return;
-
- const speed=.045;
- let moveX=0;
- let moveY=0;
-
- if(keys.forward){
-  moveX+=Math.cos(player.angle)*speed;
-  moveY+=Math.sin(player.angle)*speed;
- }
- if(keys.back){
-  moveX-=Math.cos(player.angle)*speed;
-  moveY-=Math.sin(player.angle)*speed;
- }
-
- if(keys.left) player.angle-=.045;
- if(keys.right) player.angle+=.045;
-
- if(!isWall(player.x+moveX,player.y)) player.x+=moveX;
- if(!isWall(player.x,player.y+moveY)) player.y+=moveY;
-
- // RECOGER LLAVE
- if(!key.collected){
-  const distanceToKey=Math.hypot(player.x-key.x, player.y-key.y);
-  if(distanceToKey<.55){
-   key.collected=true;
-   document.getElementById("keyHud").style.display="inline";
-  }
- }
-
- // COLISIÓN CON PUERTA
- const distanceToDoor=Math.hypot(player.x-door.x, player.y-door.y);
- if(distanceToDoor<.75){
-  if(key.collected){
-   door.open=true;
-   completeLevel();
-  }else{
-   if(distanceToDoor<.48){
-    const dx=player.x-door.x;
-    const dy=player.y-door.y;
-    const d=Math.max(.01,Math.hypot(dx,dy));
-    player.x=door.x+(dx/d)*.49;
-    player.y=door.y+(dy/d)*.49;
-   }
-   if(!door.messageShown){
-    door.messageShown=true;
-    setTimeout(()=>{ door.messageShown=false; },1800);
-    alert("🔒 No tienes la llave");
-   }
-  }
- }
-
- // ACTUALIZAR MONSTRUOS
- updateMonsters();
-}
-
-
-/* =========================
-   LÓGICA DE MONSTRUOS
-========================= */
-
-function updateMonsters(){
- monsters.forEach(m => {
-  const dist = Math.hypot(player.x - m.x, player.y - m.y);
-
-  // Detección
-  if (dist < m.detectionRadius) {
-    m.chasing = true;
-  }
-
-  // Persecución
-  if (m.chasing) {
-    const angle = Math.atan2(player.y - m.y, player.x - m.x);
-    const mx = Math.cos(angle) * m.speed;
-    const my = Math.sin(angle) * m.speed;
-
-    if (!isWall(m.x + mx, m.y)) m.x += mx;
-    if (!isWall(m.x, m.y + my)) m.y += my;
-
-    // Daño al jugador al tocarlo
-    if (dist < 0.5) {
-      player.hp -= 0.6;
-      updateHealthUI();
-
-      if (player.hp <= 0) {
-        triggerGameOver();
-      }
+  if (etapa === "ultra"){
+    /* Al principio se abren atajos entre pasillos para que no
+       haya callejones confusos; ese empujón desaparece hacia
+       el nivel 20 y los últimos niveles son laberintos puros. */
+    var atajos = Math.floor(cols * rows * Math.max(0, 0.32 - (nivel - 1) * 0.016));
+    for (var a = 0; a < atajos; a++){
+      murosV[Math.floor(rnd() * (cols - 1))][Math.floor(rnd() * rows)] = false;
+      murosH[Math.floor(rnd() * cols)][Math.floor(rnd() * (rows - 1))] = false;
     }
   }
- });
+  if (etapa === "minas"){
+    for (var k = 0; k < cols * rows * 0.10; k++){
+      murosV[Math.floor(rnd() * (cols - 1))][Math.floor(rnd() * rows)] = false;
+      murosH[Math.floor(rnd() * cols)][Math.floor(rnd() * (rows - 1))] = false;
+    }
+  }
+  var muros = [];
+  function seg(x1,y1,x2,y2){
+    muros.push({ x1:x1, y1:y1, x2:x2, y2:y2, tipo:"pared",
+      minX:Math.min(x1,x2), maxX:Math.max(x1,x2), minY:Math.min(y1,y2), maxY:Math.max(y1,y2) });
+  }
+  seg(ox, oy, ox + cols * celda, oy);
+  seg(ox, oy + rows * celda, ox + cols * celda, oy + rows * celda);
+  seg(ox, oy, ox, oy + rows * celda);
+  seg(ox + cols * celda, oy, ox + cols * celda, oy + rows * celda);
+  for (var c2 = 0; c2 < cols; c2++) for (var r2 = 0; r2 < rows; r2++){
+    if (murosV[c2][r2] && c2 < cols - 1)
+      seg(ox + (c2 + 1) * celda, oy + r2 * celda, ox + (c2 + 1) * celda, oy + (r2 + 1) * celda);
+    if (murosH[c2][r2] && r2 < rows - 1)
+      seg(ox + c2 * celda, oy + (r2 + 1) * celda, ox + (c2 + 1) * celda, oy + (r2 + 1) * celda);
+  }
+  return { cols:cols, rows:rows, celda:celda, ox:ox, oy:oy,
+    murosV:murosV, murosH:murosH, muros:muros, rnd:rnd,
+    puerta:{ c:cols - 1, r:rows - 1, x:ox + (cols - 0.5) * celda, y:oy + (rows - 0.5) * celda } };
+}
+function centroCelda(c, r){
+  return { x: laberinto.ox + (c + 0.5) * laberinto.celda,
+           y: laberinto.oy + (r + 0.5) * laberinto.celda };
+}
+function celdaDe(x, y){
+  return { c: clamp(Math.floor((x - laberinto.ox) / laberinto.celda), 0, laberinto.cols - 1),
+           r: clamp(Math.floor((y - laberinto.oy) / laberinto.celda), 0, laberinto.rows - 1) };
+}
+/* Camino por celdas (BFS): los monstruos persiguen por los pasillos. */
+function buscarCamino(desde, hasta){
+  var cols = laberinto.cols, rows = laberinto.rows;
+  var clave = function(c,r){ return c + "," + r; };
+  var prev = {}, cola = [desde], visto = {};
+  visto[clave(desde.c, desde.r)] = true;
+  while (cola.length){
+    var actual = cola.shift();
+    if (actual.c === hasta.c && actual.r === hasta.r){
+      var camino = [actual], k = clave(actual.c, actual.r);
+      while (prev[k]){ actual = prev[k]; camino.unshift(actual); k = clave(actual.c, actual.r); }
+      return camino;
+    }
+    var vecinos = [];
+    if (actual.c < cols - 1 && !laberinto.murosV[actual.c][actual.r]) vecinos.push({c:actual.c+1, r:actual.r});
+    if (actual.c > 0 && !laberinto.murosV[actual.c-1][actual.r]) vecinos.push({c:actual.c-1, r:actual.r});
+    if (actual.r < rows - 1 && !laberinto.murosH[actual.c][actual.r]) vecinos.push({c:actual.c, r:actual.r+1});
+    if (actual.r > 0 && !laberinto.murosH[actual.c][actual.r-1]) vecinos.push({c:actual.c, r:actual.r-1});
+    for (var i = 0; i < vecinos.length; i++){
+      var v = vecinos[i], kv = clave(v.c, v.r);
+      if (!visto[kv]){ visto[kv] = true; prev[kv] = actual; cola.push(v); }
+    }
+  }
+  return [desde];
+}
+function distanciaSegmento(px, py, s){
+  var dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+  var largo2 = dx * dx + dy * dy;
+  var t = largo2 ? ((px - s.x1) * dx + (py - s.y1) * dy) / largo2 : 0;
+  t = clamp(t, 0, 1);
+  return dist(px, py, s.x1 + t * dx, s.y1 + t * dy);
+}
+function tocaMuro(x, y, radio){
+  for (var i = 0; i < laberinto.muros.length; i++)
+    if (distanciaSegmento(x, y, laberinto.muros[i]) < radio) return true;
+  return false;
+}
+function distMuro(x, y){
+  var min = Infinity;
+  for (var i = 0; i < laberinto.muros.length; i++){
+    var s = laberinto.muros[i];
+    if (x < s.minX - min || x > s.maxX + min || y < s.minY - min || y > s.maxY + min) continue;
+    var d = distanciaSegmento(x, y, s);
+    if (d < min) min = d;
+  }
+  return min;
+}
+/* Mueve sin atravesar paredes NUNCA: pasos cortos (máx. 3 px),
+   eje a eje para deslizarse pegado a la pared, y solo permite
+   acercarse hasta "radio" del muro. En Sublaberintos, si es el
+   jugador y se acerca a la lava moviéndose hacia ella, muere. */
+function moverConColision(p, dx, dy, radio, esJugador){
+  var pasos = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 3));
+  var sx = dx / pasos, sy = dy / pasos;
+  var dAhora = distMuro(p.x, p.y);
+  for (var i = 0; i < pasos; i++){
+    var ejes = [[sx, 0], [0, sy]];
+    for (var e = 0; e < 2; e++){
+      var mx = ejes[e][0], my = ejes[e][1];
+      if (!mx && !my) continue;
+      var nx = p.x + mx, ny = p.y + my;
+      var dNueva = distMuro(nx, ny);
+      if (esJugador && juego.etapa === "sub" && dNueva < jugador.r + 1 && dNueva < dAhora){
+        morir("¡Has tocado la lava! Nivel reiniciado.");
+        return false;
+      }
+      if (dNueva >= radio - 0.01 || dNueva > dAhora){ p.x = nx; p.y = ny; dAhora = dNueva; }
+    }
+  }
+  return true;
+}
+function asegurarDentro(p, radio){
+  var r = radio || 11;
+  p.x = clamp(p.x, laberinto.ox + r, laberinto.ox + laberinto.cols * laberinto.celda - r);
+  p.y = clamp(p.y, laberinto.oy + r, laberinto.oy + laberinto.rows * laberinto.celda - r);
+  if (distMuro(p.x, p.y) < r * 0.55){
+    var celda = celdaDe(p.x, p.y), centro = centroCelda(celda.c, celda.r);
+    p.x = centro.x; p.y = centro.y;
+  }
+}
+function seCruzan(ax, ay, bx, by, cx, cy, dx, dy){
+  var rX = bx - ax, rY = by - ay, sX = dx - cx, sY = dy - cy;
+  var den = rX * sY - rY * sX;
+  if (Math.abs(den) < 0.0001) return false;
+  var t = ((cx - ax) * sY - (cy - ay) * sX) / den;
+  var u = ((cx - ax) * rY - (cy - ay) * rX) / den;
+  return t > 0.01 && t < 0.99 && u > 0.01 && u < 0.99;
+}
+/* ¿Hay línea libre, sin pared en medio? Ni el daño de los
+   monstruos ni la dinamita atraviesan paredes. */
+function hayLineaLibre(x1, y1, x2, y2){
+  var minX = Math.min(x1, x2) - 2, maxX = Math.max(x1, x2) + 2;
+  var minY = Math.min(y1, y2) - 2, maxY = Math.max(y1, y2) + 2;
+  for (var i = 0; i < laberinto.muros.length; i++){
+    var m = laberinto.muros[i];
+    if (m.maxX < minX || m.minX > maxX || m.maxY < minY || m.minY > maxY) continue;
+    if (seCruzan(x1, y1, x2, y2, m.x1, m.y1, m.x2, m.y2)) return false;
+  }
+  return true;
 }
 
-function triggerGameOver(){
- gameOver = true;
- document.getElementById("gameOverMenu").style.display = "flex";
-}
-
-
-/* =========================
-   RAYCASTING 3D
-========================= */
-
-const FOV=Math.PI/3;
-
-function castRay(angle){
- let distance=0;
- const step=.025;
-
- while(distance<30){
-  distance+=step;
-  const x=player.x+Math.cos(angle)*distance;
-  const y=player.y+Math.sin(angle)*distance;
-  if(isWall(x,y)) return distance;
- }
- return 30;
-}
-
-
-/* =========================
-   RENDER 3D
-========================= */
-
-function render3D(){
- const w=canvas.width;
- const h=canvas.height;
-
- const sky=ctx.createLinearGradient(0,0,0,h/2);
- sky.addColorStop(0,"#02030b");
- sky.addColorStop(1,"#111b38");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,w,h/2);
-
- const floor=ctx.createLinearGradient(0,h/2,0,h);
- floor.addColorStop(0,"#151515");
- floor.addColorStop(1,"#030303");
- ctx.fillStyle=floor;
- ctx.fillRect(0,h/2,w,h/2);
-
- const rays=Math.min(w,900);
- const columnWidth=w/rays;
-
- for(let i=0;i<rays;i++){
-  const rayAngle=player.angle-FOV/2+FOV*(i/rays);
-  let distance=castRay(rayAngle);
-  distance*=Math.cos(rayAngle-player.angle);
-
-  const wallHeight=Math.min(h*1.5,h/(distance*.75));
-  const top=h/2-wallHeight/2;
-  const brightness=Math.max(25,210-distance*14);
-
-  ctx.fillStyle=`rgb(${brightness*.35},${brightness*.55},${brightness})`;
-  ctx.fillRect(i*columnWidth, top, columnWidth+1, wallHeight);
- }
-
- drawKey3D();
- drawDoor3D();
- drawMonsters3D();
-
- // MIRA / CRUZ
- ctx.strokeStyle="rgba(255,255,255,.65)";
- ctx.lineWidth=2;
- ctx.beginPath();
- ctx.moveTo(w/2-8,h/2); ctx.lineTo(w/2+8,h/2);
- ctx.moveTo(w/2,h/2-8); ctx.lineTo(w/2,h/2+8);
- ctx.stroke();
-}
-
-
-/* =========================
-   PROYECCIÓN 3D
-========================= */
-
-function projectObject(x,y){
- const dx=x-player.x;
- const dy=y-player.y;
- const distance=Math.hypot(dx,dy);
-
- let angle=Math.atan2(dy,dx)-player.angle;
- while(angle>Math.PI) angle-=Math.PI*2;
- while(angle<-Math.PI) angle+=Math.PI*2;
-
- if(Math.abs(angle)>FOV/2) return null;
-
- const screenX=canvas.width/2+(angle/(FOV/2))*(canvas.width/2);
- return { x:screenX, distance:distance };
-}
-
-
-/* =========================
-   MONSTRUOS 3D
-========================= */
-
-function drawMonsters3D(){
- monsters.forEach(m => {
-  const p = projectObject(m.x, m.y);
-  if(!p || p.distance > 20) return;
-
-  const size = Math.max(15, 180 / p.distance);
-  const centerY = canvas.height / 2 + (size * 0.1);
-
-  ctx.save();
-  ctx.translate(p.x, centerY);
-
-  // Sombra / Resplandor
-  ctx.shadowBlur = m.chasing ? 25 : 10;
-  ctx.shadowColor = m.chasing ? "#e74c3c" : "#9b59b6";
-
-  // Esfera 3D del Monstruo
-  const grad = ctx.createRadialGradient(-size*0.2, -size*0.2, size*0.05, 0, 0, size);
-  if (m.chasing) {
-    grad.addColorStop(0, "#ff7675");
-    grad.addColorStop(0.7, "#d63031");
-    grad.addColorStop(1, "#2d3436");
+/* ====================== SPRITES (dibujo) ======================== */
+/* Puerta de pie: (x,y) es el centro de su base en pantalla. */
+function dibujarPuerta(x, y, unidad, texto, abierta){
+  var w = unidad * 0.82, h = unidad * 1.42;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,.45)";
+  ctx.beginPath(); ctx.ellipse(0, 2, w * 0.62, unidad * 0.13, 0, 0, 7); ctx.fill();
+  if (abierta){
+    var luz = ctx.createRadialGradient(0,-h/2,4,0,-h/2,unidad*1.15);
+    luz.addColorStop(0,"rgba(253,224,71,.55)"); luz.addColorStop(1,"rgba(253,224,71,0)");
+    ctx.fillStyle = luz;
+    ctx.beginPath(); ctx.arc(0, -h/2, unidad * 1.15, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = "#6b4423";
+  ctx.beginPath(); ctx.roundRect(-w/2 - 5, -h - 5, w + 10, h + 5, 7); ctx.fill();
+  var g = ctx.createLinearGradient(-w/2, 0, w/2, 0);
+  if (abierta){ g.addColorStop(0,"#fff7ed"); g.addColorStop(1,"#fbbf24"); }
+  else { g.addColorStop(0,"#4b2814"); g.addColorStop(0.5,"#8a5428"); g.addColorStop(1,"#3e2110"); }
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h, w, h, 5); ctx.fill();
+  if (!abierta){
+    ctx.strokeStyle = "#291508"; ctx.lineWidth = Math.max(1.4, unidad * 0.03);
+    ctx.strokeRect(-w/2 + 6, -h + 8, w - 12, h * 0.36);
+    ctx.strokeRect(-w/2 + 6, -h * 0.46, w - 12, h * 0.36);
+    ctx.fillStyle = "#e0b84f";
+    ctx.shadowColor = "#facc15"; ctx.shadowBlur = 7;
+    ctx.beginPath(); ctx.arc(w/2 - 9, -h * 0.5, Math.max(2.4, unidad * 0.055), 0, 7); ctx.fill();
+    ctx.shadowBlur = 0;
   } else {
-    grad.addColorStop(0, "#a29bfe");
-    grad.addColorStop(0.7, "#6c5ce7");
-    grad.addColorStop(1, "#2d3436");
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.beginPath(); ctx.roundRect(-w/2 + 5, -h + 5, w - 10, h - 10, 5); ctx.fill();
   }
-
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(0, 0, size, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Ojos del Monstruo
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.arc(-size*0.3, -size*0.1, size*0.22, 0, Math.PI * 2);
-  ctx.arc(size*0.3, -size*0.1, size*0.22, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = m.chasing ? "#e74c3c" : "#000000";
-  ctx.beginPath();
-  ctx.arc(-size*0.3, -size*0.1, size*0.1, 0, Math.PI * 2);
-  ctx.arc(size*0.3, -size*0.1, size*0.1, 0, Math.PI * 2);
-  ctx.fill();
-
+  if (texto){
+    ctx.font = "900 " + Math.max(11, unidad * 0.24) + "px Trebuchet MS, sans-serif";
+    ctx.textAlign = "center";
+    var tw = ctx.measureText(texto).width;
+    ctx.fillStyle = "rgba(11,18,48,.9)";
+    ctx.beginPath(); ctx.roundRect(-tw/2 - 10, -h - unidad * 0.44, tw + 20, unidad * 0.36, 8); ctx.fill();
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-tw/2 - 10, -h - unidad * 0.44, tw + 20, unidad * 0.36, 8); ctx.stroke();
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillText(texto, 0, -h - unidad * 0.18);
+  }
   ctx.restore();
- });
 }
-
-
-/* =========================
-   LLAVE 3D
-========================= */
-
-function drawKey3D(){
- if(key.collected) return;
- const p=projectObject(key.x,key.y);
- if(!p||p.distance>.55+18) return;
-
- const size=Math.max(8,85/p.distance);
-
- ctx.save();
- ctx.translate(p.x,canvas.height/2);
- ctx.shadowBlur=18;
- ctx.shadowColor="#ffd84d";
- ctx.strokeStyle="#ffd84d";
- ctx.fillStyle="#ffd84d";
- ctx.lineWidth=Math.max(2,size*.12);
-
- ctx.beginPath(); ctx.arc(0, -size*.18, size*.25, 0, Math.PI*2); ctx.stroke();
- ctx.fillRect(-size*.04, -size*.02, size*.08, size*.58);
- ctx.fillRect(0, size*.35, size*.22, size*.08);
- ctx.fillRect(0, size*.48, size*.18, size*.08);
- ctx.restore();
+/* Llave dorada flotante, como la de tu código. */
+function dibujarLlave(x, y, size){
+  ctx.save(); ctx.translate(x, y);
+  ctx.shadowBlur = 18; ctx.shadowColor = "#ffd84d";
+  ctx.strokeStyle = "#ffd84d"; ctx.fillStyle = "#ffd84d";
+  ctx.lineWidth = Math.max(2, size * 0.12);
+  ctx.beginPath(); ctx.arc(0, -size * 0.18, size * 0.25, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillRect(-size * 0.04, -size * 0.02, size * 0.08, size * 0.58);
+  ctx.fillRect(0, size * 0.35, size * 0.22, size * 0.08);
+  ctx.fillRect(0, size * 0.48, size * 0.18, size * 0.08);
+  ctx.restore();
 }
-
-
-/* =========================
-   PUERTA 3D
-========================= */
-
-function drawDoor3D(){
- const p=projectObject(door.x,door.y);
- if(!p||p.distance>25) return;
-
- const size=Math.max(20,260/p.distance);
- const doorW=size*.72;
- const doorH=size*1.25;
- const bottom=canvas.height/2+size*.72;
- const top=bottom-doorH;
-
- ctx.save();
- ctx.fillStyle="#3b2111";
- ctx.fillRect(p.x-doorW/2-size*.08, top-size*.08, doorW+size*.16, doorH+size*.08);
-
- if(door.open){
-  ctx.fillStyle="#21130c";
- }else{
-  const wood=ctx.createLinearGradient(p.x-doorW/2,0,p.x+doorW/2,0);
-  wood.addColorStop(0,"#4b2814"); wood.addColorStop(.5,"#8a5428"); wood.addColorStop(1,"#3e2110");
-  ctx.fillStyle=wood;
- }
- ctx.fillRect(p.x-doorW/2, top, doorW, doorH);
-
- ctx.strokeStyle="#291508";
- ctx.lineWidth=Math.max(1,size*.025);
- for(let i=1;i<4;i++){
-  const yy=top+(doorH/4)*i;
-  ctx.beginPath(); ctx.moveTo(p.x-doorW/2,yy); ctx.lineTo(p.x+doorW/2,yy); ctx.stroke();
- }
-
- if(!door.open){
-  ctx.fillStyle="#e0b84f";
-  ctx.beginPath();
-  ctx.arc(p.x+doorW*.22, top+doorH*.52, Math.max(2,size*.035), 0, Math.PI*2);
-  ctx.fill();
- }
-
- if(p.distance<6){
-  ctx.textAlign="center"; ctx.font="bold 16px Arial"; ctx.fillStyle="#fff";
-  ctx.fillText(key.collected ? "🚪 SALIDA" : "🔒 NECESITAS LA LLAVE", p.x, top-12);
- }
- ctx.restore();
-}
-
-
-/* =========================
-   MAPA
-========================= */
-
-function toggleMap(){
- const panel=document.getElementById("mapPanel");
- if(panel.style.display==="block") panel.style.display="none";
- else{ panel.style.display="block"; updateMap(); }
-}
-
-function updateMap(){
- if(!maze.length) return;
-
- const size=210;
- const cell=size/mazeSize;
-
- mapCtx.fillStyle="#05060b";
- mapCtx.fillRect(0,0,size,size);
-
- for(let y=0;y<mazeSize;y++){
-  for(let x=0;x<mazeSize;x++){
-   if(maze[y][x]===1) mapCtx.fillStyle="#6b7280";
-   else mapCtx.fillStyle="#151922";
-   mapCtx.fillRect(x*cell, y*cell, cell+.5, cell+.5);
+var COLORES_MONSTRUO = ["#6d28d9","#991b1b","#166534","#475569","#9d174d"];
+/* Monstruo esfera con ojos, como el de tu código: morado en
+   calma y rojo cuando te persigue de cerca. */
+function dibujarMonstruo(m, x, y, size){
+  var cerca = dist(m.x, m.y, jugador.x, jugador.y) < laberinto.celda * 3.2;
+  ctx.save(); ctx.translate(x, y + Math.sin(juego.tiempo * 5 + m.fase) * size * 0.05);
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.beginPath(); ctx.ellipse(0, size * 1.02, size * 0.8, size * 0.18, 0, 0, 7); ctx.fill();
+  ctx.shadowBlur = cerca ? 25 : 12;
+  ctx.shadowColor = cerca ? "#e74c3c" : "#9b59b6";
+  var grad = ctx.createRadialGradient(-size*0.2, -size*0.2, size*0.05, 0, 0, size);
+  if (cerca){ grad.addColorStop(0,"#ff7675"); grad.addColorStop(0.7,"#d63031"); grad.addColorStop(1,"#2d3436"); }
+  else {
+    grad.addColorStop(0,"#a29bfe");
+    grad.addColorStop(0.7, COLORES_MONSTRUO[m.tipo % COLORES_MONSTRUO.length]);
+    grad.addColorStop(1,"#2d3436");
   }
- }
-
- // LLAVE
- if(!key.collected){
-  mapCtx.fillStyle="#ffd84d";
-  mapCtx.beginPath();
-  mapCtx.arc(key.x*cell, key.y*cell, Math.max(3,cell*.18), 0, Math.PI*2);
-  mapCtx.fill();
- }
-
- // PUERTA
- mapCtx.fillStyle=key.collected?"#62aaff":"#9b5429";
- mapCtx.fillRect((mazeSize-2)*cell, (mazeSize-2)*cell, cell, cell);
-
- // MONSTRUOS EN MAPA
- mapCtx.fillStyle="#e74c3c";
- monsters.forEach(m => {
-  mapCtx.beginPath();
-  mapCtx.arc(m.x*cell, m.y*cell, Math.max(2.5, cell*.2), 0, Math.PI*2);
-  mapCtx.fill();
- });
-
- // JUGADOR
- const px=player.x*cell;
- const py=player.y*cell;
-
- mapCtx.fillStyle="#ff3b7a";
- mapCtx.beginPath();
- mapCtx.arc(px, py, Math.max(4,cell*.25), 0, Math.PI*2);
- mapCtx.fill();
-
- mapCtx.strokeStyle="#fff";
- mapCtx.lineWidth=2;
- mapCtx.beginPath();
- mapCtx.moveTo(px,py);
- mapCtx.lineTo(px+Math.cos(player.angle)*cell, py+Math.sin(player.angle)*cell);
- mapCtx.stroke();
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(0, 0, size, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  /* cuernos */
+  ctx.fillStyle = "#d6d3d1";
+  ctx.beginPath(); ctx.moveTo(-size*0.55,-size*0.72); ctx.quadraticCurveTo(-size*0.95,-size*1.15,-size*0.72,-size*1.28); ctx.quadraticCurveTo(-size*0.42,-size*1.02,-size*0.28,-size*0.8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(size*0.55,-size*0.72); ctx.quadraticCurveTo(size*0.95,-size*1.15,size*0.72,-size*1.28); ctx.quadraticCurveTo(size*0.42,-size*1.02,size*0.28,-size*0.8); ctx.fill();
+  /* ojos que te miran */
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(-size*0.3, -size*0.1, size*0.22, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(size*0.3, -size*0.1, size*0.22, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = cerca ? "#e74c3c" : "#000";
+  ctx.beginPath(); ctx.arc(-size*0.3, -size*0.1, size*0.1, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(size*0.3, -size*0.1, size*0.1, 0, Math.PI*2); ctx.fill();
+  /* boca con colmillos */
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath(); ctx.ellipse(0, size*0.42, size*0.34, size*0.22, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.moveTo(-size*0.26,size*0.28); ctx.lineTo(-size*0.16,size*0.52); ctx.lineTo(-size*0.05,size*0.28); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(size*0.26,size*0.28); ctx.lineTo(size*0.16,size*0.52); ctx.lineTo(size*0.05,size*0.28); ctx.fill();
+  ctx.restore();
+}
+function dibujarMinero(m, x, y, s){
+  var picar = Math.sin(juego.tiempo * 6 + m.fase);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.beginPath(); ctx.ellipse(0, 3, 17, 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#292524";
+  ctx.beginPath(); ctx.ellipse(-6, 2, 5.4, 3.4, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6, 2, 5.4, 3.4, 0, 0, 7); ctx.fill();
+  var g = ctx.createLinearGradient(0,-30,0,-4);
+  g.addColorStop(0,"#fb923c"); g.addColorStop(1,"#ea580c");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, -17, 15, 13.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fde68a"; ctx.fillRect(-14, -15, 28, 3.4); ctx.fillRect(-2, -29, 4, 24);
+  ctx.save(); ctx.translate(13, -20); ctx.rotate(-0.4 + picar * 0.5);
+  ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.roundRect(0, -3.5, 14, 7, 3.5); ctx.fill();
+  ctx.strokeStyle = "#92400e"; ctx.lineWidth = 3.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(26, -7); ctx.stroke();
+  ctx.strokeStyle = "#a8a29e"; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.arc(26, -5, 9, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#ea580c";
+  ctx.save(); ctx.translate(-13, -20); ctx.rotate(0.35);
+  ctx.beginPath(); ctx.roundRect(-3.5, 0, 7, 15, 3.5); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#e8b98a";
+  ctx.beginPath(); ctx.arc(0, -36, 12.5, 0, 7); ctx.fill();
+  ctx.fillStyle = "#6b4423";
+  ctx.beginPath(); ctx.ellipse(0, -28.5, 8.5, 6, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = "#1f2937";
+  ctx.beginPath(); ctx.arc(-4, -35, 1.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(4, -35, 1.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath(); ctx.ellipse(0, -41, 13.5, 9.5, 0, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -40.5, 15, 4.6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fef9c3";
+  ctx.shadowColor = "#fde047"; ctx.shadowBlur = 13;
+  ctx.beginPath(); ctx.arc(0, -43, 3.6, 0, 7); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+/* Pixel Dog de frente: lo ves cuando giras hacia él. */
+function dibujarPixelDog(x, y, unidad, paso){
+  var s = unidad / 100;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.beginPath(); ctx.ellipse(0, 3, 30, 7, 0, 0, 7); ctx.fill();
+  var trote = Math.sin(paso * 1.6) * 3;
+  ctx.fillStyle = "#15803d";
+  [[-20,trote],[20,-trote]].forEach(function(p){
+    ctx.beginPath(); ctx.roundRect(p[0] - 6, -22 + p[1] * 0.4, 12, 24, 5); ctx.fill();
+  });
+  var g = ctx.createLinearGradient(0,-62,0,-8);
+  g.addColorStop(0,"#4ade80"); g.addColorStop(1,"#16a34a");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, -34, 27, 29, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#bbf7d0";
+  ctx.beginPath(); ctx.ellipse(0, -26, 15, 19, 0, 0, 7); ctx.fill();
+  /* cola asomando y moviéndose */
+  ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(24, -34);
+  ctx.quadraticCurveTo(40, -44 + Math.sin(juego.tiempo * 11) * 7, 44, -58 + Math.sin(juego.tiempo * 11) * 6);
+  ctx.stroke();
+  /* orejas */
+  ctx.fillStyle = "#14532d";
+  ctx.beginPath(); ctx.ellipse(-24, -78, 9, 19, 0.35, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(24, -78, 9, 19, -0.35, 0, 7); ctx.fill();
+  /* cabeza */
+  ctx.fillStyle = "#22c55e";
+  ctx.beginPath(); ctx.arc(0, -82, 26, 0, 7); ctx.fill();
+  ctx.fillStyle = "#86efac";
+  ctx.beginPath(); ctx.ellipse(0, -70, 14, 10, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#111827";
+  ctx.beginPath(); ctx.ellipse(0, -76, 6.5, 4.6, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#166534"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(0, -68, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  ctx.fillStyle = "#f472b6";
+  ctx.beginPath(); ctx.ellipse(5, -61, 5, 7, 0.3, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(-10, -88, 6.4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(10, -88, 6.4, 0, 7); ctx.fill();
+  ctx.fillStyle = "#111827";
+  ctx.beginPath(); ctx.arc(-10, -87, 3.4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(10, -87, 3.4, 0, 7); ctx.fill();
+  /* collar con moneda Pixel */
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, -60, 19, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath(); ctx.arc(0, -42, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = "#a16207"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("P", 0, -38.5);
+  ctx.restore();
+}
+function explotar(x, y, radio, colores, n){
+  for (var i = 0; i < (n || 42); i++){
+    var ang = Math.random() * Math.PI * 2, vel = 60 + Math.random() * 260;
+    particulas.push({ x:x, y:y, vx:Math.cos(ang) * vel, vy:Math.sin(ang) * vel - 40,
+      r:2 + Math.random() * 5, vida:0.45 + Math.random() * 0.5, vidaMax:0.9,
+      color:colores[i % colores.length] });
+  }
+  juego.sacudida = Math.max(juego.sacudida, radio / 14);
 }
 
-
-/* =========================
-   PAUSA / BUCLE
-========================= */
-
-function pauseGame(){
- if(gameWon||gameOver) return;
- gamePaused=true;
- document.getElementById("pauseMenu").style.display="flex";
+/* ==================== RENDER EN PRIMERA PERSONA ==================== */
+var COLS = 320, COLW = W / COLS;
+function hexRgb(hex){
+  return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+}
+function colorSombreado(hex, f){
+  var c = hexRgb(hex);
+  return "rgb(" + Math.round(c[0]*f) + "," + Math.round(c[1]*f) + "," + Math.round(c[2]*f) + ")";
+}
+function paletaEscena(){
+  if (juego.modo === "sala")
+    return { cielo1:"#05081f", cielo2:"#1e2a63", suelo1:"#1a2768", suelo2:"#05081f", pared:"#2c55c4" };
+  if (juego.etapa === "sub")
+    return { cielo1:"#1a0505", cielo2:"#451a03", suelo1:"#57251a", suelo2:"#120303", pared:"#c2410c" };
+  if (juego.etapa === "anunciante")
+    return { cielo1:"#0d0520", cielo2:"#2e1065", suelo1:"#3b1478", suelo2:"#0d0520", pared:"#4c1d95" };
+  if (juego.etapa === "minas")
+    return { cielo1:"#1c1106", cielo2:"#3b2410", suelo1:"#63451f", suelo2:"#140b03", pared:"#8a5a24" };
+  return { cielo1:"#02030b", cielo2:"#111b38", suelo1:"#1f378a", suelo2:"#03040b", pared:"#2c55c4" };
+}
+function colorSegmento(seg){
+  if (seg.tipo === "anuncio") return "#be185d";
+  if (seg.tipo === "puertaFinal") return "#b45309";
+  if (seg.tipo === "puertaSala") return "#8a5428";
+  return paletaEscena().pared;
+}
+/* Rayo contra segmentos: devuelve el impacto más cercano. */
+function lanzarRayo(angulo, segmentos){
+  var dx = Math.cos(angulo), dy = Math.sin(angulo);
+  var mejor = null;
+  for (var i = 0; i < segmentos.length; i++){
+    var s = segmentos[i];
+    var sx = s.x2 - s.x1, sy = s.y2 - s.y1;
+    var den = dx * sy - dy * sx;
+    if (Math.abs(den) < 0.000001) continue;
+    var t = ((s.x1 - jugador.x) * sy - (s.y1 - jugador.y) * sx) / den;
+    var u = ((s.x1 - jugador.x) * dy - (s.y1 - jugador.y) * dx) / den;
+    if (t > 0.01 && u >= 0 && u <= 1 && (!mejor || t < mejor.t))
+      mejor = { t:t, u:u, seg:s, vertical:Math.abs(sx) < Math.abs(sy) };
+  }
+  return mejor;
+}
+/* Dibuja cielo, suelo y paredes columna a columna y rellena el
+   búfer de profundidad para recortar los sprites tras los muros. */
+function dibujarEscenaFP(segmentos, refCelda){
+  var pal = paletaEscena();
+  var cielo = ctx.createLinearGradient(0, 0, 0, H / 2);
+  cielo.addColorStop(0, pal.cielo1); cielo.addColorStop(1, pal.cielo2);
+  ctx.fillStyle = cielo; ctx.fillRect(0, 0, W, H / 2);
+  var suelo = ctx.createLinearGradient(0, H / 2, 0, H);
+  suelo.addColorStop(0, pal.suelo1); suelo.addColorStop(1, pal.suelo2);
+  ctx.fillStyle = suelo; ctx.fillRect(0, H / 2, W, H / 2);
+  /* juntas del suelo en perspectiva */
+  var fase = ((jugador.x * Math.cos(jugador.angulo) + jugador.y * Math.sin(jugador.angulo)) / refCelda) % 1;
+  ctx.strokeStyle = "rgba(255,255,255,.09)"; ctx.lineWidth = 2;
+  for (var i = 1; i <= 10; i++){
+    var f = (i + fase) / 11;
+    var y = H / 2 + (H / 2) * f * f;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  zBuffer = new Array(COLS);
+  var tanMitad = Math.tan(FOV / 2);
+  for (var col = 0; col < COLS; col++){
+    var desplazamiento = (col / COLS) * 2 - 1;
+    var anguloRayo = jugador.angulo + Math.atan(desplazamiento * tanMitad);
+    var impacto = lanzarRayo(anguloRayo, segmentos);
+    if (!impacto){ zBuffer[col] = Infinity; continue; }
+    var distancia = impacto.t * Math.cos(anguloRayo - jugador.angulo);
+    distancia = Math.max(distancia, 1);
+    zBuffer[col] = distancia;
+    var alto = Math.min(H * 2.4, (H * 0.95 * refCelda) / distancia);
+    var arriba = H / 2 - alto / 2;
+    var brillo = clamp(1.18 - distancia / (refCelda * 7.5), 0.22, 1);
+    if (impacto.vertical) brillo *= 0.76;      /* lados más oscuros: se nota la esquina */
+    var base = colorSegmento(impacto.seg);
+    if (juego.etapa === "sub" && impacto.seg.tipo === "pared")
+      brillo *= 0.85 + 0.3 * (0.5 + 0.5 * Math.sin(juego.tiempo * 4 + impacto.u * 9));
+    ctx.fillStyle = colorSombreado(base, brillo);
+    ctx.fillRect(col * COLW, arriba, COLW + 1, alto);
+    /* ladrillos: juntas horizontales y verticales alternas */
+    var aLoLargo = impacto.u * Math.hypot(impacto.seg.x2 - impacto.seg.x1,
+                                          impacto.seg.y2 - impacto.seg.y1) / refCelda;
+    ctx.fillStyle = "rgba(0,0,0,.28)";
+    [0.25, 0.5, 0.75].forEach(function(f){
+      ctx.fillRect(col * COLW, arriba + alto * f, COLW + 1, Math.max(1.6, alto * 0.01));
+    });
+    ctx.fillStyle = "rgba(0,0,0,.32)";
+    for (var fila = 0; fila < 4; fila++){
+      if (((aLoLargo + (fila % 2) * 0.5) % 1) < 0.04)
+        ctx.fillRect(col * COLW, arriba + alto * fila / 4, COLW + 1, alto / 4);
+    }
+    /* borde superior iluminado */
+    ctx.fillStyle = "rgba(255,255,255,.22)";
+    ctx.fillRect(col * COLW, arriba, COLW + 1, Math.max(1.6, alto * 0.012));
+    if (juego.etapa === "minas" && impacto.seg.tipo === "pared" &&
+        Math.floor(aLoLargo * 7 + impacto.u * 31) % 23 === 0){
+      ctx.fillStyle = "rgba(250,204,21,.85)";
+      ctx.fillRect(col * COLW, arriba + alto * 0.38, COLW + 1, Math.max(2, alto * 0.03));
+    }
+  }
+}
+/* Proyecta un punto del mundo a la pantalla. Devuelve null si
+   queda fuera de tu campo de visión. */
+function proyectar(x, y, refCelda){
+  var dx = x - jugador.x, dy = y - jugador.y;
+  var distancia = Math.hypot(dx, dy);
+  var dif = normalizarAngulo(Math.atan2(dy, dx) - jugador.angulo);
+  if (Math.abs(dif) > FOV / 2 + 0.45 || distancia < 4) return null;
+  var pantallaX = W / 2 + (Math.tan(dif) / Math.tan(FOV / 2)) * (W / 2);
+  var profundidad = Math.max(1, distancia * Math.cos(dif));
+  var unidad = (H * 0.95 * refCelda) / profundidad;
+  return { x:pantallaX, distancia:distancia, profundidad:profundidad,
+           unidad:unidad, sueloY:H / 2 + unidad / 2 };
+}
+/* Dibuja un sprite recortado por el búfer de profundidad: las
+   columnas donde una pared está delante NO se dibujan, así que
+   nada se ve a través de los muros. */
+function dibujarSpriteOculto(p, ancho, dibujar){
+  var x0 = p.x - ancho / 2, x1 = p.x + ancho / 2;
+  ctx.save();
+  ctx.beginPath();
+  var enTramo = false, inicioTramo = 0;
+  for (var col = 0; col <= COLS; col++){
+    var visible = false;
+    if (col < COLS){
+      var cx = col * COLW + COLW / 2;
+      visible = cx >= x0 && cx <= x1 && p.profundidad < zBuffer[col] + 3;
+    }
+    if (visible && !enTramo){ enTramo = true; inicioTramo = col; }
+    if (!visible && enTramo){
+      ctx.rect(inicioTramo * COLW, 0, (col - inicioTramo) * COLW, H);
+      enTramo = false;
+    }
+  }
+  ctx.clip();
+  dibujar();
+  ctx.restore();
+}
+function dibujarSprites(sprites){
+  sprites.sort(function(a, b){ return b.p.profundidad - a.p.profundidad; });
+  sprites.forEach(function(s){
+    dibujarSpriteOculto(s.p, s.ancho, s.dibujar);
+  });
+}
+function dibujarParticulasFP(refCelda){
+  particulas.forEach(function(p){
+    var proy = proyectar(p.x, p.y, refCelda);
+    if (!proy) return;
+    var col = clamp(Math.floor(proy.x / COLW), 0, COLS - 1);
+    if (proy.profundidad > zBuffer[col] + 3) return;
+    ctx.globalAlpha = clamp(p.vida / p.vidaMax, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(proy.x, H / 2 - proy.unidad * 0.12, Math.max(1.4, p.r * proy.unidad / 130), 0, 7);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+function spriteDinamita(d, refCelda, sprites){
+  var p = proyectar(d.x, d.y, refCelda);
+  if (!p) return;
+  sprites.push({ p:p, ancho:p.unidad * 0.3, dibujar:function(){
+    ctx.save(); ctx.translate(p.x, H / 2 - p.unidad * 0.1); ctx.rotate(d.giro);
+    var s = p.unidad / 150; ctx.scale(s, s);
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.roundRect(-5, -11, 10, 22, 4); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(-5, -3, 10, 6);
+    ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(5, -17, 2, -20); ctx.stroke();
+    ctx.fillStyle = Math.floor(juego.tiempo * 16) % 2 ? "#fde047" : "#fb923c";
+    ctx.beginPath(); ctx.arc(2, -21, 3.4, 0, 7); ctx.fill();
+    ctx.restore();
+  }});
+}
+function acabadoFP(){
+  /* viñeta y mira central, como en tu código */
+  var v = ctx.createRadialGradient(W/2, H/2, H * 0.42, W/2, H/2, H * 0.95);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.5)");
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  if (jugador.invulnerable > 0.55){
+    ctx.fillStyle = "rgba(220,38,38," + ((jugador.invulnerable - 0.55) * 0.4) + ")";
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - 9, H/2); ctx.lineTo(W/2 + 9, H/2);
+  ctx.moveTo(W/2, H/2 - 9); ctx.lineTo(W/2, H/2 + 9);
+  ctx.stroke();
 }
 
-function continueGame(){
- gamePaused=false;
- document.getElementById("pauseMenu").style.display="none";
+function dibujarLaberintoFP(){
+  var ref = laberinto.celda;
+  dibujarEscenaFP(laberinto.muros, ref);
+  var sprites = [];
+  var puerta = laberinto.puerta;
+  var pp = proyectar(puerta.x, puerta.y, ref);
+  if (pp) sprites.push({ p:pp, ancho:pp.unidad * 0.85, dibujar:function(){
+    var texto = pp.distancia < ref * 4
+      ? (llave.recogida ? "SALIDA" : "NECESITAS LA LLAVE") : "";
+    dibujarPuerta(pp.x, pp.sueloY, pp.unidad * 0.65, texto, llave.recogida);
+  }});
+  if (!llave.recogida){
+    var pk = proyectar(llave.x, llave.y, ref);
+    if (pk) sprites.push({ p:pk, ancho:pk.unidad * 0.5, dibujar:function(){
+      var flotar = Math.sin(juego.tiempo * 3.2) * pk.unidad * 0.045;
+      dibujarLlave(pk.x, H / 2 - pk.unidad * 0.08 + flotar, Math.max(14, pk.unidad * 0.42));
+    }});
+  }
+  monstruos.forEach(function(m){
+    var p = proyectar(m.x, m.y, ref);
+    if (p) sprites.push({ p:p, ancho:p.unidad * 0.85, dibujar:function(){
+      dibujarMonstruo(m, p.x, H / 2 - p.unidad * 0.02, Math.max(12, p.unidad * 0.34));
+    }});
+  });
+  mineros.forEach(function(m){
+    var p = proyectar(m.x, m.y, ref);
+    if (p) sprites.push({ p:p, ancho:p.unidad * 0.8, dibujar:function(){
+      dibujarMinero(m, p.x, p.sueloY, p.unidad / 68);
+    }});
+  });
+  if (perro){
+    var pd = proyectar(perro.x, perro.y, ref);
+    if (pd) sprites.push({ p:pd, ancho:pd.unidad * 0.75, dibujar:function(){
+      dibujarPixelDog(pd.x, pd.sueloY, pd.unidad * 0.92, perro.paso);
+    }});
+  }
+  dinamitasEnVuelo.forEach(function(d){ spriteDinamita(d, ref, sprites); });
+  dibujarSprites(sprites);
+  dibujarParticulasFP(ref);
+  acabadoFP();
 }
 
-function completeLevel(){
- if(gameWon) return;
- gameWon=true;
-
- if(currentLevel===unlocked && unlocked<100) unlocked++;
-
- document.getElementById("finishText").textContent= "🔑 Has encontrado la llave y has abierto la puerta.";
- document.getElementById("finish").style.display="flex";
+/* Sala de guardado en primera persona: habitación con la puerta
+   ROOM 1 al fondo, pedestal de guardado y cartel de etapa. */
+function segmentosSala(){
+  var segs = [];
+  function seg(x1,y1,x2,y2,tipo){ segs.push({x1:x1,y1:y1,x2:x2,y2:y2,tipo:tipo||"pared"}); }
+  seg(150, 205, 415, 205); seg(545, 205, 810, 205);
+  seg(415, 205, 545, 205, "puertaSala");
+  seg(150, 604, 810, 604); seg(150, 205, 150, 604); seg(810, 205, 810, 604);
+  return segs;
+}
+function dibujarSalaFP(){
+  var ref = 95;
+  dibujarEscenaFP(segmentosSala(), ref);
+  var sprites = [];
+  var pp = proyectar(W / 2, 205, ref);
+  if (pp) sprites.push({ p:pp, ancho:pp.unidad * 0.9, dibujar:function(){
+    dibujarPuerta(pp.x, pp.sueloY, pp.unidad * 0.65, "ROOM 1", true);
+  }});
+  var pg = proyectar(260, 455, ref);
+  if (pg) sprites.push({ p:pg, ancho:pg.unidad * 0.8, dibujar:function(){
+    var s = pg.unidad / 100;
+    ctx.save(); ctx.translate(pg.x, pg.sueloY); ctx.scale(s, s);
+    ctx.fillStyle = "#3b4a63"; ctx.fillRect(-42, -52, 84, 52);
+    ctx.fillStyle = "#5b6b85"; ctx.fillRect(-48, -60, 96, 10);
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.roundRect(-27, -106, 54, 46, 8); ctx.fill();
+    ctx.fillStyle = "#fff7ed"; ctx.fillRect(-17, -99, 34, 15);
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(-8, -78, 16, 12);
+    ctx.fillStyle = "#fde68a"; ctx.font = "900 19px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("GUARDAR", 0, 26);
+    ctx.restore();
+  }});
+  var pc = proyectar(700, 455, ref);
+  if (pc) sprites.push({ p:pc, ancho:pc.unidad * 1.5, dibujar:function(){
+    var s = pc.unidad / 100;
+    ctx.save(); ctx.translate(pc.x, pc.sueloY); ctx.scale(s, s);
+    ctx.fillStyle = "#6b4423"; ctx.fillRect(-78, -62, 10, 62); ctx.fillRect(68, -62, 10, 62);
+    ctx.fillStyle = "#0b1230";
+    ctx.beginPath(); ctx.roundRect(-132, -148, 264, 92, 14); ctx.fill();
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(-132, -148, 264, 92, 14); ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "800 15px Trebuchet MS, sans-serif";
+    ctx.fillText("SIGUIENTE ETAPA", 0, -116);
+    ctx.fillStyle = "#fff";
+    var nombre = ETAPAS[juego.siguienteEtapa].nombre, tam = 23;
+    ctx.font = "900 " + tam + "px Trebuchet MS, sans-serif";
+    while (ctx.measureText(nombre).width > 244 && tam > 13){
+      tam--; ctx.font = "900 " + tam + "px Trebuchet MS, sans-serif";
+    }
+    ctx.fillText(nombre, 0, -84);
+    ctx.restore();
+  }});
+  /* Estación de Restaurar vida: cruz roja y cartel, a la
+     derecha de la puerta. Acércate o pulsa el botón de abajo. */
+  var pv = proyectar(640, 300, ref);
+  if (pv) sprites.push({ p:pv, ancho:pv.unidad * 1.15, dibujar:function(){
+    var s = pv.unidad / 100;
+    ctx.save(); ctx.translate(pv.x, pv.sueloY); ctx.scale(s, s);
+    ctx.fillStyle = "rgba(0,0,0,.4)";
+    ctx.beginPath(); ctx.ellipse(0, 2, 34, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3b4a63"; ctx.fillRect(-30, -44, 60, 44);
+    ctx.fillStyle = "#5b6b85"; ctx.fillRect(-36, -52, 72, 10);
+    ctx.shadowColor = "#f43f5e"; ctx.shadowBlur = 14;
+    ctx.fillStyle = "#fff7ed";
+    ctx.beginPath(); ctx.roundRect(-25, -104, 50, 50, 9); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#e11d48";
+    ctx.fillRect(-6, -97, 12, 36); ctx.fillRect(-18, -85, 36, 12);
+    ctx.fillStyle = "#fecdd3"; ctx.font = "900 16px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("RESTAURAR VIDA", 0, 24);
+    ctx.restore();
+  }});
+  if (perro){
+    var pd = proyectar(perro.x, perro.y, ref);
+    if (pd) sprites.push({ p:pd, ancho:pd.unidad * 0.75, dibujar:function(){
+      dibujarPixelDog(pd.x, pd.sueloY, pd.unidad * 0.92, perro.paso);
+    }});
+  }
+  dibujarSprites(sprites);
+  dibujarParticulasFP(ref);
+  acabadoFP();
 }
 
-function nextLevel(){
- const next=currentLevel+1;
- if(next<=100) startLevel(next);
- else backToLevels();
+/* Laberinto Anunciante en primera persona: pasillo largo con las
+   5 puertas de anuncio cruzándolo y la puerta a Las Minas. */
+var TUNEL = { largo:4600, yN:212, yS:422 };
+function segmentosTunel(){
+  var segs = [];
+  function seg(x1,y1,x2,y2,tipo){ segs.push({x1:x1,y1:y1,x2:x2,y2:y2,tipo:tipo||"pared"}); }
+  seg(0, TUNEL.yN, TUNEL.largo, TUNEL.yN);
+  seg(0, TUNEL.yS, TUNEL.largo, TUNEL.yS);
+  seg(0, TUNEL.yN, 0, TUNEL.yS);
+  seg(TUNEL.largo, TUNEL.yN, TUNEL.largo, TUNEL.yS);
+  tunel.puertas.forEach(function(p){
+    if (p.apertura < 1)
+      seg(p.x, TUNEL.yN, p.x, TUNEL.yN + (TUNEL.yS - TUNEL.yN) * (1 - p.apertura), "anuncio");
+  });
+  var pf = tunel.puertaFinal;
+  if (pf.apertura < 1)
+    seg(pf.x, TUNEL.yN, pf.x, TUNEL.yN + (TUNEL.yS - TUNEL.yN) * (1 - pf.apertura), "puertaFinal");
+  return segs;
+}
+function spriteEtiquetaPuerta(x, texto, conPlay, ref, sprites){
+  var p = proyectar(x, (TUNEL.yN + TUNEL.yS) / 2, ref);
+  if (!p || p.unidad < 60) return;
+  sprites.push({ p:p, ancho:p.unidad * 1.7, dibujar:function(){
+    ctx.save(); ctx.translate(p.x, H / 2 - p.unidad * 0.16);
+    ctx.textAlign = "center";
+    ctx.font = "900 " + Math.max(13, p.unidad * 0.17) + "px Trebuchet MS, sans-serif";
+    var tw = ctx.measureText(texto).width;
+    ctx.fillStyle = "rgba(11,18,48,.88)";
+    ctx.beginPath(); ctx.roundRect(-tw/2 - 12, -p.unidad * 0.16, tw + 24, p.unidad * 0.3, 10); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText(texto, 0, p.unidad * 0.05);
+    if (conPlay){
+      var cy = p.unidad * 0.34, r = Math.max(12, p.unidad * 0.16);
+      ctx.fillStyle = "#ffffffee";
+      ctx.beginPath(); ctx.arc(0, cy, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "#be185d";
+      ctx.beginPath();
+      ctx.moveTo(-r*0.3, -r*0.5 + cy); ctx.lineTo(r*0.55, cy); ctx.lineTo(-r*0.3, r*0.5 + cy);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }});
+}
+function dibujarTunelFP(){
+  var ref = 130;
+  dibujarEscenaFP(segmentosTunel(), ref);
+  var sprites = [];
+  tunel.puertas.forEach(function(p){
+    if (!p.abierta) spriteEtiquetaPuerta(p.x, "ANUNCIO " + (p.indice + 1), true, ref, sprites);
+  });
+  if (!tunel.puertaFinal.abierta)
+    spriteEtiquetaPuerta(tunel.puertaFinal.x, "PUERTA A LAS MINAS", false, ref, sprites);
+  if (perro){
+    var pd = proyectar(perro.x, perro.y, ref);
+    if (pd) sprites.push({ p:pd, ancho:pd.unidad * 0.75, dibujar:function(){
+      dibujarPixelDog(pd.x, pd.sueloY, pd.unidad * 0.92, perro.paso);
+    }});
+  }
+  dinamitasEnVuelo.forEach(function(d){ spriteDinamita(d, ref, sprites); });
+  dibujarSprites(sprites);
+  dibujarParticulasFP(ref);
+  acabadoFP();
 }
 
-function gameLoop(){
- movePlayer();
- render3D();
- updateMap();
- requestAnimationFrame(gameLoop);
+function dibujar(){
+  ctx.save();
+  if (juego.sacudida > 0)
+    ctx.translate((Math.random() - 0.5) * juego.sacudida, (Math.random() - 0.5) * juego.sacudida);
+  if (juego.modo === "sala") dibujarSalaFP();
+  else if (juego.etapa === "anunciante" && tunel) dibujarTunelFP();
+  else if (laberinto) dibujarLaberintoFP();
+  else { ctx.fillStyle = "#0a1436"; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
 }
 
-// INICIALIZACIÓN AUTOMÁTICA
-const savedData = loadSavedData();
-const action = localStorage.getItem('pixelgames_action_juego5.html');
-
-if (action === 'load' && savedData) {
- localStorage.removeItem('pixelgames_action_juego5.html');
- startLevel(savedData.currentLevel, savedData);
-} else {
- createLevelButtons();
+/* ======================= FLUJO DEL JUEGO ======================== */
+/* ========================= MINI MAPA ============================
+   Solo en la etapa Ultra Laberintos (niveles 1-30): botoncito
+   🗺 al lado del de las flechas para desplegar/plegar el mapa
+   con las paredes, tu posición y dirección, la llave y la
+   puerta. En Sublaberintos, Anunciante, salas y Las Minas el
+   botón y el mapa desaparecen por completo. */
+var minimapaAbierto = false;
+function minimapaDisponible(){
+  return juego.etapa === "ultra" && juego.modo === "jugando" && !!laberinto;
+}
+function actualizarBotonMinimapa(){
+  var btn = document.getElementById("btn-minimapa");
+  var panel = document.getElementById("minimapa");
+  var disponible = minimapaDisponible();
+  btn.hidden = !disponible;
+  panel.hidden = !(disponible && minimapaAbierto);
+  btn.setAttribute("aria-pressed", minimapaAbierto ? "true" : "false");
+  btn.setAttribute("aria-label", minimapaAbierto
+    ? "Plegar el mini mapa" : "Desplegar el mini mapa");
+  btn.title = minimapaAbierto ? "Plegar el mini mapa" : "Mini mapa";
+}
+function dibujarMinimapa(){
+  if (!minimapaAbierto || !minimapaDisponible()) return;
+  var mc = document.getElementById("minimapa-canvas");
+  var mctx = mc.getContext("2d");
+  var mw = mc.width, mh = mc.height, pad = 8;
+  var anchoMundo = laberinto.cols * laberinto.celda;
+  var altoMundo = laberinto.rows * laberinto.celda;
+  var escala = Math.min((mw - pad * 2) / anchoMundo, (mh - pad * 2) / altoMundo);
+  var ox = (mw - anchoMundo * escala) / 2, oy = (mh - altoMundo * escala) / 2;
+  function mx(x){ return ox + (x - laberinto.ox) * escala; }
+  function my(y){ return oy + (y - laberinto.oy) * escala; }
+  mctx.clearRect(0, 0, mw, mh);
+  mctx.fillStyle = "#111a3f";
+  mctx.fillRect(ox, oy, anchoMundo * escala, altoMundo * escala);
+  /* paredes */
+  mctx.strokeStyle = "#7dd3fc";
+  mctx.lineWidth = Math.max(1.6, laberinto.celda * escala * 0.09);
+  mctx.lineCap = "round";
+  mctx.beginPath();
+  laberinto.muros.forEach(function(m){
+    mctx.moveTo(mx(m.x1), my(m.y1));
+    mctx.lineTo(mx(m.x2), my(m.y2));
+  });
+  mctx.stroke();
+  /* puerta de salida */
+  var puerta = laberinto.puerta;
+  var tamPuerta = Math.max(9, laberinto.celda * escala * 0.55);
+  mctx.fillStyle = llave.recogida ? "#22c55e" : "#15803d";
+  mctx.strokeStyle = "#bbf7d0"; mctx.lineWidth = 1.6;
+  mctx.beginPath();
+  mctx.roundRect(mx(puerta.x) - tamPuerta / 2, my(puerta.y) - tamPuerta / 2,
+                 tamPuerta, tamPuerta, 3);
+  mctx.fill(); mctx.stroke();
+  /* llave (si aún no la tienes) */
+  if (!llave.recogida){
+    var pulso = 1 + 0.18 * Math.sin(juego.tiempo * 5);
+    mctx.fillStyle = "#facc15";
+    mctx.shadowColor = "#facc15"; mctx.shadowBlur = 8;
+    mctx.beginPath();
+    mctx.arc(mx(llave.x), my(llave.y), Math.max(4.5, laberinto.celda * escala * 0.2) * pulso, 0, 7);
+    mctx.fill();
+    mctx.shadowBlur = 0;
+  }
+  /* tú: punto con flecha de dirección */
+  var px = mx(jugador.x), py = my(jugador.y);
+  var largo = Math.max(13, laberinto.celda * escala * 0.62);
+  mctx.strokeStyle = "#38bdf8"; mctx.lineWidth = 3; mctx.lineCap = "round";
+  mctx.beginPath();
+  mctx.moveTo(px, py);
+  mctx.lineTo(px + Math.cos(jugador.angulo) * largo,
+              py + Math.sin(jugador.angulo) * largo);
+  mctx.stroke();
+  mctx.fillStyle = "#e0f2fe";
+  mctx.strokeStyle = "#0284c7"; mctx.lineWidth = 2;
+  mctx.beginPath(); mctx.arc(px, py, 5.5, 0, 7); mctx.fill(); mctx.stroke();
 }
 
-gameLoop();
+function actualizarHUD(){
+  var chip = document.getElementById("chip-stage");
+  chip.className = "chip " + (ETAPAS[juego.etapa] ? ETAPAS[juego.etapa].chip : "");
+  document.getElementById("hud-stage").textContent =
+    juego.modo === "sala" ? "Sala de guardado" : ETAPAS[juego.etapa].nombre;
+  document.getElementById("hud-level").textContent =
+    juego.modo === "sala" ? "ROOM 1 · HABITACIÓN 1" :
+    juego.etapa === "anunciante" ? "Puertas de anuncio: " + (tunel ? tunel.abiertas : 0) + " / 5" :
+    "Nivel " + juego.nivel + " / 30";
+  var hk = document.getElementById("hud-key");
+  if (juego.modo === "sala"){ hk.textContent = "Guarda y entra por la puerta"; hk.className = "chip key"; }
+  else if (juego.etapa === "anunciante"){ hk.textContent = "Pixel Dog te acompaña"; hk.className = "chip key got"; }
+  else if (llave.recogida){ hk.textContent = "Llave conseguida: ¡a la puerta!"; hk.className = "chip key got"; }
+  else { hk.textContent = "Llave: búscala"; hk.className = "chip key"; }
+  document.getElementById("hud-health").textContent = Math.max(0, Math.ceil(juego.vida));
+  var fill = document.getElementById("hud-health-fill");
+  fill.style.width = clamp(juego.vida, 0, 100) + "%";
+  fill.style.background = juego.vida > 50 ? "linear-gradient(90deg,#22c55e,#4ade80)"
+    : juego.vida > 20 ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
+    : "linear-gradient(90deg,#dc2626,#f87171)";
+  var conDinamita = juego.etapa !== "ultra";
+  var hd = document.getElementById("hud-dynamite");
+  hd.hidden = !conDinamita;
+  hd.textContent = "Dinamitas: " + juego.dinamitas;
+  var btnDinamita = document.getElementById("btn-dynamite");
+  /* Solo se ve desde Sublaberintos, y se ve aunque quites las
+     flechas con el botoncito ✕ de la esquina. */
+  btnDinamita.hidden = !conDinamita;
+  btnDinamita.disabled =
+    !conDinamita || juego.dinamitas <= 0 || juego.modo !== "jugando";
+  document.getElementById("hud-coins").hidden = !juego.monedasInfinitas;
+  /* El botón de guardar SOLO aparece en la sala de guardado,
+     entre etapa y etapa: en los niveles no se ve. */
+  document.getElementById("btn-save-top").hidden = juego.modo !== "sala";
+  actualizarBotonMinimapa();
+  var idx = ORDEN.indexOf(juego.etapa);
+  document.querySelectorAll("#progress .step").forEach(function(el){
+    var i = ORDEN.indexOf(el.dataset.step);
+    el.className = "step" + (i < idx || juego.modo === "final" ? " done" : i === idx ? " now" : "");
+  });
+  var consejos = {
+    ultra:"Busca la llave y luego la puerta. El nivel 1 es muy, muy fácil y cada nivel el laberinto crece un poco y el monstruo va más rápido y quita más vida. Si te pierdes, despliega el mini mapa con el botoncito 🗺.",
+    sub:"¡Cuidado! Las paredes son de lava: tocarlas mata al instante. Para girar en un cruce, suelta el avance y gira en el centro. Busca la llave y usa la dinamita con Espacio.",
+    anunciante:"Pixel Dog te sigue: gira para verlo. Choca con cada puerta para ver su anuncio y poder cruzarla.",
+    minas:"Laberintos más amplios con mineros trabajando. Busca la llave y gasta tus 30 dinamitas como quieras."
+  };
+  document.getElementById("side-tip").textContent =
+    juego.modo === "sala" ? "Esta sala es tu punto de retorno: si sales en la siguiente etapa sin guardar, Continuar te traerá aquí. Guarda tu partida con el botón Guardar y entra por la puerta ROOM 1 cuando estés listo." :
+    consejos[juego.etapa];
+}
+function danoMonstruo(){
+  /* En Ultra Laberintos el nivel 1 quita solo 2 de vida y el
+     daño crece poco a poco hasta 16 en el nivel 30. */
+  if (juego.etapa === "ultra") return 2 + Math.floor((juego.nivel - 1) / 2);
+  var base = juego.etapa === "minas" ? 14 : 9;
+  return base + Math.ceil(juego.nivel * 0.7);
+}
+function registrarDesbloqueo(etapa, nivel){
+  var nuevo = ORDEN.indexOf(etapa) * 100 + nivel;
+  var actual = ORDEN.indexOf(juego.desbloqueo.etapa) * 100 + juego.desbloqueo.nivel;
+  if (nuevo > actual){
+    juego.desbloqueo = { etapa:etapa, nivel:nivel };
+    try { localStorage.setItem(CLAVE_DESBLOQUEO, JSON.stringify(juego.desbloqueo)); } catch (e) {}
+  }
+}
+function colocarPerro(detras){
+  rastro = [];
+  if (!juego.mascota){ perro = null; return; }
+  perro = {
+    x: jugador.x - Math.cos(jugador.angulo) * (detras || 72),
+    y: jugador.y - Math.sin(jugador.angulo) * (detras || 72),
+    paso:0, dirX:jugador.dirX, dirY:jugador.dirY
+  };
+  if (laberinto && juego.etapa !== "anunciante" && juego.modo !== "sala")
+    asegurarDentro(perro, 10);
+}
+function empezarNivel(){
+  juego.generacion++;
+  laberinto = generarLaberinto(juego.etapa, juego.nivel);
+  var inicio = centroCelda(0, 0);
+  jugador.x = inicio.x; jugador.y = inicio.y;
+  /* empieza mirando hacia el pasillo abierto, no contra una pared */
+  jugador.angulo = !laberinto.murosV[0][0] ? 0 : Math.PI / 2;
+  jugador.dirX = Math.cos(jugador.angulo); jugador.dirY = Math.sin(jugador.angulo);
+  jugador.invulnerable = 0;
+  dinamitasEnVuelo = []; particulas = [];
+  monstruos = []; mineros = [];
+  var rnd = laberinto.rnd;
 
+  /* La llave: lejos de la salida y de la puerta, como en tu código.
+     Y nunca tras la celda de la puerta: sin llave esa celda está
+     bloqueada por el empuje de la puerta y el nivel sería imposible. */
+  llave = { x:0, y:0, recogida:false, avisoT:0 };
+  var mejorLlave = null, mejorDist = -1;
+  for (var intento = 0; intento < 160; intento++){
+    var kc = Math.floor(rnd() * laberinto.cols), kr = Math.floor(rnd() * laberinto.rows);
+    if (kc + kr < Math.min(5, Math.floor((laberinto.cols + laberinto.rows) / 3))) continue;
+    if (kc === laberinto.puerta.c && kr === laberinto.puerta.r) continue;
+    var caminoCeldas = buscarCamino({c:0,r:0}, {c:kc,r:kr});
+    if (caminoCeldas.some(function(c){ return c.c === laberinto.puerta.c && c.r === laberinto.puerta.r; }))
+      continue;
+    var caminoLlave = caminoCeldas.length;
+    if (caminoLlave > mejorDist){
+      mejorDist = caminoLlave;
+      mejorLlave = centroCelda(kc, kr);
+      if (caminoLlave >= laberinto.cols + laberinto.rows) break;
+    }
+  }
+  if (!mejorLlave) mejorLlave = centroCelda(laberinto.cols - 1, 0);
+  llave.x = mejorLlave.x; llave.y = mejorLlave.y;
+
+  /* Monstruos desde el nivel 1: 1 en los niveles 1-4, uno más
+     cada 5 niveles y 7 en el nivel 30, igual en las tres etapas. */
+  var cuantos = Math.min(7, 1 + Math.floor(juego.nivel / 5));
+  var intentos = 0;
+  while (monstruos.length < cuantos && intentos < 900){
+    intentos++;
+    var c = Math.floor(rnd() * laberinto.cols), r = Math.floor(rnd() * laberinto.rows);
+    if (c + r < Math.min(6, Math.floor((laberinto.cols + laberinto.rows) / 2))) continue;
+    if (c === laberinto.puerta.c && r === laberinto.puerta.r) continue;
+    var pos = centroCelda(c, r);
+    if (dist(pos.x, pos.y, llave.x, llave.y) < laberinto.celda * 0.9) continue;
+    if (monstruos.some(function(o){ return dist(o.x, o.y, pos.x, pos.y) < laberinto.celda * 0.9; })) continue;
+    monstruos.push({
+      x:pos.x, y:pos.y, r:14, tipo:Math.floor(rnd() * 5),
+      fase:rnd() * 6.28, camino:[], destino:null, vaAlJugador:false,
+      recalcT:Math.random() * 0.6, atascado:0, ultimaX:pos.x, ultimaY:pos.y,
+      /* En Ultra el monstruo del nivel 1 va lentísimo y acelera
+         nivel a nivel; en las demás etapas ya va rápido. */
+      velocidad: juego.etapa === "ultra" ? 26 + juego.nivel * 2.2
+                                          : 62 + juego.nivel * 1.5
+    });
+  }
+  if (juego.etapa === "minas"){
+    var nMineros = 3 + Math.floor(juego.nivel / 8);
+    intentos = 0;
+    while (mineros.length < nMineros && intentos < 300){
+      intentos++;
+      var mc = Math.floor(rnd() * laberinto.cols), mr = Math.floor(rnd() * laberinto.rows);
+      if (mc + mr < 4) continue;
+      var mp = centroCelda(mc, mr);
+      mineros.push({ x:mp.x, y:mp.y, fase:rnd() * 6.28, destino:null, espera:rnd() * 2 });
+    }
+  }
+  colocarPerro(72);
+  juego.modo = "jugando";
+  document.getElementById("room-bar").classList.remove("show");
+  registrarDesbloqueo(juego.etapa, juego.nivel);
+  actualizarHUD();
+  toast(ETAPAS[juego.etapa].nombre + " · Nivel " + juego.nivel + " de 30 · Busca la llave");
+}
+function entrarEtapa(etapa, nivel){
+  juego.etapa = etapa;
+  juego.nivel = nivel || 1;
+  if (etapa !== "ultra" && (!nivel || nivel === 1)) juego.dinamitas = 30;
+  if (etapa === "anunciante" || etapa === "minas") juego.mascota = true;
+  if (etapa === "anunciante"){
+    empezarTunel();
+    /* Punto de retorno de esta etapa: la sala anterior a ella
+       (o el inicio, en Ultra). Si sales sin guardar en mitad de
+       la etapa, Continuar te devuelve ahí, no a este nivel. */
+    registrarPuntoRetorno(etapa, etapa === "minas");
+    mostrarAviso("¡Tienes una nueva mascota!",
+      "Pixel Dog, el perro verde de Pixel Games, te seguirá por detrás durante el resto del juego. Gira la vista para verlo. No puedes interactuar con él: simplemente te acompaña.",
+      "¡Vamos, Pixel Dog!");
+  } else {
+    empezarNivel();
+    registrarPuntoRetorno(etapa, etapa === "minas");
+  }
+  actualizarHUD();
+}
+function completarNivel(){
+  explotar(jugador.x, jugador.y, 60, ["#facc15","#4ade80","#38bdf8","#fff"], 36);
+  /* Cruzar la puerta NO te mete directamente en lo siguiente:
+     el juego se pone en pausa y tienes que pulsar Continuar. */
+  if (juego.nivel < 30){
+    var nivelSuperado = juego.nivel, siguienteNivel = juego.nivel + 1;
+    juego.vida = clamp(juego.vida + 25, 0, 100);
+    registrarDesbloqueo(juego.etapa, siguienteNivel);
+    pausaAlCruzarPuerta(
+      "¡Nivel " + nivelSuperado + " completado!",
+      "Has cruzado la puerta de " + ETAPAS[juego.etapa].nombre +
+        ". El juego está en pausa y los monstruos no se mueven ni te quitan vida. " +
+        "Cuando estés listo, pulsa Continuar para entrar en el siguiente nivel.",
+      "Continuar al nivel " + siguienteNivel,
+      function(){ juego.nivel = siguienteNivel; empezarNivel(); });
+    return;
+  }
+  if (juego.etapa === "minas"){
+    pausaAlCruzarPuerta(
+      "¡Nivel 30 completado!",
+      "Has cruzado la última puerta de Las Minas. El juego está en pausa: " +
+        "pulsa Continuar para ver tu premio.",
+      "Continuar",
+      function(){ ganarJuego(); });
+    return;
+  }
+  var siguiente = juego.etapa === "ultra" ? "sub" : "anunciante";
+  /* El punto de retorno y el desbloqueo quedan registrados al
+     cruzar la puerta, igual que antes, aunque cierres el juego
+     durante esta pausa: Continuar te traerá a la sala. */
+  registrarDesbloqueo(siguiente, 1);
+  registrarPuntoRetorno(siguiente, juego.mascota);
+  pausaAlCruzarPuerta(
+    "¡Etapa completada!",
+    "Has cruzado la última puerta de " + ETAPAS[juego.etapa].nombre +
+      ". El juego está en pausa. Al pulsar Continuar entrarás en la sala de guardado " +
+      "antes de " + ETAPAS[siguiente].nombre + ", donde puedes guardar tu partida y restaurar tu vida.",
+    "Continuar a la sala de guardado",
+    function(){ mostrarSala(siguiente); });
+}
+/* Puerta de la sala de guardado a la siguiente etapa: tanto si
+   cruzas andando como si pulsas el botón «Entrar a…», primero
+   sale la pausa y hay que darle a Continuar. */
+function cruzarPuertaSala(){
+  if (juego.modo !== "sala" || puertaEnPausa) return;
+  var siguiente = juego.siguienteEtapa;
+  pausaAlCruzarPuerta(
+    "¡Has cruzado la puerta!",
+    "El juego está en pausa antes de entrar en " + ETAPAS[siguiente].nombre +
+      ". Recuerda: si sales en mitad de esa etapa sin guardar, Continuar te devolverá a esta sala. " +
+      "Pulsa Continuar cuando estés listo.",
+    "Continuar a " + ETAPAS[siguiente].nombre,
+    function(){ entrarEtapa(siguiente, 1); });
+}
+function morir(motivo){
+  juego.muertes++;
+  juego.vida = 100;
+  explotar(jugador.x, jugador.y, 70, ["#f43f5e","#fb923c","#facc15"], 40);
+  toast(motivo);
+  if (juego.etapa === "anunciante") empezarTunel();
+  else empezarNivel();
+}
+
+/* ---------------------- Sala de guardado ----------------------- */
+function mostrarSala(siguiente){
+  juego.generacion++;
+  juego.modo = "sala";
+  juego.siguienteEtapa = siguiente;
+  sala = { puertaAbierta:true };
+  jugador.x = W / 2; jugador.y = H - 130;
+  jugador.angulo = -Math.PI / 2; jugador.dirX = 0; jugador.dirY = -1;
+  monstruos = []; mineros = []; dinamitasEnVuelo = [];
+  colocarPerro(72);
+  document.getElementById("room-bar").classList.add("show");
+  document.getElementById("btn-save").hidden = false;
+  document.getElementById("btn-restaurar-vida").hidden = false;
+  document.getElementById("btn-next-stage").hidden = false;
+  document.getElementById("btn-door").hidden = true;
+  document.getElementById("btn-next-stage").textContent = "Entrar a " + ETAPAS[siguiente].nombre;
+  registrarDesbloqueo(siguiente, 1);
+  /* Al entrar en la sala queda registrada como punto de retorno
+     de la siguiente etapa, aunque no pulses Guardar: si entras en
+     esa etapa, avanzas y sales sin guardar, Continuar te trae de
+     vuelta a esta sala. El botón Guardar sigue siendo solo de
+     las salas. */
+  registrarPuntoRetorno(siguiente, juego.mascota);
+  actualizarHUD();
+  toast("¡Etapa superada! Sala de guardado antes de " + ETAPAS[siguiente].nombre + ".");
+}
+
+/* --------------------------- Guardado -------------------------- */
+function nivelGlobal(etapa, nivel){
+  if (etapa === "ultra") return nivel;
+  if (etapa === "sub") return 30 + nivel;
+  if (etapa === "anunciante") return 60 + nivel;
+  return 65 + nivel;
+}
+/* Punto de retorno de una etapa: la sala de guardado que va
+   justo antes de ella. En Ultra Laberintos no hay sala antes,
+   así que el retorno es el inicio del juego. Salir en mitad de
+   una etapa sin guardar NO guarda ese progreso: Continuar te
+   devuelve a este punto y la etapa se empieza desde su nivel 1
+   (ejemplo: nivel 15 de Las Minas -> sala entre el Laberinto
+   Anunciante y Las Minas). */
+function datosPuntoRetorno(siguienteEtapa, mascotaEnSala, vida, monedasInfinitas){
+  vida = clamp(Math.ceil(vida) || 100, 1, 100);
+  if (siguienteEtapa === "ultra"){
+    return { etapa:"ultra", nivel:1, vida:vida, inicio:true, enSala:false,
+      siguienteEtapa:"ultra", etapaAnterior:null, mascotaEnSala:false,
+      dinamitas:0, mascota:false, monedasInfinitas:!!monedasInfinitas };
+  }
+  var anterior = ORDEN[ORDEN.indexOf(siguienteEtapa) - 1];
+  return { etapa:siguienteEtapa, nivel:1, vida:vida, enSala:true,
+    siguienteEtapa:siguienteEtapa, etapaAnterior:anterior,
+    mascotaEnSala:!!mascotaEnSala, dinamitas:30,
+    mascota: !!mascotaEnSala || siguienteEtapa === "anunciante" || siguienteEtapa === "minas",
+    monedasInfinitas:!!monedasInfinitas };
+}
+function escribirPartida(datos){
+  try {
+    localStorage.setItem(CLAVE_PARTIDA, JSON.stringify(datos));
+    /* Compatible con el guardado de cuentas de tu código:
+       pixelgames_users[usuario].progreso['juego5.html'].
+       El desbloqueo del selector de niveles se mantiene aparte
+       (CLAVE_DESBLOQUEO) y aquí solo se refleja, no se recorta. */
+    var usuario = localStorage.getItem("pixelgames_session") || "Invitado";
+    var usuarios = JSON.parse(localStorage.getItem("pixelgames_users") || "{}");
+    if (!usuarios[usuario]) usuarios[usuario] = { password:"", progreso:{} };
+    if (!usuarios[usuario].progreso) usuarios[usuario].progreso = {};
+    usuarios[usuario].progreso["juego5.html"] = {
+      unlockedLevel: nivelGlobal(juego.desbloqueo.etapa, juego.desbloqueo.nivel),
+      currentLevel: nivelGlobal(datos.etapa, datos.nivel),
+      etapa: datos.etapa, nivel: datos.nivel,
+      enSala: !!datos.enSala,
+      inicio: !!datos.inicio,
+      siguienteEtapa: datos.siguienteEtapa || datos.etapa,
+      etapaAnterior: datos.etapaAnterior || null,
+      mascotaEnSala: !!datos.mascotaEnSala,
+      hp: datos.vida,
+      x: 1.5, y: 1.5,
+      keyCollected: false, keyX: 0, keyY: 0, mazeSize: 0
+    };
+    localStorage.setItem("pixelgames_users", JSON.stringify(usuarios));
+    return true;
+  } catch (e) { return false; }
+}
+/* Registra el punto de retorno sin avisar: se llama al entrar en
+   una sala de guardado y al entrar en una etapa, para que salir
+   sin guardar en esa etapa te devuelva a su sala anterior. */
+function registrarPuntoRetorno(siguienteEtapa, mascotaEnSala){
+  escribirPartida(datosPuntoRetorno(siguienteEtapa, mascotaEnSala,
+    juego.vida, juego.monedasInfinitas));
+}
+/* Guardados antiguos hechos en mitad de una etapa (p. ej. Las
+   Minas, nivel 15) se convierten a su punto de retorno: la sala
+   anterior a esa etapa, o el inicio si es Ultra Laberintos. */
+function normalizarPuntoRetorno(datos){
+  if (!datos || datos.completado || datos.enSala) return datos;
+  var etapa = ETAPAS[datos.etapa] ? datos.etapa : "ultra";
+  return datosPuntoRetorno(etapa, etapa === "minas", datos.vida, datos.monedasInfinitas);
+}
+function guardarPartida(){
+  /* Solo se puede guardar en la sala de guardado entre etapas
+     (también si has pausado estando en esa sala). En cualquier
+     nivel de laberinto, lava, anunciante o minas, no. */
+  var enSala = juego.modo === "sala" ||
+    (juego.modo === "pausa" && juego.modoAnterior === "sala");
+  if (!enSala){
+    toast("Solo puedes guardar partida en la sala de guardado, entre etapa y etapa.");
+    return;
+  }
+  var datos = datosPuntoRetorno(juego.siguienteEtapa, juego.mascota,
+    juego.vida, juego.monedasInfinitas);
+  if (escribirPartida(datos))
+    toast("Partida guardada en la sala de guardado. Al continuar volverás a esta sala.");
+  else
+    toast("No se ha podido guardar en este navegador.");
+}
+/* Restaurar vida: solo en la sala de guardado. La vida vuelve
+   a 100 y queda registrada en el punto de retorno de la sala,
+   así que si guardas (o sales y vuelves a la sala) sigues con
+   la vida llena. */
+function restaurarVida(){
+  if (juego.modo !== "sala") return;
+  var yaLlena = juego.vida >= 100;
+  juego.vida = 100;
+  explotar(jugador.x, jugador.y, 45, ["#f43f5e","#4ade80","#fff"], 24);
+  registrarPuntoRetorno(juego.siguienteEtapa, juego.mascota);
+  actualizarHUD();
+  toast(yaLlena ? "Ya tienes la vida al máximo: 100."
+                : "♥ Vida restaurada: 100. Guarda tu partida cuando quieras.");
+}
+/* Nivel global de juego5.html -> etapa y nivel de este juego:
+   1-30 Ultra, 31-60 Sublaberintos, 61-65 Anunciante, 66-95 Minas. */
+function etapaDeNivelGlobal(n){
+  n = clamp(Math.round(n) || 1, 1, 95);
+  if (n <= 30) return { etapa:"ultra", nivel:n };
+  if (n <= 60) return { etapa:"sub", nivel:n - 30 };
+  if (n <= 65) return { etapa:"anunciante", nivel:1 };
+  return { etapa:"minas", nivel:n - 65 };
+}
+function leerPartida(){
+  try {
+    var crudo = localStorage.getItem(CLAVE_PARTIDA);
+    if (crudo){
+      var propia = JSON.parse(crudo);
+      if (propia && ETAPAS[propia.etapa]) return normalizarPuntoRetorno(propia);
+    }
+  } catch (e) { /* partida propia ilegible: sigue con juego5.html */ }
+  try {
+    /* Si no hay partida propia, mira el progreso de juego5.html.
+       Vale tanto el formato de este juego (etapa/nivel) como el
+       de tu código de ejemplo (currentLevel/unlockedLevel). */
+    var usuario = localStorage.getItem("pixelgames_session") || "Invitado";
+    var usuarios = JSON.parse(localStorage.getItem("pixelgames_users") || "{}");
+    var p = usuarios[usuario] && usuarios[usuario].progreso &&
+            usuarios[usuario].progreso["juego5.html"];
+    if (!p) return null;
+    if (p.unlockedLevel){
+      var desb = etapaDeNivelGlobal(p.unlockedLevel);
+      registrarDesbloqueo(desb.etapa, desb.nivel);
+    }
+    var donde = ETAPAS[p.etapa]
+      ? { etapa:p.etapa, nivel:clamp(p.nivel || 1, 1, 30) }
+      : etapaDeNivelGlobal(p.currentLevel || p.unlockedLevel || 1);
+    /* Guardados antiguos sin enSala: no se retoma en mitad de la
+       etapa, se vuelve a la sala anterior a ella (o al inicio). */
+    var siguiente = ETAPAS[p.siguienteEtapa] ? p.siguienteEtapa : donde.etapa;
+    return normalizarPuntoRetorno({ etapa:donde.etapa, nivel:donde.nivel, vida:p.hp || 100,
+             enSala:!!p.enSala, siguienteEtapa:siguiente,
+             etapaAnterior:ETAPAS[p.etapaAnterior] ? p.etapaAnterior : null,
+             mascotaEnSala:!!p.mascotaEnSala,
+             dinamitas:30, mascota:donde.etapa === "anunciante" || donde.etapa === "minas" });
+  } catch (e){ return null; }
+}
+function continuarPartida(datos){
+  /* Continuar nunca te deja en mitad de una etapa: te devuelve a
+     la sala de guardado anterior a esa etapa, y desde ahí entras
+     a la etapa desde su nivel 1. En Ultra Laberintos, que no
+     tiene sala antes, te devuelve al inicio. */
+  datos = normalizarPuntoRetorno(datos);
+  juego.vida = clamp(datos.vida || 100, 1, 100);
+  juego.dinamitas = datos.dinamitas || 0;
+  juego.mascota = !!datos.mascota;
+  juego.monedasInfinitas = !!datos.monedasInfinitas ||
+    (function(){ try { return localStorage.getItem(CLAVE_MONEDAS_INFINITAS) === "1"; } catch(e){ return false; } })();
+  cerrarOverlay();
+  var siguienteSala = ETAPAS[datos.siguienteEtapa] ? datos.siguienteEtapa : datos.etapa;
+  if (datos.completado){
+    juego.etapa = "minas"; juego.nivel = 30; juego.mascota = true;
+    empezarNivel();
+    toast("Partida cargada. ¡A seguir jugando!");
+  } else if (datos.enSala && ETAPAS[siguienteSala]){
+    /* Reapareces DENTRO de la sala de guardado anterior a la
+       etapa, con su puerta y el botón Guardar visible.
+       juego.etapa se queda en la etapa ya superada, como cuando
+       llegaste a la sala, para que el HUD se vea igual. */
+    var anterior = ETAPAS[datos.etapaAnterior] ? datos.etapaAnterior
+      : ORDEN[Math.max(0, ORDEN.indexOf(siguienteSala) - 1)];
+    juego.etapa = anterior;
+    juego.nivel = ETAPAS[anterior].niveles;
+    if (typeof datos.mascotaEnSala === "boolean") juego.mascota = datos.mascotaEnSala;
+    mostrarSala(siguienteSala);
+    toast("Estás en la sala de guardado antes de " + ETAPAS[siguienteSala].nombre +
+      ". Entra por la puerta para empezar la etapa desde el nivel 1.");
+  } else {
+    juego.mascota = false;
+    juego.dinamitas = 0;
+    entrarEtapa("ultra", 1);
+    toast("Partida cargada: inicio de Ultra Laberintos.");
+  }
+  actualizarHUD();
+}
+
+/* ------------------- Laberinto Anunciante ---------------------- */
+function empezarTunel(){
+  juego.generacion++;
+  juego.modo = "jugando";
+  juego.etapa = "anunciante";
+  tunel = {
+    puertas:[750, 1450, 2150, 2850, 3550].map(function(x, i){
+      return { x:x, indice:i, abierta:false, apertura:0 };
+    }),
+    abiertas:0,
+    puertaFinal:{ x:4250, abierta:false, apertura:0 },
+    anuncioEnCurso:null
+  };
+  jugador.x = 150; jugador.y = (TUNEL.yN + TUNEL.yS) / 2;
+  jugador.angulo = 0; jugador.dirX = 1; jugador.dirY = 0;
+  jugador.invulnerable = 0;
+  monstruos = []; mineros = []; dinamitasEnVuelo = []; particulas = [];
+  colocarPerro(95);
+  document.getElementById("room-bar").classList.remove("show");
+  registrarDesbloqueo("anunciante", 1);
+  actualizarHUD();
+  toast("Laberinto Anunciante: avanza con Pixel Dog hasta Las Minas.");
+}
+function abrirAnuncio(puerta){
+  juego.modo = "pausa";
+  tunel.anuncioEnCurso = puerta;
+  var anuncio = ANUNCIOS[puerta.indice % ANUNCIOS.length];
+  var html = "<h2>Puerta de anuncio " + (puerta.indice + 1) + " de 5</h2>";
+  html += '<div class="ad-screen"><span class="ad-tag">Anuncio</span>';
+  if (anuncio.video)
+    html += '<video src="' + anuncio.video + '" controls autoplay muted loop playsinline></video>';
+  else
+    html += '<div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#be185d"><path d="M6 4l14 8-14 8z"/></svg></div>';
+  html += '<div class="ad-title">' + anuncio.titulo + "</div>";
+  html += '<div class="ad-text">' + anuncio.texto + "</div></div>";
+  html += '<div class="row">';
+  if (anuncio.url)
+    html += '<a class="btn warn" href="' + anuncio.url + '" target="_blank" rel="noopener">Visitar la web</a>';
+  html += '<button class="btn primary" id="btn-cerrar-anuncio" type="button">Cerrar anuncio y seguir</button></div>';
+  mostrarOverlay(html);
+  document.getElementById("btn-cerrar-anuncio").addEventListener("click", function(){
+    puerta.abierta = true;
+    tunel.abiertas++;
+    tunel.anuncioEnCurso = null;
+    cerrarOverlay();
+    juego.modo = "jugando";
+    actualizarHUD();
+    toast(tunel.abiertas >= 5
+      ? "¡Los 5 anuncios vistos! Busca la última puerta."
+      : "Puerta abierta. Quedan " + (5 - tunel.abiertas) + " anuncios.");
+  });
+}
+function abrirPuertaFinal(){
+  var pf = tunel.puertaFinal;
+  if (!pf.abierta){
+    pf.abierta = true;
+    juego.modo = "pausa";
+    mostrarOverlay(
+      "<h2>Antes de entrar en Las Minas…</h2>" +
+      "<p>Recuerda entrar a todos estos sitios web y hacer todo lo de los anuncios.</p>" +
+      '<div class="row"><button class="btn primary" id="btn-ok-minas" type="button">OK</button></div>'
+    );
+    document.getElementById("btn-ok-minas").addEventListener("click", function(){
+      cerrarOverlay();
+      juego.modo = "jugando";
+      toast("Puerta abierta: cruza para entrar en Las Minas.");
+    });
+  }
+}
+
+/* --------------------------- Final ----------------------------- */
+function ganarJuego(){
+  juego.modo = "final";
+  juego.monedasInfinitas = true;
+  try {
+    localStorage.setItem(CLAVE_MONEDAS_INFINITAS, "1");
+    localStorage.setItem(CLAVE_SALDO, "∞");
+    localStorage.setItem(CLAVE_PARTIDA, JSON.stringify({
+      etapa:"minas", nivel:30, vida:100, dinamitas:juego.dinamitas,
+      mascota:true, monedasInfinitas:true, completado:true
+    }));
+  } catch (e) {}
+  actualizarHUD();
+  mostrarOverlay(
+    "<h2>¡Perfecto! Has superado Ultra Laberintos</h2>" +
+    "<p>Por jugar mucho a este juego te damos <b>infinitas Pixelmonedas</b>, sin necesidad de pase.</p>" +
+    "<p>Tu saldo de Pixelmonedas ahora es <b>∞</b> y queda sincronizado con Pixel Games en este navegador.</p>" +
+    '<div class="row">' +
+    '<a class="btn primary" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">Ir a Pixel Games</a>' +
+    '<button class="btn" id="btn-otra-vez" type="button">Jugar otra vez</button></div>'
+  );
+  document.getElementById("btn-otra-vez").addEventListener("click", function(){
+    cerrarOverlay();
+    juego.vida = 100; juego.mascota = false; juego.dinamitas = 0;
+    entrarEtapa("ultra", 1);
+  });
+  for (var i = 0; i < 5; i++)
+    explotar(jugador.x + (i - 2) * 30, jugador.y + (i % 2) * 30, 80,
+             ["#facc15","#4ade80","#38bdf8","#f472b6"], 34);
+}
+
+/* --------------------------- Overlays -------------------------- */
+function mostrarOverlay(html){
+  document.getElementById("panel").innerHTML = html;
+  document.getElementById("overlay").hidden = false;
+}
+function cerrarOverlay(){ document.getElementById("overlay").hidden = true; }
+function mostrarAviso(titulo, texto, boton){
+  var anterior = juego.modo;
+  juego.modo = "pausa";
+  mostrarOverlay("<h2>" + titulo + "</h2><p>" + texto + "</p>" +
+    '<div class="row"><button class="btn primary" id="btn-aviso" type="button">' + boton + "</button></div>");
+  document.getElementById("btn-aviso").addEventListener("click", function(){
+    cerrarOverlay();
+    juego.modo = anterior === "pausa" ? "jugando" : anterior;
+    actualizarHUD();
+  });
+}
+/* Pausa al cruzar CUALQUIER puerta que te lleva al siguiente
+   nivel o etapa (fin de nivel con la llave, puerta de la sala
+   de guardado y puerta final del Laberinto Anunciante): sale
+   esta pantalla y hasta que no pulses Continuar no entras en
+   lo siguiente. Mientras tanto juego.modo es "pausa", así que
+   actualizar() no mueve monstruos ni quita vida. Las puertas
+   de anuncios siguen mostrando su anuncio como hasta ahora.
+   Ni Esc ni la P saltan esta pausa: hay que darle a Continuar. */
+var puertaEnPausa = false;
+function pausaAlCruzarPuerta(titulo, texto, textoBoton, accion){
+  if (puertaEnPausa) return;
+  puertaEnPausa = true;
+  juego.modoAnterior = juego.modo;
+  juego.modo = "pausa";
+  teclas = {};   /* que la flecha que traías pulsada no siga andando */
+  document.querySelectorAll(".touch .pulsado").forEach(function(b){
+    b.classList.remove("pulsado");
+    b.setAttribute("aria-pressed", "false");
+  });
+  mostrarOverlay(
+    '<div class="game-title" style="font-size:clamp(30px,6vw,46px)">⏸ PAUSA</div>' +
+    "<h2>" + titulo + "</h2><p>" + texto + "</p>" +
+    '<div class="row"><button class="btn primary" id="btn-continuar-puerta" type="button">' +
+      textoBoton + "</button></div>"
+  );
+  actualizarHUD();
+  var btn = document.getElementById("btn-continuar-puerta");
+  btn.addEventListener("click", function(){
+    puertaEnPausa = false;
+    cerrarOverlay();
+    accion();
+    actualizarHUD();
+  });
+  btn.focus();
+}
+function pausarJuego(){
+  if (juego.modo !== "jugando" && juego.modo !== "sala") return;
+  juego.modoAnterior = juego.modo;
+  juego.modo = "pausa";
+  actualizarBotonMinimapa();
+  mostrarOverlay(
+    '<div class="game-title" style="font-size:clamp(34px,7vw,52px)">PAUSA</div>' +
+    "<p>" + ETAPAS[juego.etapa].nombre +
+      (juego.etapa === "anunciante" ? "" : " · Nivel " + juego.nivel + " de 30") + "</p>" +
+    '<div class="row">' +
+    '<button class="btn primary" id="btn-seguir" type="button">Continuar</button>' +
+    /* Guardar en pausa solo si pausaste dentro de la sala de guardado */
+    (juego.modoAnterior === "sala"
+      ? '<button class="btn save" id="btn-guardar-pausa" type="button">Guardar</button>'
+      : "") +
+    '<button class="btn" id="btn-reiniciar-pausa" type="button">Reiniciar nivel</button>' +
+    '<button class="btn" id="btn-inicio-pausa" type="button">Portada</button></div>'
+  );
+  document.getElementById("btn-seguir").addEventListener("click", function(){
+    cerrarOverlay(); juego.modo = juego.modoAnterior; actualizarHUD();
+  });
+  var btnGuardarPausa = document.getElementById("btn-guardar-pausa");
+  if (btnGuardarPausa) btnGuardarPausa.addEventListener("click", guardarPartida);
+  document.getElementById("btn-reiniciar-pausa").addEventListener("click", function(){
+    cerrarOverlay(); juego.vida = 100;
+    if (juego.modoAnterior === "sala") mostrarSala(juego.siguienteEtapa);
+    else if (juego.etapa === "anunciante") empezarTunel();
+    else empezarNivel();
+  });
+  document.getElementById("btn-inicio-pausa").addEventListener("click", mostrarInicio);
+}
+function mostrarInicio(){
+  puertaEnPausa = false;
+  juego.modo = "inicio";
+  actualizarBotonMinimapa();
+  document.getElementById("room-bar").classList.remove("show");
+  var guardada = leerPartida();
+  var html =
+    '<div class="game-title">ULTRA LABERINTOS</div>' +
+    '<p class="subtitle">Encuentra la llave y escapa</p>' +
+    "<p>La aventura completa de laberintos de Pixel Games, en primera persona. En Ultra Laberintos tienes un mini mapa con el botoncito 🗺 de la esquina; en las demás etapas ves solo lo que tienes delante. El nivel 1 es muy, muy fácil y los niveles crecen poco a poco.</p>" +
+    '<div class="stages">' +
+    "<div><b>1 · Ultra Laberintos:</b> 30 laberintos de paredes azules, del pequeñito nivel 1 a los grandes del final, con mini mapa y monstruos desde el nivel 1.</div>" +
+    "<div><b>2 · Sublaberintos:</b> 30 laberintos de lava. Tocar la pared mata. Aquí consigues la dinamita.</div>" +
+    "<div><b>3 · Laberinto Anunciante:</b> un pasillo con 5 puertas de anuncios y tu nueva mascota, Pixel Dog.</div>" +
+    "<div><b>4 · Las Minas:</b> 30 laberintos amplios con mineros. Si te lo pasas todo: infinitas Pixelmonedas.</div>" +
+    "</div>" +
+    "<p>Avanza con <kbd>W</kbd>, retrocede con <kbd>S</kbd> y gira con <kbd>A</kbd><kbd>D</kbd> o las flechas. Dinamita con <kbd>Espacio</kbd>. En móvil y tablet tienes las flechas ◀ ▲ ▼ ▶ encima del juego; el botoncito pequeñito ✕ de la esquina las quita y el ▲ las vuelve a poner.</p>" +
+    "<p>Solo puedes guardar en las salas entre etapas. Si sales en mitad de una etapa sin guardar, ese progreso no se guarda: Continuar te devuelve a la sala anterior a esa etapa.</p>" +
+    '<div class="row"><button class="btn primary" id="btn-empezar" type="button">JUGAR</button>' +
+    '<button class="btn fullscreen btn-fullscreen-toggle" id="btn-fullscreen-cover" type="button" aria-pressed="false">⛶ Pantalla grande</button>';
+  if (guardada && ETAPAS[guardada.etapa])
+    html += '<button class="btn warn" id="btn-continuar" type="button">' +
+      (guardada.completado
+        ? "Continuar: Las Minas, nivel 30"
+        : guardada.enSala
+        ? "Continuar: sala antes de " +
+          ETAPAS[ETAPAS[guardada.siguienteEtapa] ? guardada.siguienteEtapa : guardada.etapa].nombre
+        : "Continuar: inicio de Ultra Laberintos") +
+      "</button>";
+  html += "</div>";
+  html += '<details class="level-select"><summary>Elegir nivel desbloqueado</summary>' +
+    '<div class="stage-tabs" id="stage-tabs"></div>' +
+    '<div class="levels-grid" id="levels-grid"></div></details>';
+  mostrarOverlay(html);
+  document.getElementById("btn-fullscreen-cover").addEventListener("click", alternarPantallaGrande);
+  actualizarBotonesPantalla();
+  document.getElementById("btn-empezar").addEventListener("click", function(){
+    cerrarOverlay();
+    juego.vida = 100; juego.mascota = false; juego.dinamitas = 0; juego.muertes = 0;
+    entrarEtapa("ultra", 1);
+  });
+  if (guardada && ETAPAS[guardada.etapa])
+    document.getElementById("btn-continuar").addEventListener("click", function(){
+      continuarPartida(guardada);
+    });
+  /* Selector de niveles: solo los ya desbloqueados. */
+  var etapaSel = juego.desbloqueo.etapa;
+  function pintarSelector(){
+    var tabs = document.getElementById("stage-tabs");
+    var grid = document.getElementById("levels-grid");
+    if (!tabs || !grid) return;
+    tabs.innerHTML = ""; grid.innerHTML = "";
+    ORDEN.forEach(function(etapa){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = ETAPAS[etapa].nombre;
+      if (etapa === etapaSel) b.className = "sel";
+      b.addEventListener("click", function(){ etapaSel = etapa; pintarSelector(); });
+      tabs.appendChild(b);
+    });
+    var desbloqueadoHasta =
+      ORDEN.indexOf(etapaSel) < ORDEN.indexOf(juego.desbloqueo.etapa) ? ETAPAS[etapaSel].niveles :
+      ORDEN.indexOf(etapaSel) === ORDEN.indexOf(juego.desbloqueo.etapa) ? juego.desbloqueo.nivel : 0;
+    for (var i = 1; i <= ETAPAS[etapaSel].niveles; i++){
+      (function(nivel){
+        var b = document.createElement("button");
+        b.type = "button";
+        if (nivel <= desbloqueadoHasta){
+          b.innerHTML = nivel + "<small>JUGAR</small>";
+          b.addEventListener("click", function(){
+            cerrarOverlay();
+            juego.vida = 100; juego.muertes = 0;
+            juego.mascota = etapaSel === "anunciante" || etapaSel === "minas";
+            juego.dinamitas = etapaSel === "ultra" ? 0 : 30;
+            /* entrarEtapa: así el Anunciante también avisa de Pixel Dog */
+            if (etapaSel === "anunciante") entrarEtapa("anunciante", 1);
+            else {
+              juego.etapa = etapaSel; juego.nivel = nivel; empezarNivel();
+              /* El selector no cambia la regla: si sales sin
+                 guardar en esta etapa, Continuar te devuelve a
+                 la sala anterior a ella (o al inicio en Ultra).
+                 El desbloqueo de niveles se mantiene como está. */
+              registrarPuntoRetorno(etapaSel, etapaSel === "minas");
+            }
+            actualizarHUD();
+          });
+        } else {
+          b.innerHTML = nivel + "<small>BLOQUEADO</small>";
+          b.disabled = true;
+        }
+        grid.appendChild(b);
+      })(i);
+    }
+  }
+  pintarSelector();
+  actualizarHUD();
+}
+
+/* ========================= ACTUALIZACIÓN ======================== */
+/* Girar con izquierda/derecha y avanzar/retroceder, como en tu código. */
+function entradaFP(dt){
+  var giro = 0, avance = 0;
+  if (teclas["arrowleft"] || teclas["a"]) giro -= 1;
+  if (teclas["arrowright"] || teclas["d"]) giro += 1;
+  if (teclas["arrowup"] || teclas["w"]) avance += 1;
+  if (teclas["arrowdown"] || teclas["s"]) avance -= 1;
+  jugador.angulo = normalizarAngulo(jugador.angulo + giro * 2.45 * dt);
+  jugador.dirX = Math.cos(jugador.angulo);
+  jugador.dirY = Math.sin(jugador.angulo);
+  if (avance) jugador.paso += dt * 13;
+  return avance;
+}
+function lanzarDinamita(){
+  if (juego.modo !== "jugando" || juego.etapa === "ultra") return;
+  if (juego.dinamitas <= 0){ toast("No te quedan dinamitas en esta etapa."); return; }
+  juego.dinamitas--;
+  dinamitasEnVuelo.push({
+    x:jugador.x + jugador.dirX * 18, y:jugador.y + jugador.dirY * 18,
+    vx:jugador.dirX * 330, vy:jugador.dirY * 330, mecha:0.75, giro:0
+  });
+  actualizarHUD();
+}
+function actualizarPerro(dt){
+  if (!perro) return;
+  /* Deja migas de pan de tu camino y Pixel Dog sigue el punto que
+     está unos 55 px detrás de ti por ese camino. Su velocidad
+     crece con lo lejos que esté de ese punto, para no quedarse
+     atrás ni en el pasillo (tú vas a 275 px/s) ni en los laberintos. */
+  var ultima = rastro[rastro.length - 1];
+  if (!ultima || dist(ultima.x, ultima.y, jugador.x, jugador.y) > 12)
+    rastro.push({ x:jugador.x, y:jugador.y });
+  if (rastro.length > 90) rastro.shift();
+  var objetivo = rastro[0], acumulado = 0;
+  for (var i = rastro.length - 1; i > 0; i--){
+    acumulado += dist(rastro[i].x, rastro[i].y, rastro[i-1].x, rastro[i-1].y);
+    objetivo = rastro[i-1];
+    if (acumulado >= 55) break;
+  }
+  var d = dist(perro.x, perro.y, objetivo.x, objetivo.y);
+  if (d < 4) return;
+  var velocidad = clamp(d * 3.2, 80, 350);
+  var dx = (objetivo.x - perro.x) / d * velocidad * dt;
+  var dy = (objetivo.y - perro.y) / d * velocidad * dt;
+  perro.dirX = dx; perro.dirY = dy; perro.paso += dt * 13;
+  if (juego.etapa !== "anunciante" && juego.modo !== "sala" && laberinto){
+    moverConColision(perro, dx, dy, 9, false);
+    asegurarDentro(perro, 9);
+  } else {
+    perro.x += dx; perro.y += dy;
+  }
+}
+function actualizar(dt){
+  juego.tiempo += dt;
+  juego.sacudida = Math.max(0, juego.sacudida - dt * 26);
+  particulas = particulas.filter(function(p){
+    p.vida -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.94; p.vy = p.vy * 0.94 + 130 * dt;
+    return p.vida > 0;
+  });
+  if (juego.modo !== "jugando" && juego.modo !== "sala") return;
+  jugador.invulnerable = Math.max(0, jugador.invulnerable - dt);
+  llave.avisoT = Math.max(0, llave.avisoT - dt);
+  var avance = entradaFP(dt);
+
+  if (juego.modo === "sala"){
+    var velSala = 215;
+    var nx = jugador.x + jugador.dirX * avance * velSala * dt;
+    var ny = jugador.y + jugador.dirY * avance * velSala * dt;
+    jugador.x = clamp(nx, 175, W - 175);
+    jugador.y = clamp(ny, 232, H - 85);
+    /* no atravesar el pedestal ni el cartel */
+    [[260,455],[700,455],[640,300]].forEach(function(o){
+      var d = dist(jugador.x, jugador.y, o[0], o[1]);
+      if (d < 58 && d > 0.01){
+        jugador.x = o[0] + (jugador.x - o[0]) / d * 58;
+        jugador.y = o[1] + (jugador.y - o[1]) / d * 58;
+      }
+    });
+    /* Acercarte a la estación de la cruz roja también te
+       restaura la vida, sin pulsar ningún botón. */
+    if (juego.vida < 100 && dist(jugador.x, jugador.y, 640, 300) < 82)
+      restaurarVida();
+    if (dist(jugador.x, jugador.y, W / 2, 232) < 52 && jugador.y < 290){
+      cruzarPuertaSala();   /* pausa con Continuar antes de entrar */
+      return;
+    }
+  } else if (juego.etapa === "anunciante"){
+    if (!actualizarTunel(dt, avance)) return;
+  } else {
+    var velocidad = clamp(laberinto.celda * 2.9, 130, 205);
+    if (!moverConColision(jugador,
+          jugador.dirX * avance * velocidad * dt,
+          jugador.dirY * avance * velocidad * dt,
+          jugador.r - 1, true)) return;
+    asegurarDentro(jugador, jugador.r - 1);
+
+    /* recoger la llave */
+    if (!llave.recogida && dist(jugador.x, jugador.y, llave.x, llave.y) < laberinto.celda * 0.48){
+      llave.recogida = true;
+      explotar(llave.x, llave.y, 45, ["#ffd84d","#fff7ed","#facc15"], 26);
+      toast("¡Llave conseguida! Ahora busca la puerta de salida.");
+      actualizarHUD();
+    }
+    /* la puerta solo se abre con la llave */
+    var dPuerta = dist(jugador.x, jugador.y, laberinto.puerta.x, laberinto.puerta.y);
+    if (dPuerta < laberinto.celda * 0.52){
+      if (llave.recogida){ completarNivel(); return; }
+      if (llave.avisoT <= 0){
+        llave.avisoT = 2.2;
+        toast("La puerta está cerrada: primero encuentra la llave.");
+      }
+      /* empuje suave: puedes rodear la puerta dentro de su celda */
+      if (dPuerta < laberinto.celda * 0.24 && dPuerta > 0.01){
+        jugador.x = laberinto.puerta.x + (jugador.x - laberinto.puerta.x) / dPuerta * laberinto.celda * 0.24;
+        jugador.y = laberinto.puerta.y + (jugador.y - laberinto.puerta.y) / dPuerta * laberinto.celda * 0.24;
+        asegurarDentro(jugador, jugador.r - 1);
+      }
+    }
+    actualizarMonstruos(dt);
+    actualizarMineros(dt);
+    if (juego.modo !== "jugando") return;
+  }
+
+  actualizarPerro(dt);
+
+  /* Dinamitas en vuelo. */
+  var genDin = juego.generacion;
+  dinamitasEnVuelo = dinamitasEnVuelo.filter(function(d){
+    if (genDin !== juego.generacion) return false;
+    d.mecha -= dt; d.giro += dt * 9;
+    d.x += d.vx * dt; d.y += d.vy * dt;
+    d.vx *= 0.92; d.vy *= 0.92;
+    if (juego.etapa !== "anunciante" && juego.modo !== "sala" && laberinto && tocaMuro(d.x, d.y, 7)){
+      d.vx *= -0.35; d.vy *= -0.35;
+      d.x += d.vx * dt * 2; d.y += d.vy * dt * 2;
+    }
+    if (d.mecha <= 0){
+      explotar(d.x, d.y, 95, ["#fde047","#fb923c","#dc2626","#78716c"], 48);
+      var enLaberinto = juego.etapa !== "anunciante" && juego.modo !== "sala" && laberinto;
+      var antes = monstruos.length;
+      monstruos = monstruos.filter(function(m){
+        return dist(m.x, m.y, d.x, d.y) > 98 || (enLaberinto && !hayLineaLibre(d.x, d.y, m.x, m.y));
+      });
+      if (monstruos.length < antes)
+        toast("¡Boom! " + (antes - monstruos.length) + " monstruo(s) eliminado(s).");
+      if (dist(jugador.x, jugador.y, d.x, d.y) < 55 && jugador.invulnerable <= 0 &&
+          (!enLaberinto || hayLineaLibre(d.x, d.y, jugador.x, jugador.y))){
+        juego.vida -= 12;
+        jugador.invulnerable = 1;
+        toast("La explosión te ha alcanzado: −12 de vida.");
+        if (juego.vida <= 0){ morir("La dinamita te ha dejado sin vida. Nivel reiniciado."); return false; }
+        actualizarHUD();
+      }
+      return false;
+    }
+    return true;
+  });
+}
+function actualizarMonstruos(dt){
+  var gen = juego.generacion;
+  var celdaJugador = celdaDe(jugador.x, jugador.y);
+  monstruos.forEach(function(m){
+    if (gen !== juego.generacion) return;
+    m.recalcT -= dt;
+    var miCelda = celdaDe(m.x, m.y);
+    if (m.vaAlJugador && (miCelda.c !== celdaJugador.c || miCelda.r !== celdaJugador.r)){
+      /* has cambiado de celda: nada de ir en línea recta tras de ti,
+         vuelve a buscar camino por los pasillos */
+      m.vaAlJugador = false;
+      m.destino = null;
+    }
+    if (m.vaAlJugador) m.destino = { x:jugador.x, y:jugador.y };
+    if (!m.destino || dist(m.x, m.y, m.destino.x, m.destino.y) < 5 ||
+        (m.recalcT <= 0 && !m.vaAlJugador &&
+         dist(m.x, m.y, centroCelda(miCelda.c, miCelda.r).x,
+              centroCelda(miCelda.c, miCelda.r).y) < laberinto.celda * 0.3)){
+      m.recalcT = 0.6;
+      m.camino = buscarCamino(celdaDe(m.x, m.y), celdaJugador);
+      if (m.camino.length > 1){
+        m.destino = centroCelda(m.camino[1].c, m.camino[1].r);
+        m.vaAlJugador = false;
+      } else {
+        m.destino = { x:jugador.x, y:jugador.y };
+        m.vaAlJugador = true;
+      }
+    }
+    var dx = m.destino.x - m.x, dy = m.destino.y - m.y;
+    var d = Math.hypot(dx, dy);
+    if (d > 2){
+      /* persigue por los pasillos sin atravesar paredes */
+      moverConColision(m, dx / d * m.velocidad * dt, dy / d * m.velocidad * dt, 9, false);
+      asegurarDentro(m, 9);
+    }
+    if (dist(m.x, m.y, m.ultimaX, m.ultimaY) < m.velocidad * dt * 0.3){
+      m.atascado += dt;
+      if (m.atascado > 0.7){
+        var suCelda = celdaDe(m.x, m.y);
+        m.destino = centroCelda(suCelda.c, suCelda.r);
+        m.vaAlJugador = false;
+        m.atascado = 0;
+      }
+    } else m.atascado = 0;
+    m.ultimaX = m.x; m.ultimaY = m.y;
+    /* Daño solo a tu lado y en el mismo pasillo: con una pared
+       en medio no te puede tocar ni quitar vida. */
+    if (dist(m.x, m.y, jugador.x, jugador.y) < m.r + jugador.r - 2 &&
+        jugador.invulnerable <= 0 && hayLineaLibre(m.x, m.y, jugador.x, jugador.y)){
+      var dano = danoMonstruo();
+      juego.vida -= dano;
+      jugador.invulnerable = 1.1;
+      explotar(jugador.x, jugador.y, 40, ["#f43f5e","#fda4af"], 18);
+      var ang = Math.atan2(jugador.y - m.y, jugador.x - m.x);
+      /* el empujón también puede tirarte contra la lava: esJugador=true */
+      if (!moverConColision(jugador, Math.cos(ang) * 36, Math.sin(ang) * 36, jugador.r - 1, true))
+        return;
+      asegurarDentro(jugador, jugador.r - 1);
+      actualizarHUD();
+      if (juego.vida <= 0) morir("Los monstruos te han dejado sin vida. Nivel reiniciado.");
+      else toast("¡Un monstruo te ha quitado " + dano + " de vida!");
+    }
+  });
+}
+function actualizarMineros(dt){
+  mineros.forEach(function(m){
+    m.espera -= dt;
+    if (!m.destino && m.espera <= 0){
+      var c = celdaDe(m.x, m.y);
+      var camino = buscarCamino(c, {
+        c: clamp(c.c + Math.floor(Math.random() * 5) - 2, 0, laberinto.cols - 1),
+        r: clamp(c.r + Math.floor(Math.random() * 5) - 2, 0, laberinto.rows - 1)
+      });
+      m.destino = camino.length > 1 ? centroCelda(camino[1].c, camino[1].r) : null;
+      m.espera = 1.5 + Math.random() * 2.5;
+    }
+    if (m.destino){
+      var dx = m.destino.x - m.x, dy = m.destino.y - m.y, d = Math.hypot(dx, dy);
+      if (d < 4) m.destino = null;
+      else { moverConColision(m, dx / d * 42 * dt, dy / d * 42 * dt, 9, false); asegurarDentro(m, 9); }
+    }
+  });
+}
+function actualizarTunel(dt, avance){
+  var velocidad = 275;
+  var nx = jugador.x + jugador.dirX * avance * velocidad * dt;
+  var ny = jugador.y + jugador.dirY * avance * velocidad * dt;
+  jugador.y = clamp(ny, TUNEL.yN + 26, TUNEL.yS - 26);
+  tunel.puertas.forEach(function(p){
+    p.apertura = clamp(p.apertura + (p.abierta ? dt * 1.6 : 0), 0, 1);
+    if (!p.abierta && jugador.x < p.x && nx + jugador.r >= p.x - 14){
+      nx = p.x - 14 - jugador.r;
+      jugador.x = clamp(nx, 60, TUNEL.largo - 70);
+      abrirAnuncio(p);           // chocar con la puerta abre el anuncio
+    }
+  });
+  if (juego.modo !== "jugando") return false;
+  var pf = tunel.puertaFinal;
+  pf.apertura = clamp(pf.apertura + (pf.abierta ? dt * 1.6 : 0), 0, 1);
+  if (!pf.abierta && jugador.x < pf.x && nx + jugador.r >= pf.x - 14){
+    nx = pf.x - 14 - jugador.r;
+    if (tunel.abiertas >= 5) abrirPuertaFinal();
+    else toast("Primero tienes que ver los 5 anuncios.");
+  }
+  /* cerrada tampoco se cruza desde el otro lado */
+  if (!pf.abierta && jugador.x > pf.x && nx - jugador.r <= pf.x + 14)
+    nx = pf.x + 14 + jugador.r;
+  jugador.x = clamp(nx, 60, TUNEL.largo - 70);
+  if (pf.abierta && jugador.x > pf.x + 60){
+    /* Tras cruzar la puerta del Anunciante (con su aviso de
+       visitar los sitios de los anuncios) no entras directo en
+       Las Minas: primero está la sala de guardado entre el
+       Laberinto Anunciante y Las Minas, con su botón Guardar y
+       su puerta a Las Minas. Es el punto de retorno de Las
+       Minas si sales sin guardar en mitad de esa etapa. */
+    juego.vida = clamp(juego.vida + 25, 0, 100);
+    /* Punto de retorno registrado al cruzar la puerta, aunque
+       cierres el juego durante la pausa de Continuar. */
+    registrarDesbloqueo("minas", 1);
+    registrarPuntoRetorno("minas", juego.mascota);
+    pausaAlCruzarPuerta(
+      "¡Laberinto Anunciante completado!",
+      "Has cruzado la puerta a Las Minas. El juego está en pausa. " +
+        "Al pulsar Continuar entrarás en la sala de guardado antes de Las Minas, " +
+        "donde puedes guardar tu partida y restaurar tu vida.",
+      "Continuar a la sala de guardado",
+      function(){
+        mostrarSala("minas");
+        toast("Sala de guardado antes de Las Minas: guarda tu partida y entra por la puerta cuando quieras.");
+      });
+    return false;
+  }
+  /* Botón ABRIR / CERRAR cuando estás cerca de la última puerta. */
+  var cerca = Math.abs(jugador.x - pf.x) < 260;
+  var barra = document.getElementById("room-bar");
+  if (cerca){
+    barra.classList.add("show");
+    document.getElementById("btn-save").hidden = true;
+    document.getElementById("btn-restaurar-vida").hidden = true;
+    document.getElementById("btn-next-stage").hidden = true;
+    var btn = document.getElementById("btn-door");
+    btn.hidden = false;
+    btn.textContent = pf.abierta ? "Cerrar puerta" : "Abrir puerta a Las Minas";
+  } else if (juego.etapa === "anunciante"){
+    barra.classList.remove("show");
+  }
+  return juego.modo === "jugando";
+}
+
+/* ======================== PANTALLA GRANDE ======================= */
+/* Botón ⛶ Pantalla grande: pone el contenedor del juego a pantalla
+   completa (canvas, HUD y controles táctiles dentro, todo más
+   grande). Al pulsarlo otra vez, o con Esc, vuelve al tamaño normal.
+   Si el navegador no permite fullscreen (p. ej. iPhone), se usa un
+   respaldo que fija el juego a toda la ventana: nunca rompe nada. */
+var escenarioJuego = document.getElementById("game-stage");
+function esPantallaGrande(){
+  return document.fullscreenElement === escenarioJuego ||
+    document.webkitFullscreenElement === escenarioJuego ||
+    escenarioJuego.classList.contains("pantalla-grande");
+}
+function actualizarBotonesPantalla(){
+  var grande = esPantallaGrande();
+  document.querySelectorAll(".btn-fullscreen-toggle").forEach(function(b){
+    b.textContent = grande ? "⛶ Pantalla normal" : "⛶ Pantalla grande";
+    b.setAttribute("aria-pressed", grande ? "true" : "false");
+  });
+}
+function activarPantallaGrandeRespaldo(){
+  escenarioJuego.classList.add("pantalla-grande");
+  document.body.classList.add("sin-scroll");
+  actualizarBotonesPantalla();
+}
+function salirPantallaGrandeRespaldo(){
+  escenarioJuego.classList.remove("pantalla-grande");
+  document.body.classList.remove("sin-scroll");
+  actualizarBotonesPantalla();
+}
+function alternarPantallaGrande(){
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement){
+      var salida = document.exitFullscreen ? document.exitFullscreen()
+        : (document.webkitExitFullscreen && document.webkitExitFullscreen());
+      if (salida && salida.catch) salida.catch(function(){});
+      return;
+    }
+    if (escenarioJuego.classList.contains("pantalla-grande")){
+      salirPantallaGrandeRespaldo();
+      return;
+    }
+    if (escenarioJuego.requestFullscreen){
+      var promesa = escenarioJuego.requestFullscreen();
+      if (promesa && promesa.catch)
+        promesa.catch(function(){ activarPantallaGrandeRespaldo(); });
+    } else if (escenarioJuego.webkitRequestFullscreen){
+      escenarioJuego.webkitRequestFullscreen();
+    } else {
+      activarPantallaGrandeRespaldo();
+    }
+  } catch (e) {
+    activarPantallaGrandeRespaldo();
+  }
+  /* El texto del botón se pone al día también si el navegador
+     tarda un poco en entrar/salir de fullscreen. */
+  setTimeout(actualizarBotonesPantalla, 350);
+}
+document.addEventListener("fullscreenchange", actualizarBotonesPantalla);
+document.addEventListener("webkitfullscreenchange", actualizarBotonesPantalla);
+document.getElementById("btn-fullscreen-top").addEventListener("click", alternarPantallaGrande);
+document.getElementById("btn-fullscreen-hud").addEventListener("click", alternarPantallaGrande);
+
+/* =========================== CONTROLES ========================== */
+document.addEventListener("keydown", function(e){
+  var k = e.key.toLowerCase();
+  if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k) !== -1) e.preventDefault();
+  teclas[k] = true;
+  if (k === " " && !e.repeat) lanzarDinamita();
+  if (k === "escape" && escenarioJuego.classList.contains("pantalla-grande")){
+    salirPantallaGrandeRespaldo();
+    return;
+  }
+  if ((k === "escape" || k === "p") && !e.repeat){
+    if (juego.modo === "jugando" || juego.modo === "sala") pausarJuego();
+    else if (juego.modo === "pausa" && document.getElementById("btn-seguir")){
+      cerrarOverlay(); juego.modo = juego.modoAnterior; actualizarHUD();
+    }
+  }
+});
+document.addEventListener("keyup", function(e){ teclas[e.key.toLowerCase()] = false; });
+
+/* Mostrar u ocultar las flechas con el botoncito pequeñito de
+   la esquina (✕ / ▲). Por defecto se ven en móvil, tablet y
+   pantallas táctiles —también si el navegador no detecta el
+   puntero táctil, por el ancho de pantalla— y en cualquier
+   pantalla se pueden poner con ese mismo botón. La elección
+   se recuerda en localStorage. */
+var CLAVE_FLECHAS = "ultraLaberintosFlechas";
+var btnFlechas = document.getElementById("btn-flechas");
+function aplicarFlechas(visibles, recordar){
+  document.body.classList.toggle("flechas-visibles", visibles);
+  document.body.classList.toggle("flechas-ocultas", !visibles);
+  btnFlechas.textContent = visibles ? "✕" : "▲";
+  btnFlechas.setAttribute("aria-pressed", visibles ? "true" : "false");
+  btnFlechas.setAttribute("aria-label", visibles
+    ? "Quitar las flechas de la pantalla"
+    : "Poner las flechas en la pantalla");
+  btnFlechas.title = visibles ? "Quitar las flechas" : "Poner las flechas";
+  if (!visibles){
+    /* Que ninguna flecha se quede pulsada al quitarlas. */
+    ["arrowup","arrowdown","arrowleft","arrowright"].forEach(function(k){ teclas[k] = false; });
+    document.querySelectorAll(".touch .pulsado").forEach(function(b){
+      b.classList.remove("pulsado");
+      b.setAttribute("aria-pressed", "false");
+    });
+  }
+  if (recordar){
+    try { localStorage.setItem(CLAVE_FLECHAS, visibles ? "1" : "0"); } catch (e) {}
+  }
+}
+(function(){
+  var guardado = null;
+  try { guardado = localStorage.getItem(CLAVE_FLECHAS); } catch (e) {}
+  var visibles;
+  if (guardado !== null) visibles = guardado === "1";
+  else visibles = window.innerWidth <= 1024 ||
+    (window.matchMedia && window.matchMedia("(pointer:coarse)").matches) ||
+    navigator.maxTouchPoints > 0;
+  aplicarFlechas(visibles, false);
+})();
+btnFlechas.addEventListener("click", function(){
+  aplicarFlechas(!document.body.classList.contains("flechas-visibles"), true);
+});
+
+/* Flechas en pantalla: mientras mantienes el dedo pulsado, la
+   tecla queda activa y sigues girando/avanzando/retrocediendo;
+   al soltar (o si el sistema cancela el toque) se para. */
+document.querySelectorAll(".touch [data-dir]").forEach(function(b){
+  var mapa = { up:"arrowup", down:"arrowdown", left:"arrowleft", right:"arrowright" };
+  var tecla = mapa[b.dataset.dir];
+  function pulsar(e){
+    e.preventDefault();
+    teclas[tecla] = true;
+    b.classList.add("pulsado");
+    b.setAttribute("aria-pressed", "true");
+    /* Captura el dedo: aunque se deslice un poco fuera del botón,
+       sigue pulsado hasta que lo levantes. */
+    try { if (e.pointerId !== undefined) b.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function soltar(e){
+    if (e) e.preventDefault();
+    teclas[tecla] = false;
+    b.classList.remove("pulsado");
+    b.setAttribute("aria-pressed", "false");
+  }
+  b.addEventListener("pointerdown", pulsar);
+  b.addEventListener("pointerup", soltar);
+  b.addEventListener("pointercancel", soltar);
+  b.addEventListener("lostpointercapture", soltar);
+  b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+});
+/* Si la ventana pierde el foco con una flecha pulsada, que no se
+   quede el personaje andando solo. */
+window.addEventListener("blur", function(){
+  teclas = {};
+  document.querySelectorAll(".touch .pulsado").forEach(function(b){
+    b.classList.remove("pulsado");
+    b.setAttribute("aria-pressed", "false");
+  });
+});
+document.getElementById("btn-dynamite").addEventListener("click", lanzarDinamita);
+document.getElementById("btn-minimapa").addEventListener("click", function(){
+  minimapaAbierto = !minimapaAbierto;
+  actualizarBotonMinimapa();
+});
+document.getElementById("btn-restaurar-vida").addEventListener("click", restaurarVida);
+document.getElementById("btn-save").addEventListener("click", guardarPartida);
+document.getElementById("btn-save-top").addEventListener("click", guardarPartida);
+document.getElementById("btn-pause").addEventListener("click", pausarJuego);
+document.getElementById("btn-next-stage").addEventListener("click", function(){
+  cruzarPuertaSala();   /* pausa con Continuar antes de entrar */
+});
+document.getElementById("btn-door").addEventListener("click", function(){
+  if (juego.etapa !== "anunciante" || !tunel) return;
+  var pf = tunel.puertaFinal;
+  if (!pf.abierta){
+    if (tunel.abiertas >= 5) abrirPuertaFinal();
+    else toast("Primero tienes que ver los 5 anuncios.");
+  } else {
+    pf.abierta = false; pf.apertura = 0;
+    toast("Puerta cerrada. Ábrela cuando quieras entrar en Las Minas.");
+  }
+});
+document.getElementById("btn-restart").addEventListener("click", function(){
+  if (juego.modo === "jugando" || juego.modo === "pausa" || juego.modo === "sala"){
+    puertaEnPausa = false;
+    cerrarOverlay();
+    juego.vida = 100;
+    if (juego.modo === "sala") mostrarSala(juego.siguienteEtapa);
+    else if (juego.etapa === "anunciante") empezarTunel();
+    else empezarNivel();
+    toast("Nivel reiniciado.");
+  }
+});
+
+/* ============================= BUCLE ============================ */
+var ultimo = performance.now();
+function bucle(ahora){
+  var dt = Math.min((ahora - ultimo) / 1000, 0.05);
+  ultimo = ahora;
+  actualizar(dt);
+  dibujar();
+  dibujarMinimapa();
+  requestAnimationFrame(bucle);
+}
+
+/* Fondo en primera persona detrás de la portada. */
+laberinto = generarLaberinto("ultra", 1);
+var ini0 = centroCelda(0, 0);
+jugador.x = ini0.x; jugador.y = ini0.y;
+jugador.angulo = !laberinto.murosV[0][0] ? 0 : Math.PI / 2;
+llave.x = centroCelda(3, 0).x; llave.y = centroCelda(3, 0).y;
+try {
+  if (localStorage.getItem(CLAVE_MONEDAS_INFINITAS) === "1") juego.monedasInfinitas = true;
+  var desbloqueoGuardado = JSON.parse(localStorage.getItem(CLAVE_DESBLOQUEO) || "null");
+  if (desbloqueoGuardado && ETAPAS[desbloqueoGuardado.etapa])
+    juego.desbloqueo = { etapa:desbloqueoGuardado.etapa,
+                         nivel:clamp(desbloqueoGuardado.nivel || 1, 1, ETAPAS[desbloqueoGuardado.etapa].niveles) };
+} catch (e) { /* sin localStorage */ }
+actualizarHUD();
+mostrarInicio();
+requestAnimationFrame(bucle);
 </script>
-
 </body>
 </html>
