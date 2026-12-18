@@ -1,1 +1,872 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Pixel Ruleta y Loterías</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eaf2ff; --bg2:#d7e6ff; --card:#ffffff; --card2:#f2f7ff;
+    --ink:#1c2450; --muted:#5a6390; --line:#c9d8f5;
+    --green:#12b76a; --green-d:#0a8a4e; --gold:#ffb300; --gold-d:#e08a00;
+    --purple:#7c3aed; --pink:#ec2c7a; --blue:#1e88e5; --red:#e53935;
+    --wheel-ring:#2b2f77; --shadow:0 10px 28px rgba(28,36,80,.16);
+    --chip:#eef3ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1030; --bg2:#171b4d; --card:#1b1f52; --card2:#232866;
+      --ink:#f2f4ff; --muted:#aab2e8; --line:#363d8f;
+      --wheel-ring:#ffd54f; --shadow:0 12px 32px rgba(0,0,0,.45);
+      --chip:#262b6b;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(700px 380px at 15% -60px, rgba(124,58,237,.28), transparent 60%),
+      radial-gradient(700px 380px at 90% -40px, rgba(18,183,106,.25), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 56px}
 
+  /* Barra superior */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:color-mix(in srgb,var(--card) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:2px solid var(--line);
+  }
+  .topbar-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .balance{
+    display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#ffd54f,#ffb300);
+    color:#4d2f00;font-weight:900;font-size:1.15rem;padding:8px 16px;border-radius:999px;
+    border:2px solid var(--gold-d);box-shadow:0 3px 0 var(--gold-d);
+  }
+  .balance .coin{font-size:1.3rem}
+  .balance.pulse{animation:pulse .45s ease}
+  @keyframes pulse{40%{transform:scale(1.09)}}
+  .topbar .spacer{flex:1}
+  .pillbtn{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;
+    border-radius:999px;padding:8px 16px;font-size:.95rem;text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .pillbtn:hover{border-color:var(--purple)}
+
+  header.hero{text-align:center;padding:34px 8px 8px}
+  h1{
+    font-family:"Press Start 2P",monospace;font-size:clamp(1.35rem,5.2vw,2.4rem);
+    line-height:1.35;margin:0 0 14px;color:var(--ink);
+    text-shadow:3px 3px 0 rgba(124,58,237,.35);
+  }
+  h1 .g{color:var(--green-d)} h1 .p{color:var(--pink)}
+  @media (prefers-color-scheme: dark){ h1 .g{color:#3ddc84} }
+  .hero p{margin:0 auto;max-width:620px;font-size:1.08rem;font-weight:700;color:var(--muted)}
+  .hero .solo{
+    display:inline-block;margin-top:14px;background:var(--chip);border:2px dashed var(--purple);
+    color:var(--ink);font-weight:900;padding:7px 16px;border-radius:999px;font-size:.95rem;
+  }
+  nav.jump{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
+  nav.jump a{
+    text-decoration:none;font-weight:900;color:#fff;padding:12px 22px;border-radius:14px;font-size:1.05rem;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);
+  }
+  nav.jump a:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .jump .jr{background:linear-gradient(180deg,#9b5cff,var(--purple))}
+  .jump .jl{background:linear-gradient(180deg,#ff5c9e,var(--pink))}
+
+  section{margin-top:38px}
+  h2{font-family:"Press Start 2P",monospace;font-size:clamp(1rem,3.6vw,1.45rem);line-height:1.5;margin:0 0 8px}
+  .sub{color:var(--muted);font-weight:700;margin:0 0 18px;font-size:1.02rem}
+
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+
+  /* Ruleta */
+  .ruleta-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+  @media (max-width:760px){.ruleta-grid{grid-template-columns:1fr}}
+  .wheel-side{padding:26px 18px 20px;text-align:center;background:var(--card2)}
+  .wheel-box{position:relative;width:min(360px,86vw);margin:0 auto}
+  .pointer{
+    position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;
+    width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;
+    border-top:30px solid var(--red);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));
+    transform-origin:50% 0;
+  }
+  .pointer.tick{animation:tick .12s ease}
+  @keyframes tick{50%{transform:translateX(-50%) rotate(-14deg)}}
+  canvas#wheel{width:100%;height:auto;display:block;border-radius:50%;
+    box-shadow:0 0 0 8px var(--wheel-ring),0 14px 30px rgba(0,0,0,.3)}
+  .lights{display:flex;justify-content:center;gap:7px;margin-top:16px}
+  .lights i{width:11px;height:11px;border-radius:3px;background:var(--gold);animation:blink 1s infinite}
+  .lights i:nth-child(even){background:var(--pink);animation-delay:.5s}
+  @keyframes blink{50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){.lights i{animation:none}html{scroll-behavior:auto}}
+
+  .controls{padding:26px 26px 22px}
+  .controls h3{margin:0 0 6px;font-size:1.2rem;font-weight:900}
+  .controls p{margin:0 0 16px;color:var(--muted);font-weight:700}
+  .bets{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .bet{
+    flex:1;min-width:70px;border:3px solid var(--line);background:var(--chip);color:var(--ink);
+    border-radius:14px;font-weight:900;font-size:1.05rem;padding:10px 6px;
+  }
+  .bet small{display:block;font-size:.72rem;color:var(--muted);font-weight:800}
+  .bet[aria-pressed="true"]{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--card));box-shadow:0 3px 0 var(--green-d)}
+  #spinBtn{
+    width:100%;border:none;border-radius:16px;padding:18px;font-size:1.35rem;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,#2ee08a,var(--green-d));box-shadow:0 6px 0 #06663a;letter-spacing:.02em;
+  }
+  #spinBtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #06663a}
+  #spinBtn:disabled{opacity:.55;cursor:wait}
+  .result{
+    margin-top:18px;border-radius:14px;padding:14px 16px;font-weight:900;font-size:1.08rem;text-align:center;
+    background:var(--chip);border:2px solid var(--line);min-height:56px;display:flex;align-items:center;justify-content:center;
+  }
+  .result.win{background:color-mix(in srgb,var(--gold) 30%,var(--card));border-color:var(--gold)}
+  .result.big{background:linear-gradient(90deg,#ffd54f,#ff8a65);color:#4d1f00;border-color:var(--gold-d)}
+  .prizes{margin-top:16px;font-size:.95rem;font-weight:700;color:var(--muted);line-height:1.65}
+  .prizes b{color:var(--ink)}
+  .history{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .history span{font-size:.85rem;font-weight:800;color:var(--muted)}
+  .history .h{background:var(--chip);border:2px solid var(--line);border-radius:999px;padding:3px 11px;font-weight:900;font-size:.88rem;color:var(--ink)}
+  .history .h.w{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 28%,var(--card))}
+
+  /* Loterías */
+  .lot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:860px){.lot-grid{grid-template-columns:1fr}}
+  .lot{padding:22px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+  .lot::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:var(--accent,var(--purple))}
+  .lot .icon{font-size:2.4rem;line-height:1;margin-top:6px}
+  .lot h3{margin:0;font-size:1.35rem;font-weight:900}
+  .lot .desc{color:var(--muted);font-weight:700;margin:0}
+  .lot .pot{font-size:1.55rem;font-weight:900;color:var(--gold-d)}
+  @media (prefers-color-scheme: dark){.lot .pot{color:#ffd54f}}
+  .lot .pot small{display:block;font-size:.8rem;color:var(--muted);font-weight:800}
+  .lot .when{
+    background:var(--chip);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:800;font-size:.96rem;
+  }
+  .lot .when .cd{display:block;font-family:"Press Start 2P",monospace;font-size:.82rem;margin-top:6px;color:var(--purple)}
+  @media (prefers-color-scheme: dark){.lot .when .cd{color:#c4a6ff}}
+  .lot .meta{font-weight:800;color:var(--muted);font-size:.95rem}
+  .lot .mine{font-weight:900;font-size:.95rem;min-height:1.3em}
+  .lot .mine .chip{display:inline-block;background:color-mix(in srgb,var(--gold) 35%,var(--card));border:2px solid var(--gold);
+    border-radius:999px;padding:1px 10px;margin:2px 2px 2px 0}
+  .lot .draw-result{font-weight:900;text-align:center;border-radius:12px;padding:10px;display:none}
+  .lot .draw-result.show{display:block;background:var(--chip);border:2px dashed var(--purple)}
+  .lot .draw-result .bignum{font-family:"Press Start 2P",monospace;font-size:1.5rem;display:block;margin:4px 0}
+  .lot .actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+  .buy-open{
+    border:none;border-radius:14px;padding:14px;font-size:1.1rem;font-weight:900;color:#fff;
+    background:var(--accent,var(--purple));box-shadow:0 5px 0 rgba(0,0,0,.3);
+  }
+  .buy-open:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .test-draw{
+    border:2px dashed var(--line);background:transparent;color:var(--muted);border-radius:12px;
+    font-weight:800;font-size:.9rem;padding:8px;
+  }
+  .test-draw:hover{color:var(--ink);border-color:var(--purple)}
+
+  /* Zona de compra */
+  .shop{padding:24px;margin-top:18px}
+  .shop h3{margin:0 0 4px;font-size:1.3rem;font-weight:900}
+  .shop .shop-sub{color:var(--muted);font-weight:700;margin:0 0 16px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{border:3px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
+    padding:9px 18px;font-weight:900;font-size:1rem}
+  .tab[aria-pressed="true"]{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 16%,var(--card))}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;font-weight:800;color:var(--muted);margin-bottom:12px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid var(--line)}
+  .numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+  .num{
+    border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;
+    font-weight:900;font-size:1.02rem;padding:11px 2px;min-height:48px;
+  }
+  .num:hover:not(:disabled){border-color:var(--green)}
+  .num.sel{background:var(--green);border-color:var(--green-d);color:#fff;box-shadow:0 3px 0 var(--green-d)}
+  .num.occupied{opacity:.38;text-decoration:line-through;cursor:not-allowed}
+  .num.mine{background:color-mix(in srgb,var(--gold) 40%,var(--card));border-color:var(--gold-d);cursor:default}
+  .cart{
+    margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+    background:var(--chip);border:2px solid var(--line);border-radius:16px;padding:16px;
+  }
+  .cart .info{flex:1;min-width:200px;font-weight:800}
+  .cart .info .total{font-size:1.25rem;font-weight:900}
+  #buyBtn{
+    border:none;border-radius:14px;padding:15px 30px;font-size:1.15rem;font-weight:900;color:#4d2f00;
+    background:linear-gradient(180deg,#ffd54f,var(--gold));box-shadow:0 5px 0 var(--gold-d);
+  }
+  #buyBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--gold-d)}
+  #buyBtn:disabled{opacity:.45;cursor:not-allowed}
+  #randomBtn{border:3px solid var(--purple);background:transparent;color:var(--ink);border-radius:14px;
+    padding:12px 20px;font-weight:900;font-size:1rem}
+
+  /* Boletos y registro */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .panel{padding:22px}
+  .panel h3{margin:0 0 12px;font-size:1.18rem;font-weight:900}
+  .ticket-row{padding:10px 0;border-bottom:2px dashed var(--line);font-weight:800}
+  .ticket-row:last-child{border-bottom:none}
+  .ticket-row .when2{display:block;color:var(--muted);font-size:.88rem}
+  .ticket-row .chip{display:inline-block;background:color-mix(in srgb,var(--gold) 35%,var(--card));
+    border:2px solid var(--gold);border-radius:999px;padding:1px 11px;margin:3px 3px 0 0;font-weight:900}
+  .empty{color:var(--muted);font-weight:700;margin:0}
+  ul.log{list-style:none;margin:0;padding:0;font-weight:700}
+  ul.log li{padding:8px 0;border-bottom:2px dashed var(--line)}
+  ul.log li:last-child{border-bottom:none}
+  ul.log .t{color:var(--muted);font-size:.82rem;font-weight:800;margin-right:6px}
+
+  .rescue{display:none;margin-top:16px;text-align:center}
+  .rescue.show{display:block}
+  .rescue button{border:none;border-radius:14px;padding:14px 26px;font-size:1.1rem;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,#42a5f5,var(--blue));box-shadow:0 5px 0 #0d4d8a}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-weight:700;font-size:.95rem;line-height:1.7}
+  footer a{color:var(--purple);font-weight:900}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,90px);z-index:60;background:var(--ink);color:var(--bg);
+    font-weight:900;padding:14px 24px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35);
+    transition:transform .35s ease;max-width:92vw;text-align:center;
+  }
+  #toast.show{transform:translate(-50%,0)}
+  .confetti{position:fixed;top:-16px;z-index:55;width:11px;height:11px;pointer-events:none;border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="balance" id="balanceBox" aria-label="Tu saldo de pixel monedas">
+      <span class="coin">🪙</span><span id="balance">1.000</span><span style="font-size:.85rem">pixel monedas</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="pillbtn" id="soundBtn" aria-pressed="true">🔊 Sonido</button>
+    <a class="pillbtn" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">🎮 Pixel Games</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>🎡 PIXEL <span class="g">RULETA</span><br>y <span class="p">LOTERÍAS</span> 🎟️</h1>
+    <p>Gira la ruleta, compra tus números de lotería y gana un montón de pixel monedas para Pixel Games.</p>
+    <span class="solo">🪙 Solo pixel monedas del juego · Sin dinero real</span>
+    <nav class="jump">
+      <a class="jr" href="#ruleta">🎡 Girar la ruleta</a>
+      <a class="jl" href="#loterias">🎟️ Comprar lotería</a>
+    </nav>
+  </header>
+
+  <!-- ============ RULETA ============ -->
+  <section id="ruleta">
+    <h2>🎡 La Pixel Ruleta</h2>
+    <p class="sub">Elige cuántas pixel monedas apuestas y pulsa GIRAR. Si cae en x2, x3 o x5, ¡multiplicas tu apuesta!</p>
+    <div class="card ruleta-grid">
+      <div class="wheel-side">
+        <div class="wheel-box">
+          <div class="pointer" id="pointer"></div>
+          <canvas id="wheel" width="640" height="640" role="img"
+            aria-label="Ruleta con premios: 0, por 1, por 2, mitad, por 3 y por 5"></canvas>
+        </div>
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="controls">
+        <h3>¿Cuánto apuestas?</h3>
+        <p>La apuesta se descuenta al girar y el premio se suma a tus pixel monedas.</p>
+        <div class="bets" id="bets" role="group" aria-label="Cantidad de la apuesta"></div>
+        <button id="spinBtn">🎡 ¡GIRAR!</button>
+        <div class="result" id="spinResult" aria-live="polite">¡Elige tu apuesta y a girar! 🍀</div>
+        <div class="prizes">
+          <b>x5</b> = premio gordo 🏆 · <b>x3</b> y <b>x2</b> = multiplicas ·<br>
+          <b>x1</b> = recuperas tu apuesta · <b>½</b> = recuperas la mitad · <b>0</b> = sin premio
+        </div>
+        <div class="history" id="history"><span>Últimas tiradas:</span></div>
+      </div>
+    </div>
+    <div class="rescue" id="rescue">
+      <button id="rescueBtn">🎁 ¡Te has quedado sin monedas! Recibe 200 gratis</button>
+    </div>
+  </section>
+
+  <!-- ============ LOTERÍAS ============ -->
+  <section id="loterias">
+    <h2>🎟️ Las 3 loterías de Pixel Games</h2>
+    <p class="sub">Siempre hay tres loterías activas. Cada una marca su día y su hora de sorteo: compra tus números antes de que llegue el momento.</p>
+    <div class="lot-grid" id="lotGrid"></div>
+
+    <div class="card shop" id="shop">
+      <h3>🛒 Zona de compra de números</h3>
+      <p class="shop-sub" id="shopSub"></p>
+      <div class="tabs" id="shopTabs" role="group" aria-label="Elige lotería"></div>
+      <div class="legend">
+        <span><i style="background:var(--card2)"></i>Libre</span>
+        <span><i style="background:var(--green)"></i>Elegido por ti</span>
+        <span><i style="background:var(--gold)"></i>Ya es tuyo</span>
+        <span><i style="background:var(--line)"></i>Ya vendido</span>
+      </div>
+      <div class="numbers" id="numbers"></div>
+      <div class="cart">
+        <div class="info" id="cartInfo">Toca los números que quieras comprar.</div>
+        <button id="randomBtn">🎲 Número al azar</button>
+        <button id="buyBtn" disabled>Comprar</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card panel">
+        <h3>🎟️ Mis boletos</h3>
+        <div id="myTickets"><p class="empty">Todavía no tienes boletos. ¡Compra tu primer número arriba! 🍀</p></div>
+      </div>
+      <div class="card panel">
+        <h3>🏆 Últimos premios y sorteos</h3>
+        <ul class="log" id="log"><li class="empty" style="border:none">Aquí aparecerán tus premios y los números ganadores.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    🎡 Pixel Ruleta y Loterías · Parte de <a href="https://pixelgamesweb.github.io/pixelgames/juegos.html">Pixel Games</a><br>
+    Vista previa para probar: al conectarla a Pixel Games, tus pixel monedas serán las de tu cuenta.<br>
+    Todo se juega con pixel monedas del juego. Nunca con dinero real. 🪙
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ⚙️ ZONA EDITABLE PARA POL
+   Cambia aquí los precios, premios y horarios de la ruleta
+   y de las 3 loterías. No hace falta tocar nada más.
+   TODO al conectar con Pixel Games: leer y guardar las pixel
+   monedas de la cuenta del jugador (pixelgames_users) y los
+   boletos en Firebase, para que los números vendidos sean los
+   de verdad entre todos los jugadores.
+   ============================================================ */
+var CONFIG = {
+  monedasIniciales: 1000,          // pixel monedas al entrar (vista previa)
+  apuestasRuleta: [10, 25, 50, 100],
+  loterias: [
+    {
+      id: "relampago", icono: "⚡", nombre: "Lotería Relámpago", color: "#1e88e5",
+      descripcion: "¡Sorteo rapidísimo! Perfecta para probar suerte a cada rato.",
+      desde: 1, hasta: 20, precio: 10, premio: 150,
+      horarioTexto: "Sorteo cada 3 minutos",
+      proximoSorteo: function (ahora) {           // cada 3 minutos en punto
+        var d = new Date(ahora); d.setSeconds(0, 0);
+        d.setMinutes(d.getMinutes() - (d.getMinutes() % 3) + 3);
+        return d;
+      }
+    },
+    {
+      id: "diaria", icono: "📅", nombre: "Lotería Diaria", color: "#ec2c7a",
+      descripcion: "El sorteo de cada día. Compra hoy y descubre el ganador esta noche.",
+      desde: 1, hasta: 50, precio: 25, premio: 1000,
+      horarioTexto: "Sorteo todos los días a las 20:00",
+      proximoSorteo: function (ahora) {           // hoy 20:00 o mañana 20:00
+        var d = new Date(ahora); d.setHours(20, 0, 0, 0);
+        if (d <= ahora) d.setDate(d.getDate() + 1);
+        return d;
+      }
+    },
+    {
+      id: "granpixel", icono: "🏆", nombre: "Gran Pixel Semanal", color: "#7c3aed",
+      descripcion: "¡La lotería grande de la semana, con el premio más gordo de Pixel Games!",
+      desde: 0, hasta: 99, precio: 100, premio: 10000,
+      horarioTexto: "Sorteo los viernes a las 21:00",
+      proximoSorteo: function (ahora) {           // próximo viernes 21:00
+        var d = new Date(ahora); d.setHours(21, 0, 0, 0);
+        var dias = (5 - d.getDay() + 7) % 7;      // 5 = viernes
+        if (dias === 0 && d <= ahora) dias = 7;
+        d.setDate(d.getDate() + dias);
+        return d;
+      }
+    }
+  ]
+};
+/* ==================== FIN DE LA ZONA EDITABLE ==================== */
+
+var fmt = function (n) { return n.toLocaleString("es-ES"); };
+var $ = function (id) { return document.getElementById(id); };
+
+var balance = CONFIG.monedasIniciales;
+var soundOn = true;
+var audioCtx = null;
+
+function setBalance(n) {
+  balance = Math.max(0, Math.round(n));
+  $("balance").textContent = fmt(balance);
+  var box = $("balanceBox");
+  box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+  $("rescue").classList.toggle("show", balance < Math.min.apply(null, CONFIG.apuestasRuleta));
+}
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+function addLog(html) {
+  var log = $("log");
+  var empty = log.querySelector(".empty"); if (empty) empty.remove();
+  var li = document.createElement("li");
+  var hora = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  li.innerHTML = '<span class="t">' + hora + "</span>" + html;
+  log.insertBefore(li, log.firstChild);
+  while (log.children.length > 8) log.removeChild(log.lastChild);
+}
+
+/* ---------- Sonidos (sin archivos, con WebAudio) ---------- */
+function beep(freq, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* sin sonido no pasa nada */ }
+}
+function fanfare() {
+  [523, 659, 784, 1047].forEach(function (f, i) {
+    setTimeout(function () { beep(f, 0.22, "square", 0.06); }, i * 130);
+  });
+}
+$("soundBtn").addEventListener("click", function () {
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊 Sonido" : "🔇 Silencio";
+  this.setAttribute("aria-pressed", String(soundOn));
+  if (soundOn) beep(784, 0.12);
+});
+
+/* ---------- Confeti de píxeles ---------- */
+function confetti(n) {
+  var colors = ["#12b76a", "#ffb300", "#ec2c7a", "#7c3aed", "#1e88e5", "#ffd54f"];
+  for (var i = 0; i < (n || 60); i++) {
+    var p = document.createElement("div");
+    p.className = "confetti";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colors[i % colors.length];
+    document.body.appendChild(p);
+    var fall = 1600 + Math.random() * 1400, drift = (Math.random() - 0.5) * 220;
+    p.animate([
+      { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+      { transform: "translate(" + drift + "px," + (innerHeight + 60) + "px) rotate(" + (Math.random() * 720 - 360) + "deg)", opacity: 0.9 }
+    ], { duration: fall, easing: "cubic-bezier(.2,.7,.4,1)", delay: Math.random() * 250 })
+     .onfinish = (function (el) { return function () { el.remove(); }; })(p);
+  }
+}
+
+/* ================= RULETA ================= */
+var SEGMENTS = [
+  { label: "0",  mult: 0,   color: "#454b7d" },
+  { label: "x1", mult: 1,   color: "#12b76a" },
+  { label: "0",  mult: 0,   color: "#454b7d" },
+  { label: "x2", mult: 2,   color: "#ffb300" },
+  { label: "½",  mult: 0.5, color: "#1e88e5" },
+  { label: "0",  mult: 0,   color: "#454b7d" },
+  { label: "x1", mult: 1,   color: "#12b76a" },
+  { label: "0",  mult: 0,   color: "#454b7d" },
+  { label: "x3", mult: 3,   color: "#fb8c00" },
+  { label: "½",  mult: 0.5, color: "#1e88e5" },
+  { label: "0",  mult: 0,   color: "#454b7d" },
+  { label: "x5", mult: 5,   color: "#ec2c7a" }
+];
+var wheel = $("wheel"), wctx = wheel.getContext("2d");
+var rotation = 0, spinning = false, bet = CONFIG.apuestasRuleta[1] || CONFIG.apuestasRuleta[0];
+
+function drawWheel() {
+  var S = wheel.width, c = S / 2, r = c - 6, seg = Math.PI * 2 / SEGMENTS.length;
+  wctx.clearRect(0, 0, S, S);
+  SEGMENTS.forEach(function (s, i) {
+    var a0 = rotation + i * seg, a1 = a0 + seg, mid = a0 + seg / 2;
+    wctx.beginPath(); wctx.moveTo(c, c);
+    wctx.arc(c, c, r, a0, a1); wctx.closePath();
+    wctx.fillStyle = s.color; wctx.fill();
+    wctx.lineWidth = 5; wctx.strokeStyle = "#ffffff"; wctx.stroke();
+    wctx.save();
+    wctx.translate(c + Math.cos(mid) * r * 0.72, c + Math.sin(mid) * r * 0.72);
+    wctx.rotate(mid + Math.PI / 2);
+    wctx.fillStyle = "#ffffff";
+    wctx.font = "900 " + (s.mult >= 5 ? 52 : 46) + "px Nunito, sans-serif";
+    wctx.textAlign = "center"; wctx.textBaseline = "middle";
+    wctx.shadowColor = "rgba(0,0,0,.4)"; wctx.shadowBlur = 4; wctx.shadowOffsetY = 2;
+    wctx.fillText(s.label, 0, 0);
+    wctx.restore();
+    /* puntito de luz en el borde */
+    wctx.beginPath();
+    wctx.arc(c + Math.cos(a0) * (r - 16), c + Math.sin(a0) * (r - 16), 8, 0, Math.PI * 2);
+    wctx.fillStyle = "#ffd54f"; wctx.fill();
+    wctx.lineWidth = 3; wctx.strokeStyle = "#e08a00"; wctx.stroke();
+  });
+  /* centro */
+  wctx.beginPath(); wctx.arc(c, c, 74, 0, Math.PI * 2);
+  wctx.fillStyle = "#ffd54f"; wctx.fill();
+  wctx.lineWidth = 7; wctx.strokeStyle = "#e08a00"; wctx.stroke();
+  wctx.fillStyle = "#4d2f00"; wctx.textAlign = "center"; wctx.textBaseline = "middle";
+  wctx.font = "44px Nunito, sans-serif"; wctx.fillText("🪙", c, c - 22);
+  wctx.font = "900 25px Nunito, sans-serif"; wctx.fillText("PIXEL", c, c + 30);
+}
+
+/* botones de apuesta */
+CONFIG.apuestasRuleta.forEach(function (amount) {
+  var b = document.createElement("button");
+  b.className = "bet"; b.setAttribute("aria-pressed", String(amount === bet));
+  b.innerHTML = fmt(amount) + " 🪙<small>apuesta</small>";
+  b.addEventListener("click", function () {
+    bet = amount; beep(660, 0.07);
+    document.querySelectorAll(".bet").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+    b.setAttribute("aria-pressed", "true");
+  });
+  $("bets").appendChild(b);
+});
+
+$("spinBtn").addEventListener("click", function () {
+  if (spinning) return;
+  if (balance < bet) { toast("😢 No tienes pixel monedas suficientes para esa apuesta."); return; }
+  spinning = true;
+  $("spinBtn").disabled = true;
+  $("spinBtn").textContent = "🎡 Girando…";
+  setBalance(balance - bet);
+  var res = $("spinResult");
+  res.className = "result"; res.textContent = "🎡 La ruleta está girando… ¡suerte! 🍀";
+
+  var seg = Math.PI * 2 / SEGMENTS.length;
+  var winner = Math.floor(Math.random() * SEGMENTS.length);
+  var target = -Math.PI / 2 - (winner * seg + seg / 2);
+  while (target < rotation + Math.PI * 2 * 5) target += Math.PI * 2;
+  var start = rotation, startT = performance.now(), dur = 4600;
+  var lastTickSeg = -1;
+
+  function frame(now) {
+    var t = Math.min(1, (now - startT) / dur);
+    var ease = 1 - Math.pow(1 - t, 4);
+    rotation = start + (target - start) * ease;
+    drawWheel();
+    var under = Math.floor((((-Math.PI / 2 - rotation) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+    if (under !== lastTickSeg) {
+      lastTickSeg = under;
+      beep(1150, 0.03, "square", 0.025);
+      var p = $("pointer");
+      p.classList.remove("tick"); void p.offsetWidth; p.classList.add("tick");
+    }
+    if (t < 1) { requestAnimationFrame(frame); return; }
+
+    spinning = false;
+    $("spinBtn").disabled = false;
+    $("spinBtn").textContent = "🎡 ¡GIRAR!";
+    var s = SEGMENTS[winner];
+    var prize = Math.floor(bet * s.mult);
+    if (prize > 0) setBalance(balance + prize);
+
+    if (s.mult >= 5) {
+      res.className = "result big";
+      res.textContent = "🏆 ¡PREMIO GORDO x5! Has ganado " + fmt(prize) + " pixel monedas 🪙🎉";
+      confetti(130); fanfare();
+    } else if (s.mult > 1) {
+      res.className = "result win";
+      res.textContent = "🎉 ¡" + s.label + "! Has ganado " + fmt(prize) + " pixel monedas 🪙";
+      confetti(70); fanfare();
+    } else if (s.mult === 1) {
+      res.className = "result win";
+      res.textContent = "😌 ¡x1! Recuperas tu apuesta: " + fmt(prize) + " pixel monedas.";
+      beep(784, 0.15);
+    } else if (s.mult === 0.5) {
+      res.className = "result";
+      res.textContent = "🙂 Ha caído en ½: recuperas " + fmt(prize) + " pixel monedas.";
+      beep(587, 0.15);
+    } else {
+      res.className = "result";
+      res.textContent = "😢 Ha caído en 0… Sin premio esta vez. ¡La próxima será! 🍀";
+      beep(220, 0.25, "sawtooth", 0.04);
+    }
+    addLog("🎡 Ruleta: apuesta de " + fmt(bet) + " 🪙 → <b>" + s.label + "</b>" +
+           (prize > 0 ? " (+" + fmt(prize) + " 🪙)" : ""));
+    var h = document.createElement("span");
+    h.className = "h" + (s.mult > 1 ? " w" : "");
+    h.textContent = s.label;
+    var hist = $("history");
+    hist.insertBefore(h, hist.children[1] || null);
+    while (hist.children.length > 9) hist.removeChild(hist.lastChild);
+  }
+  requestAnimationFrame(frame);
+});
+
+$("rescueBtn").addEventListener("click", function () {
+  setBalance(balance + 200);
+  toast("🎁 ¡200 pixel monedas gratis! A seguir jugando 🪙");
+  addLog("🎁 Recarga gratis de <b>200 🪙</b>");
+  beep(880, 0.15); confetti(40);
+});
+
+/* ================= LOTERÍAS ================= */
+/* Números ya vendidos de prueba (al conectar Firebase serán los reales) */
+function seededOccupied(lot, drawAt) {
+  var seed = 0, key = lot.id + drawAt.getTime();
+  for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+  var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  var occ = new Set();
+  for (var n = lot.desde; n <= lot.hasta; n++) if (rnd() < 0.32) occ.add(n);
+  return occ;
+}
+function padNum(lot, n) {
+  return lot.hasta >= 99 ? String(n).padStart(2, "0") : String(n);
+}
+function fechaTexto(d) {
+  var hoy = new Date(), manana = new Date(); manana.setDate(hoy.getDate() + 1);
+  var hora = d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === hoy.toDateString()) return "hoy a las " + hora;
+  if (d.toDateString() === manana.toDateString()) return "mañana a las " + hora;
+  var dia = d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  return "el " + dia + " a las " + hora;
+}
+function cuentaAtras(ms) {
+  if (ms < 0) ms = 0;
+  var s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
+  var h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  var p = function (x) { return String(x).padStart(2, "0"); };
+  return (d > 0 ? d + "d " : "") + p(h) + ":" + p(m) + ":" + p(ss);
+}
+
+var lots = CONFIG.loterias.map(function (cfg) {
+  var drawAt = cfg.proximoSorteo(new Date());
+  return { cfg: cfg, drawAt: drawAt, tickets: new Set(),
+           occupied: seededOccupied(cfg, drawAt), drawing: false, els: {} };
+});
+var selectedLot = lots[0];
+var cart = new Set();
+
+/* tarjetas de las 3 loterías */
+lots.forEach(function (lot) {
+  var cfg = lot.cfg;
+  var card = document.createElement("article");
+  card.className = "card lot";
+  card.style.setProperty("--accent", cfg.color);
+  card.innerHTML =
+    '<div class="icon">' + cfg.icono + "</div>" +
+    "<h3>" + cfg.nombre + "</h3>" +
+    '<p class="desc">' + cfg.descripcion + "</p>" +
+    '<div class="pot"><small>Premio si aciertas tu número</small>' + fmt(cfg.premio) + " 🪙</div>" +
+    '<div class="when">🗓️ ' + cfg.horarioTexto +
+      '<br>Próximo sorteo: <b class="fecha"></b>' +
+      '<span class="cd" aria-label="Cuenta atrás"></span></div>' +
+    '<div class="meta">🎟️ Cada número cuesta ' + fmt(cfg.precio) + " 🪙 · Números del " +
+      padNum(cfg, cfg.desde) + " al " + padNum(cfg, cfg.hasta) + "</div>" +
+    '<div class="mine"></div>' +
+    '<div class="draw-result" aria-live="polite"></div>' +
+    '<div class="actions">' +
+      '<button class="buy-open">🎟️ Comprar números</button>' +
+      '<button class="test-draw">🧪 Probar el sorteo ahora (modo prueba)</button>' +
+    "</div>";
+  $("lotGrid").appendChild(card);
+  lot.els.fecha = card.querySelector(".fecha");
+  lot.els.cd = card.querySelector(".cd");
+  lot.els.mine = card.querySelector(".mine");
+  lot.els.result = card.querySelector(".draw-result");
+  card.querySelector(".buy-open").addEventListener("click", function () {
+    selectLot(lot);
+    $("shop").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  card.querySelector(".test-draw").addEventListener("click", function () { doDraw(lot, true); });
+});
+
+/* pestañas de la zona de compra */
+lots.forEach(function (lot) {
+  var t = document.createElement("button");
+  t.className = "tab";
+  t.textContent = lot.cfg.icono + " " + lot.cfg.nombre;
+  t.setAttribute("aria-pressed", String(lot === selectedLot));
+  t.addEventListener("click", function () { selectLot(lot); beep(660, 0.07); });
+  $("shopTabs").appendChild(t);
+  lot.els.tab = t;
+});
+
+function selectLot(lot) {
+  selectedLot = lot;
+  cart.clear();
+  lots.forEach(function (l) { l.els.tab.setAttribute("aria-pressed", String(l === lot)); });
+  renderShop();
+}
+
+function renderShop() {
+  var cfg = selectedLot.cfg;
+  $("shopSub").innerHTML = cfg.icono + " <b>" + cfg.nombre + "</b> · Sorteo " +
+    fechaTexto(selectedLot.drawAt) + " · Cada número cuesta <b>" + fmt(cfg.precio) +
+    " 🪙</b> y el premio es de <b>" + fmt(cfg.premio) + " 🪙</b>.";
+  var grid = $("numbers");
+  grid.innerHTML = "";
+  for (var n = cfg.desde; n <= cfg.hasta; n++) {
+    (function (num) {
+      var b = document.createElement("button");
+      b.className = "num"; b.textContent = padNum(cfg, num);
+      if (selectedLot.tickets.has(num)) {
+        b.classList.add("mine"); b.disabled = true;
+        b.title = "Este número ya es tuyo";
+        b.setAttribute("aria-label", "Número " + padNum(cfg, num) + ", ya es tuyo");
+      } else if (selectedLot.occupied.has(num)) {
+        b.classList.add("occupied"); b.disabled = true;
+        b.setAttribute("aria-label", "Número " + padNum(cfg, num) + ", ya vendido");
+      } else {
+        if (cart.has(num)) b.classList.add("sel");
+        b.setAttribute("aria-pressed", String(cart.has(num)));
+        b.setAttribute("aria-label", "Número " + padNum(cfg, num));
+        b.addEventListener("click", function () {
+          if (cart.has(num)) cart.delete(num); else { cart.add(num); beep(880, 0.06); }
+          renderShop();
+        });
+      }
+      grid.appendChild(b);
+    })(n);
+  }
+  renderCart();
+}
+
+function renderCart() {
+  var cfg = selectedLot.cfg;
+  var total = cart.size * cfg.precio;
+  if (cart.size === 0) {
+    $("cartInfo").textContent = "Toca los números que quieras comprar.";
+    $("buyBtn").disabled = true;
+    $("buyBtn").textContent = "Comprar";
+  } else {
+    var lista = Array.from(cart).sort(function (a, b) { return a - b; })
+      .map(function (n) { return padNum(cfg, n); }).join(", ");
+    $("cartInfo").innerHTML = "Has elegido <b>" + cart.size + "</b> número" + (cart.size > 1 ? "s" : "") +
+      ": " + lista + '<br><span class="total">Total: ' + fmt(total) + " 🪙</span>" +
+      (balance < total ? '<br><span style="color:var(--red)">No tienes pixel monedas suficientes 😢</span>' : "");
+    $("buyBtn").disabled = balance < total;
+    $("buyBtn").textContent = "🎟️ Comprar por " + fmt(total) + " 🪙";
+  }
+}
+
+$("randomBtn").addEventListener("click", function () {
+  var cfg = selectedLot.cfg, libres = [];
+  for (var n = cfg.desde; n <= cfg.hasta; n++)
+    if (!selectedLot.occupied.has(n) && !selectedLot.tickets.has(n) && !cart.has(n)) libres.push(n);
+  if (!libres.length) { toast("😢 Ya no quedan números libres en esta lotería."); return; }
+  var pick = libres[Math.floor(Math.random() * libres.length)];
+  cart.add(pick); beep(990, 0.08);
+  toast("🎲 Te ha tocado el número " + padNum(cfg, pick));
+  renderShop();
+});
+
+$("buyBtn").addEventListener("click", function () {
+  var cfg = selectedLot.cfg, total = cart.size * cfg.precio;
+  if (!cart.size || balance < total) return;
+  setBalance(balance - total);
+  var comprados = Array.from(cart).sort(function (a, b) { return a - b; });
+  comprados.forEach(function (n) { selectedLot.tickets.add(n); });
+  cart.clear();
+  toast("🎟️ ¡Boleto comprado! Tus números: " +
+    comprados.map(function (n) { return padNum(cfg, n); }).join(", ") + " 🍀");
+  addLog(cfg.icono + " " + cfg.nombre + ": compraste el " +
+    comprados.map(function (n) { return "<b>" + padNum(cfg, n) + "</b>"; }).join(", ") +
+    " (−" + fmt(total) + " 🪙). Sorteo " + fechaTexto(selectedLot.drawAt) + ".");
+  fanfare(); confetti(35);
+  renderShop(); renderTickets();
+});
+
+function renderTickets() {
+  var box = $("myTickets");
+  var conBoletos = lots.filter(function (l) { return l.tickets.size > 0; });
+  lots.forEach(function (lot) {
+    if (lot.tickets.size) {
+      lot.els.mine.innerHTML = "🎟️ Tus números: " + Array.from(lot.tickets)
+        .sort(function (a, b) { return a - b; })
+        .map(function (n) { return '<span class="chip">' + padNum(lot.cfg, n) + "</span>"; }).join("");
+    } else lot.els.mine.textContent = "";
+  });
+  if (!conBoletos.length) {
+    box.innerHTML = '<p class="empty">Todavía no tienes boletos. ¡Compra tu primer número arriba! 🍀</p>';
+    return;
+  }
+  box.innerHTML = "";
+  conBoletos.forEach(function (lot) {
+    var row = document.createElement("div");
+    row.className = "ticket-row";
+    row.innerHTML = lot.cfg.icono + " <b>" + lot.cfg.nombre + "</b> · premio " + fmt(lot.cfg.premio) + " 🪙" +
+      '<span class="when2">🗓️ Sorteo ' + fechaTexto(lot.drawAt) + "</span>" +
+      Array.from(lot.tickets).sort(function (a, b) { return a - b; })
+        .map(function (n) { return '<span class="chip">' + padNum(lot.cfg, n) + "</span>"; }).join("");
+    box.appendChild(row);
+  });
+}
+
+/* ---------- Sorteo ---------- */
+function doDraw(lot, esPrueba) {
+  if (lot.drawing) return;
+  lot.drawing = true;
+  var cfg = lot.cfg;
+  var ganador = cfg.desde + Math.floor(Math.random() * (cfg.hasta - cfg.desde + 1));
+  var box = lot.els.result;
+  box.className = "draw-result show";
+  box.innerHTML = (esPrueba ? "🧪 Sorteo de prueba…" : "🎉 ¡Es la hora del sorteo!") +
+    '<span class="bignum">?</span>';
+  var big = box.querySelector(".bignum");
+  var flips = 0;
+  var iv = setInterval(function () {
+    big.textContent = padNum(cfg, cfg.desde + Math.floor(Math.random() * (cfg.hasta - cfg.desde + 1)));
+    beep(700 + flips * 40, 0.05, "square", 0.03);
+    if (++flips >= 14) {
+      clearInterval(iv);
+      big.textContent = padNum(cfg, ganador);
+      var gano = lot.tickets.has(ganador);
+      if (gano) {
+        setBalance(balance + cfg.premio);
+        box.innerHTML += "🏆 <b>¡HAS GANADO " + fmt(cfg.premio) + " pixel monedas!</b> 🪙🎉";
+        confetti(140); fanfare();
+        toast("🏆 ¡Tu número " + padNum(cfg, ganador) + " ha ganado " + fmt(cfg.premio) + " 🪙!");
+      } else {
+        box.innerHTML += lot.tickets.size
+          ? "😢 Tu número no ha salido esta vez. ¡Suerte en el próximo sorteo! 🍀"
+          : "ℹ️ No tenías boletos en este sorteo.";
+        beep(330, 0.2, "sawtooth", 0.035);
+      }
+      addLog(cfg.icono + " " + cfg.nombre + (esPrueba ? " (prueba)" : "") +
+        ": número ganador <b>" + padNum(cfg, ganador) + "</b>" +
+        (gano ? " 🏆 ¡+" + fmt(cfg.premio) + " 🪙!" : ""));
+      /* preparar el siguiente sorteo: boletos nuevos y números libres otra vez */
+      lot.tickets.clear();
+      if (!esPrueba) lot.drawAt = cfg.proximoSorteo(new Date(Date.now() + 1000));
+      lot.occupied = seededOccupied(cfg, lot.drawAt);
+      if (selectedLot === lot) { cart.clear(); renderShop(); }
+      renderTickets(); tickClock();
+      lot.drawing = false;
+    }
+  }, 110);
+}
+
+/* ---------- Reloj: cuentas atrás y sorteos automáticos ---------- */
+function tickClock() {
+  var ahora = new Date();
+  lots.forEach(function (lot) {
+    lot.els.fecha.textContent = fechaTexto(lot.drawAt);
+    lot.els.cd.textContent = "⏳ Faltan " + cuentaAtras(lot.drawAt - ahora);
+    if (ahora >= lot.drawAt && !lot.drawing) doDraw(lot, false);
+  });
+}
+setInterval(tickClock, 1000);
+
+/* ---------- Arranque ---------- */
+setBalance(balance);
+drawWheel();
+renderShop();
+renderTickets();
+tickClock();
+</script>
+</body>
+</html>
