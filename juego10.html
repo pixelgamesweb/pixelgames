@@ -1,104 +1,778 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pizarra magnética</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>#010 · Tablero Táctico Mejorado — Pixel Games</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#20242a;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif;overflow:hidden}
-.board{position:relative;width:min(94vw,1200px);height:auto;aspect-ratio:3/2;max-height:78vh;background:#168447;border:16px solid #8b5a2b;border-radius:12px;box-shadow:0 10px 30px #0008;touch-action:none}
-.field{position:absolute;inset:3%;border:4px solid white}
-.midline{position:absolute;left:50%;top:0;bottom:0;border-left:4px solid white}
-.circle{position:absolute;left:39%;top:36%;width:22%;aspect-ratio:1;border:4px solid white;border-radius:50%}
-.spot{position:absolute;left:50%;top:50%;width:12px;height:12px;background:white;border-radius:50%;transform:translate(-50%,-50%)}
-.area{position:absolute;top:32%;height:36%;width:14%;border:4px solid white}
-.area.left{left:0;border-left:0}.area.right{right:0;border-right:0}
-.small-area{position:absolute;top:41%;height:18%;width:5%;border:4px solid white}
-.small-area.left{left:0;border-left:0}.small-area.right{right:0;border-right:0}
-.penalty{position:absolute;width:12px;height:12px;background:white;border-radius:50%;top:50%;transform:translateY(-50%)}
-.penalty.left{left:9%}.penalty.right{right:9%}
-.goal{position:absolute;top:40%;height:20%;width:4%;border:5px solid white;background:#fff2}
-.goal.left{left:-4%;border-right:0}.goal.right{right:-4%;border-left:0}
-.player{position:absolute;width:clamp(20px,2.3vw,31px);height:clamp(20px,2.3vw,31px);border-radius:50%;border:2px solid white;transform:translate(-50%,-50%);box-shadow:0 2px 4px #0008;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,1.1vw,15px);font-weight:bold;color:white;cursor:grab;user-select:none;touch-action:none}
-.red{background:#e53935}.blue{background:#1976d2}
-.yellow{background:#ffd600;border-color:#333;color:#222}
-#ball{background:white;border-color:#222;color:#222;font-size:16px;cursor:grab;width:clamp(24px,2.8vw,36px);height:clamp(24px,2.8vw,36px)}
-.outside{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:9px}
-.outside.top{top:-38px}.outside.bottom{bottom:-38px}
-.controls{display:flex;gap:16px;margin-top:16px}
-button{padding:12px 28px;border:0;border-radius:9px;font-weight:bold;font-size:18px;cursor:pointer}
-@media(max-width:600px){.board{border-width:9px;height:70vh}.controls{gap:10px}button{padding:10px 20px;font-size:16px}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --rojo:#e53935; --azul:#1976d2;
+    --fondo:#0b1220; --panel:#141e33; --panel2:#1b2947; --borde:#2c3d63;
+    --texto:#eef3ff; --suave:#a9b8d8; --oro:#ffc928; --verde:#22c55e;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--texto);
+    background:
+      radial-gradient(1100px 500px at 50% -120px,#1d3a6e 0%,transparent 60%),
+      radial-gradient(700px 400px at 90% 110%,#123524 0%,transparent 55%),
+      var(--fondo);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .app{max-width:1220px;margin:0 auto;padding:10px 12px 18px}
+
+  /* ---------- Cabecera ---------- */
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:6px 2px 10px}
+  .titulo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .num{font-weight:900;color:var(--oro);letter-spacing:.06em;font-size:15px;
+       background:#2a2103;border:1px solid #6b5510;border-radius:8px;padding:3px 8px}
+  h1{font-size:clamp(22px,4vw,34px);margin:0;letter-spacing:.01em;text-shadow:0 2px 0 #0007}
+  .sub{color:var(--suave);font-size:14px;margin:0}
+  .cab-acciones{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  button,select,input[type="text"]{font:inherit}
+  .btn{
+    min-height:40px;padding:8px 14px;border-radius:11px;cursor:pointer;font-weight:800;
+    color:var(--texto);background:var(--panel2);border:1px solid var(--borde);
+    box-shadow:0 3px 0 #0008;transition:transform .06s,background .15s;
+  }
+  .btn:hover{background:#24365e}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0008}
+  .btn.oro{background:linear-gradient(#ffd94d,#f5b301);color:#3a2a00;border-color:#a97c00}
+  .btn.verde{background:linear-gradient(#34d399,#059669);color:#04281c;border-color:#047857}
+  .btn.activo{background:var(--oro);color:#3a2a00;border-color:#a97c00}
+  a.btn{text-decoration:none;display:inline-flex;align-items:center}
+
+  /* ---------- Barra de equipos ---------- */
+  .equipos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .equipo{display:flex;align-items:center;gap:8px;background:var(--panel);
+          border:1px solid var(--borde);border-radius:13px;padding:6px 10px}
+  .equipo .punto{width:20px;height:20px;border-radius:50%;border:2px solid #fff;flex:none;box-shadow:0 2px 4px #0009}
+  .equipo input[type="text"]{
+    background:transparent;border:0;color:var(--texto);font-weight:900;font-size:16px;
+    width:110px;min-height:36px;padding:2px 4px;border-radius:7px}
+  .equipo input[type="text"]:focus{outline:2px solid var(--oro);background:#0005}
+  .equipo input[type="color"]{width:38px;height:38px;border:1px solid var(--borde);
+    border-radius:9px;background:var(--panel2);padding:3px;cursor:pointer}
+  .vs{font-weight:900;color:var(--suave)}
+  .formacion-actual{margin-left:auto;color:var(--suave);font-weight:800;font-size:14px}
+  .formacion-actual b{color:var(--oro)}
+
+  /* ---------- Herramientas ---------- */
+  .herramientas{
+    display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+    background:var(--panel);border:1px solid var(--borde);border-radius:15px;
+    padding:10px 12px;margin-bottom:12px}
+  .grupo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .grupo .etiqueta{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--suave);text-transform:uppercase;margin-right:2px}
+  .herramientas .btn{min-height:38px;padding:6px 12px;font-size:14px}
+  select.btn{appearance:none;padding-right:26px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--suave) 50%),linear-gradient(135deg,var(--suave) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+  .muestra{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff55;cursor:pointer;padding:0;flex:none}
+  .muestra.activa{border-color:var(--oro);transform:scale(1.12)}
+
+  /* ---------- Tablero ---------- */
+  .marco{
+    background:linear-gradient(160deg,#7a4a21,#5b3515 55%,#6e421c);
+    border-radius:18px;padding:clamp(7px,1.4vw,14px);
+    box-shadow:0 18px 44px #000c,inset 0 2px 0 #ffffff33,inset 0 -3px 0 #0007}
+  .tablero{
+    position:relative;width:100%;aspect-ratio:3/2.05;border-radius:10px;overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 40%,transparent 55%,#00000038 100%),
+      repeating-linear-gradient(90deg,#1e9e4a 0 7.14%,#1a8f42 7.14% 14.28%);
+    box-shadow:inset 0 0 0 2px #0006,inset 0 0 60px #0005;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  .banco{
+    position:absolute;left:0;right:0;height:7.4%;display:flex;align-items:center;
+    padding:0 12px;color:#ffffffd9;font-size:clamp(10px,1.5vw,13px);font-weight:900;
+    letter-spacing:.07em;text-transform:uppercase;text-shadow:0 1px 2px #000a;pointer-events:none}
+  .banco.arriba{top:0;background:linear-gradient(#00000055,transparent);justify-content:flex-end}
+  .banco.abajo{bottom:0;background:linear-gradient(transparent,#00000055);align-items:flex-end;padding-bottom:5px;justify-content:flex-start}
+  .campo{position:absolute;left:3.4%;right:3.4%;top:7.6%;bottom:7.6%}
+  .campo svg{width:100%;height:100%;display:block;overflow:visible}
+  #lienzo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+  .ficha{
+    position:absolute;z-index:5;transform:translate(-50%,-50%);
+    width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:clamp(12px,1.7vw,17px);color:#fff;
+    border:2.5px solid #fff;cursor:grab;touch-action:none;
+    box-shadow:0 4px 7px #000a,inset 0 -5px 8px #0006,inset 0 4px 6px #ffffff55;
+    text-shadow:0 1px 2px #000c;transition:left .45s ease,top .45s ease}
+  .ficha::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1.5px solid #ffffff70;pointer-events:none}
+  .ficha.roja{background:radial-gradient(circle at 32% 28%,#ffffff88,transparent 42%),var(--rojo)}
+  .ficha.azul{background:radial-gradient(circle at 32% 28%,#ffffff88,transparent 42%),var(--azul)}
+  .ficha.amarilla{background:radial-gradient(circle at 32% 28%,#ffffffaa,transparent 42%),#ffd600;color:#333;border-color:#333;text-shadow:none;width:clamp(23px,3vw,34px);height:clamp(23px,3vw,34px)}
+  .ficha.cono{background:radial-gradient(circle at 35% 30%,#ffd9b0,transparent 45%),#f97316;border-color:#fff7ed;
+    width:clamp(22px,2.8vw,32px);height:clamp(22px,2.8vw,32px);font-size:clamp(11px,1.5vw,15px)}
+  .ficha.cono::after{border-color:#ffffff90}
+  #balon{background:radial-gradient(circle at 32% 28%,#fff,#d7dde8 70%);border-color:#222;color:#111;
+    width:clamp(28px,3.6vw,42px);height:clamp(28px,3.6vw,42px);font-size:clamp(16px,2.4vw,24px);z-index:6}
+  #balon::after{display:none}
+  .ficha.arrastrando{cursor:grabbing;transition:none;scale:1.18;z-index:20;
+    box-shadow:0 12px 18px #000b,inset 0 -5px 8px #0006,inset 0 4px 6px #ffffff55}
+  .ficha.seleccionada{outline:3px solid var(--oro);outline-offset:2px}
+  .ficha:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+  .tablero.dibujando{cursor:crosshair}
+  .tablero.dibujando .ficha{pointer-events:none}
+  .tablero.borrando{cursor:cell}
+
+  .pie{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;color:var(--suave);font-size:14px}
+  .pie .guardado{margin-left:auto;font-weight:800}
+  .guardado.ok{color:#4ade80}
+
+  /* ---------- Ayuda y aviso ---------- */
+  .fondo-modal{position:fixed;inset:0;background:#04070fd9;z-index:50;display:none;
+    align-items:center;justify-content:center;padding:16px}
+  .fondo-modal.abierto{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--borde);border-radius:18px;
+    max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px;
+    box-shadow:0 24px 60px #000d}
+  .modal h2{margin:0 0 10px;font-size:22px}
+  .modal li{margin:7px 0;line-height:1.45}
+  .modal ul{padding-left:20px;margin:8px 0 16px}
+  #aviso{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:#0f2c1c;color:#bbf7d0;border:1px solid #22c55e;
+    font-weight:900;padding:12px 20px;border-radius:13px;z-index:60;opacity:0;
+    transition:transform .3s,opacity .3s;box-shadow:0 12px 30px #000c;pointer-events:none;
+    max-width:92vw;text-align:center}
+  #aviso.visible{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:640px){
+    .app{padding:8px 8px 14px}
+    .equipo input[type="text"]{width:82px;font-size:15px}
+    .formacion-actual{margin-left:0;width:100%}
+    .tablero{aspect-ratio:3/2.35}
+    .herramientas{gap:8px 12px;padding:9px}
+    .herramientas .btn{font-size:13px;padding:6px 10px}
+    .cab-acciones{margin-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){.ficha{transition:none}}
 </style>
 </head>
 <body>
-<div class="board" id="board">
-  <div class="field">
-    <div class="midline"></div>
-    <div class="circle"><div class="spot"></div></div>
-    <div class="area left"></div><div class="area right"></div>
-    <div class="small-area left"></div><div class="small-area right"></div>
-    <div class="penalty left"></div><div class="penalty right"></div>
-    <div class="goal left"></div><div class="goal right"></div>
+<div class="app" id="app">
+
+  <header>
+    <div class="titulo">
+      <span class="num">#010</span>
+      <h1>Tablero Táctico</h1>
+      <p class="sub">La pizarra del entrenador: mueve las fichas y dibuja tu jugada.</p>
+    </div>
+    <div class="cab-acciones">
+      <button class="btn" id="btnAyuda" type="button">Cómo se usa</button>
+      <button class="btn" id="btnPantalla" type="button">Pantalla grande</button>
+      <a class="btn oro" id="btnVolver" href="juegos.html">Volver a juegos</a>
+    </div>
+  </header>
+
+  <div class="equipos">
+    <div class="equipo">
+      <span class="punto" id="puntoRojo" style="background:var(--rojo)"></span>
+      <input type="text" id="nombreRojo" value="Rojos" maxlength="18" aria-label="Nombre del equipo de la izquierda">
+      <input type="color" id="colorRojo" value="#e53935" aria-label="Color del equipo de la izquierda">
+    </div>
+    <span class="vs">contra</span>
+    <div class="equipo">
+      <span class="punto" id="puntoAzul" style="background:var(--azul)"></span>
+      <input type="text" id="nombreAzul" value="Azules" maxlength="18" aria-label="Nombre del equipo de la derecha">
+      <input type="color" id="colorAzul" value="#1976d2" aria-label="Color del equipo de la derecha">
+    </div>
+    <span class="formacion-actual">Formación: <b id="formacionActual">4-4-2</b></span>
   </div>
-  <div class="outside top" id="yellowTop"></div>
-  <div class="outside bottom" id="yellowBottom"></div>
-  <div class="player" id="ball" style="left:50%;top:50%">⚽</div>
+
+  <div class="herramientas" role="toolbar" aria-label="Herramientas del tablero">
+    <div class="grupo" role="group" aria-label="Herramienta">
+      <span class="etiqueta">Herramienta</span>
+      <button class="btn activo" type="button" data-herramienta="mover">Mover fichas</button>
+      <button class="btn" type="button" data-herramienta="dibujar">Dibujar</button>
+      <button class="btn" type="button" data-herramienta="flecha">Flecha</button>
+      <button class="btn" type="button" data-herramienta="borrar">Borrar trazo</button>
+    </div>
+    <div class="grupo" role="group" aria-label="Color del rotulador">
+      <span class="etiqueta">Rotulador</span>
+      <button class="muestra activa" type="button" data-color="#ffffff" style="background:#ffffff" aria-label="Rotulador blanco"></button>
+      <button class="muestra" type="button" data-color="#ffd600" style="background:#ffd600" aria-label="Rotulador amarillo"></button>
+      <button class="muestra" type="button" data-color="#ff1744" style="background:#ff1744" aria-label="Rotulador rojo"></button>
+      <button class="muestra" type="button" data-color="#111827" style="background:#111827" aria-label="Rotulador negro"></button>
+    </div>
+    <div class="grupo">
+      <span class="etiqueta">Formación</span>
+      <select class="btn" id="selFormacion" aria-label="Elegir formación para los dos equipos">
+        <option value="4-4-2" selected>4-4-2</option>
+        <option value="4-3-3">4-3-3</option>
+        <option value="3-5-2">3-5-2</option>
+        <option value="5-3-2">5-3-2</option>
+      </select>
+    </div>
+    <div class="grupo">
+      <button class="btn" id="btnDeshacer" type="button">Deshacer</button>
+      <button class="btn" id="btnLados" type="button">Intercambiar lados</button>
+      <button class="btn" id="btnLimpiar" type="button">Limpiar dibujos</button>
+      <button class="btn" id="btnReiniciar" type="button">Reiniciar</button>
+      <button class="btn verde" id="btnGuardar" type="button">Guardar táctica</button>
+    </div>
+  </div>
+
+  <div class="marco">
+    <div class="tablero" id="tablero" aria-label="Campo de fútbol con fichas arrastrables">
+      <div class="banco arriba">Fichas extra</div>
+      <div class="campo" aria-hidden="true">
+        <svg viewBox="-46 -24 1142 688" preserveAspectRatio="none">
+          <g fill="none" stroke="#ffffff" stroke-width="4">
+            <rect x="-38" y="247" width="38" height="146" fill="#ffffff22"/>
+            <rect x="1050" y="247" width="38" height="146" fill="#ffffff22"/>
+            <rect x="0" y="0" width="1050" height="640"/>
+            <line x1="525" y1="0" x2="525" y2="640"/>
+            <circle cx="525" cy="320" r="92"/>
+            <rect x="0" y="119" width="165" height="402"/>
+            <rect x="885" y="119" width="165" height="402"/>
+            <rect x="0" y="229" width="55" height="183"/>
+            <rect x="995" y="229" width="55" height="183"/>
+            <path d="M165 252 A92 92 0 0 1 165 388"/>
+            <path d="M885 252 A92 92 0 0 0 885 388"/>
+            <path d="M0 14 A14 14 0 0 0 14 0"/>
+            <path d="M1036 0 A14 14 0 0 0 1050 14"/>
+            <path d="M0 626 A14 14 0 0 1 14 640"/>
+            <path d="M1036 640 A14 14 0 0 1 1050 626"/>
+          </g>
+          <g fill="#ffffff">
+            <circle cx="525" cy="320" r="6"/>
+            <circle cx="110" cy="320" r="6"/>
+            <circle cx="940" cy="320" r="6"/>
+          </g>
+        </svg>
+      </div>
+      <canvas id="lienzo"></canvas>
+      <div class="banco abajo">Fichas extra</div>
+    </div>
+  </div>
+
+  <div class="pie">
+    <span>Arrastra jugadores, balón, fichas amarillas y conos con el ratón o con el dedo.</span>
+    <span class="guardado" id="estadoGuardado">Tu táctica se guarda sola al mover algo.</span>
+  </div>
 </div>
-<div class="controls"><button id="reset">Reiniciar</button><button id="back">Volver</button></div>
+
+<div class="fondo-modal" id="fondoAyuda" role="dialog" aria-modal="true" aria-labelledby="tituloAyuda">
+  <div class="modal">
+    <h2 id="tituloAyuda">Cómo se usa el Tablero Táctico</h2>
+    <ul>
+      <li><b>Mover fichas:</b> arrastra cualquier jugador, el balón, las fichas amarillas de los bancos o los conos naranjas.</li>
+      <li><b>Dibujar:</b> pinta líneas con el rotulador, como en la pizarra del entrenador.</li>
+      <li><b>Flecha:</b> arrastra desde donde sale la jugada hasta donde va, y se dibuja una flecha.</li>
+      <li><b>Borrar trazo:</b> pasa el dedo o el ratón sobre un dibujo para quitarlo.</li>
+      <li><b>Formación:</b> elige 4-4-2, 4-3-3, 3-5-2 o 5-3-2 y los dos equipos se colocan solos.</li>
+      <li><b>Equipos:</b> cambia el nombre y el color de cada equipo arriba del tablero.</li>
+      <li><b>Guardar táctica:</b> tu tablero se guarda solo en tu cuenta de Pixel Games; al volver, estará tal y como lo dejaste.</li>
+      <li><b>Teclado:</b> pulsa una ficha y muévela con las flechas. Ctrl+Z deshace el último cambio.</li>
+    </ul>
+    <button class="btn oro" id="btnCerrarAyuda" type="button">¡A entrenar!</button>
+  </div>
+</div>
+
+<div id="aviso" role="status"></div>
 
 <script>
-const board=document.getElementById('board');
-const initial=[];
-const red=[
-[8,50,1],[20,18,2],[20,38,3],[20,62,4],[20,82,5],
-[38,12,6],[38,32,8],[38,50,10],[38,68,7],[38,88,11],[50,50,9]];
-const blue=[
-[92,50,1],[80,18,2],[80,38,3],[80,62,4],[80,82,5],
-[62,12,6],[62,32,8],[62,50,10],[62,68,7],[62,88,11],[50,50,9]];
-function addTeam(items,cls){
-  items.forEach(([x,y,n])=>{
-    const p=document.createElement('div');
-    p.className='player '+cls;
-    p.textContent=n;
-    p.style.left=x+'%';p.style.top=y+'%';
-    p.dataset.x=x;p.dataset.y=y;
-    board.appendChild(p);
-    initial.push({el:p,x,y});
-    drag(p);
+"use strict";
+/* ============================================================
+   #010 · TABLERO TÁCTICO MEJORADO — Pixel Games (juego10.html)
+   Pizarra magnética: fichas arrastrables, dibujo con rotulador,
+   flechas, formaciones y guardado en progreso['juego10.html'].
+   ============================================================ */
+const tablero = document.getElementById('tablero');
+const lienzo = document.getElementById('lienzo');
+const ctx = lienzo.getContext('2d');
+
+/* ---------- Sesión y guardado (compatible con juegos.html) ---------- */
+function detectarUsuario() {
+  const p = new URLSearchParams(location.search);
+  const deUrl = p.get('user') || p.get('usuario') || p.get('username');
+  if (deUrl && deUrl.trim()) return deUrl.trim();
+  for (const clave of ['pixelgames_session','pixelgames_usuario','usuarioActivo','currentUser','username','usuario','user']) {
+    try {
+      const v = localStorage.getItem(clave) || sessionStorage.getItem(clave);
+      if (v && v.trim() && v !== 'Invitado') {
+        try {
+          const j = JSON.parse(v);
+          if (typeof j === 'string' && j.trim()) return j.trim();
+          if (j && (j.username || j.nombre || j.user)) return String(j.username || j.nombre || j.user).trim();
+        } catch (e) { return v.trim(); }
+      }
+    } catch (e) {}
+  }
+  return 'Invitado';
+}
+const usuarioActivo = detectarUsuario();
+document.getElementById('btnVolver').href =
+  'juegos.html?user=' + encodeURIComponent(usuarioActivo);
+
+function leerProgreso() {
+  try {
+    const usuarios = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+    const u = usuarios[usuarioActivo];
+    if (u && u.progreso && u.progreso['juego10.html']) return u.progreso['juego10.html'];
+  } catch (e) {}
+  return null;
+}
+let temporizadorGuardado = null;
+function guardar(avisar) {
+  const estado = {
+    version: 2,
+    juego: 'juego10.html',
+    actualizado: Date.now(),
+    formacion: formacionActual,
+    nombres: { rojo: nombreRojo.value, azul: nombreAzul.value },
+    colores: { rojo: colorRojo.value, azul: colorAzul.value },
+    fichas: fichas.map(f => ({ id: f.id, x: +f.x.toFixed(2), y: +f.y.toFixed(2) })),
+    dibujos: dibujos
+  };
+  try {
+    const usuarios = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+    if (!usuarios[usuarioActivo] || typeof usuarios[usuarioActivo] !== 'object') {
+      usuarios[usuarioActivo] = { coins: 5000, monedas: 5000 };
+    }
+    if (!usuarios[usuarioActivo].progreso) usuarios[usuarioActivo].progreso = {};
+    usuarios[usuarioActivo].progreso['juego10.html'] = estado;
+    usuarios[usuarioActivo].ultimoGuardado = Date.now();
+    localStorage.setItem('pixelgames_users', JSON.stringify(usuarios));
+    const el = document.getElementById('estadoGuardado');
+    el.textContent = 'Táctica guardada en tu cuenta ✓';
+    el.classList.add('ok');
+    if (avisar) mostrarAviso('Táctica guardada. Al volver estará igual que ahora.');
+  } catch (e) {
+    if (avisar) mostrarAviso('No se pudo guardar en este navegador.');
+  }
+}
+function guardarPronto() {
+  clearTimeout(temporizadorGuardado);
+  temporizadorGuardado = setTimeout(() => guardar(false), 450);
+}
+
+/* ---------- Datos del tablero ---------- */
+const NUMEROS = [1, 2, 3, 4, 5, 6, 8, 10, 7, 11, 9];
+const FORMACIONES = {
+  '4-4-2': [[7,50],[21,17],[19,38],[19,62],[21,83],[38,15],[36,38],[36,62],[38,85],[45,36],[45,64]],
+  '4-3-3': [[7,50],[21,17],[19,38],[19,62],[21,83],[34,30],[32,50],[34,70],[44,18],[46,50],[44,82]],
+  '3-5-2': [[7,50],[19,26],[17,50],[19,74],[37,12],[35,31],[33,50],[35,69],[37,88],[45,36],[45,64]],
+  '5-3-2': [[7,50],[23,13],[19,31],[18,50],[19,69],[23,87],[37,29],[35,50],[37,71],[45,36],[45,64]]
+};
+let formacionActual = '4-4-2';
+let herramienta = 'mover';
+let colorRotulador = '#ffffff';
+let dibujos = [];
+const fichas = [];
+const historial = [];
+
+const nombreRojo = document.getElementById('nombreRojo');
+const nombreAzul = document.getElementById('nombreAzul');
+const colorRojo = document.getElementById('colorRojo');
+const colorAzul = document.getElementById('colorAzul');
+
+function crearFicha(id, clase, texto, x, y, etiqueta) {
+  const el = document.createElement('div');
+  el.className = 'ficha ' + clase;
+  if (id === 'balon') el.id = 'balon';
+  el.textContent = texto;
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', etiqueta);
+  const ficha = { id, el, x, y };
+  colocar(ficha);
+  tablero.appendChild(el);
+  fichas.push(ficha);
+  hacerArrastrable(ficha);
+  return ficha;
+}
+function colocar(f) { f.el.style.left = f.x + '%'; f.el.style.top = f.y + '%'; }
+
+function posicionesIniciales() {
+  const pos = {};
+  FORMACIONES[formacionActual].forEach(([x, y], i) => {
+    pos['rojo-' + NUMEROS[i]] = [x, y];
+    pos['azul-' + NUMEROS[i]] = [100 - x, y];
+  });
+  for (let i = 0; i < 5; i++) {
+    pos['amarilla-' + (i + 1)] = [35 + i * 7.5, 3.8];
+    pos['amarilla-' + (i + 6)] = [35 + i * 7.5, 96.2];
+  }
+  for (let i = 0; i < 3; i++) {
+    pos['cono-' + (i + 1)] = [5 + i * 6, 3.8];
+    pos['cono-' + (i + 4)] = [83 + i * 6, 96.2];
+  }
+  pos['balon'] = [50, 50];
+  return pos;
+}
+
+function crearTodas() {
+  const pos = posicionesIniciales();
+  NUMEROS.forEach(n => {
+    crearFicha('rojo-' + n, 'roja', n, pos['rojo-' + n][0], pos['rojo-' + n][1],
+      'Jugador ' + n + ' del equipo de la izquierda');
+    crearFicha('azul-' + n, 'azul', n, pos['azul-' + n][0], pos['azul-' + n][1],
+      'Jugador ' + n + ' del equipo de la derecha');
+  });
+  for (let i = 1; i <= 10; i++)
+    crearFicha('amarilla-' + i, 'amarilla', i, pos['amarilla-' + i][0], pos['amarilla-' + i][1],
+      'Ficha amarilla ' + i);
+  for (let i = 1; i <= 6; i++)
+    crearFicha('cono-' + i, 'cono', '▲', pos['cono-' + i][0], pos['cono-' + i][1], 'Cono ' + i);
+  crearFicha('balon', '', '⚽', 50, 50, 'Balón');
+}
+
+/* ---------- Historial (deshacer) ---------- */
+function foto() {
+  return JSON.stringify({
+    formacion: formacionActual,
+    fichas: fichas.map(f => [f.id, f.x, f.y]),
+    dibujos
   });
 }
-addTeam(red,'red');addTeam(blue,'blue');
+function recordar() {
+  historial.push(foto());
+  if (historial.length > 40) historial.shift();
+}
+function deshacer() {
+  const anterior = historial.pop();
+  if (!anterior) { mostrarAviso('No hay nada que deshacer.'); return; }
+  const estado = JSON.parse(anterior);
+  formacionActual = estado.formacion;
+  document.getElementById('selFormacion').value = formacionActual;
+  document.getElementById('formacionActual').textContent = formacionActual;
+  const porId = {};
+  estado.fichas.forEach(([id, x, y]) => porId[id] = [x, y]);
+  fichas.forEach(f => { if (porId[f.id]) { f.x = porId[f.id][0]; f.y = porId[f.id][1]; colocar(f); } });
+  dibujos = estado.dibujos || [];
+  pintarDibujos();
+  guardarPronto();
+}
 
-for(let i=0;i<5;i++){
-  for(const id of ['yellowTop','yellowBottom']){
-    const p=document.createElement('div');
-    p.className='player yellow';
-    p.textContent=i+1;
-    p.style.position='relative';p.style.left='auto';p.style.top='auto';
-    document.getElementById(id).appendChild(p);
+/* ---------- Sonido suave de ficha ---------- */
+let audio = null;
+function sonar(frecuencia) {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sine'; o.frequency.value = frecuencia;
+    g.gain.setValueAtTime(0.12, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.13);
+  } catch (e) {}
+}
+
+/* ---------- Arrastrar fichas (ratón y táctil) ---------- */
+let seleccionada = null;
+function seleccionar(f) {
+  if (seleccionada) seleccionada.el.classList.remove('seleccionada');
+  seleccionada = f;
+  if (f) f.el.classList.add('seleccionada');
+}
+function puntoEnTablero(e) {
+  const r = tablero.getBoundingClientRect();
+  return {
+    x: Math.max(1.6, Math.min(98.4, (e.clientX - r.left) / r.width * 100)),
+    y: Math.max(2.2, Math.min(97.8, (e.clientY - r.top) / r.height * 100))
+  };
+}
+function hacerArrastrable(f) {
+  let arrastrando = false, dx = 0, dy = 0, movida = false;
+  f.el.addEventListener('pointerdown', e => {
+    if (herramienta !== 'mover') return;
+    e.preventDefault();
+    seleccionar(f);
+    const p = puntoEnTablero(e);
+    dx = f.x - p.x; dy = f.y - p.y;
+    arrastrando = true; movida = false;
+    f.el.classList.add('arrastrando');
+    f.el.setPointerCapture(e.pointerId);
+    sonar(520);
+  });
+  f.el.addEventListener('pointermove', e => {
+    if (!arrastrando) return;
+    const p = puntoEnTablero(e);
+    const nx = Math.max(1.6, Math.min(98.4, p.x + dx));
+    const ny = Math.max(2.2, Math.min(97.8, p.y + dy));
+    if (!movida && Math.hypot(nx - f.x, ny - f.y) > 0.4) { recordar(); movida = true; }
+    f.x = nx; f.y = ny; colocar(f);
+  });
+  const soltar = () => {
+    if (!arrastrando) return;
+    arrastrando = false;
+    f.el.classList.remove('arrastrando');
+    sonar(340);
+    if (movida) guardarPronto();
+  };
+  f.el.addEventListener('pointerup', soltar);
+  f.el.addEventListener('pointercancel', soltar);
+  f.el.addEventListener('focus', () => seleccionar(f));
+  f.el.addEventListener('keydown', e => {
+    const paso = e.shiftKey ? 4 : 1.2;
+    let usado = true;
+    if (e.key === 'ArrowLeft') f.x = Math.max(1.6, f.x - paso);
+    else if (e.key === 'ArrowRight') f.x = Math.min(98.4, f.x + paso);
+    else if (e.key === 'ArrowUp') f.y = Math.max(2.2, f.y - paso);
+    else if (e.key === 'ArrowDown') f.y = Math.min(97.8, f.y + paso);
+    else usado = false;
+    if (usado) { e.preventDefault(); colocar(f); guardarPronto(); }
+  });
+}
+
+/* ---------- Dibujo con rotulador y flechas ---------- */
+function ajustarLienzo() {
+  const r = tablero.getBoundingClientRect();
+  const escala = Math.min(window.devicePixelRatio || 1, 2);
+  lienzo.width = Math.round(r.width * escala);
+  lienzo.height = Math.round(r.height * escala);
+  pintarDibujos();
+}
+function pintarDibujos(temporal) {
+  const w = lienzo.width, h = lienzo.height;
+  if (!w || !h) return;
+  ctx.clearRect(0, 0, w, h);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const lista = temporal ? dibujos.concat([temporal]) : dibujos;
+  for (const d of lista) {
+    ctx.strokeStyle = d.color; ctx.fillStyle = d.color;
+    ctx.lineWidth = Math.max(3, w * 0.0045);
+    ctx.shadowColor = '#00000088'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
+    if (d.tipo === 'linea' && d.puntos.length > 1) {
+      ctx.beginPath();
+      d.puntos.forEach(([x, y], i) =>
+        i ? ctx.lineTo(x / 100 * w, y / 100 * h) : ctx.moveTo(x / 100 * w, y / 100 * h));
+      ctx.stroke();
+    } else if (d.tipo === 'flecha') {
+      const x1 = d.x1 / 100 * w, y1 = d.y1 / 100 * h;
+      const x2 = d.x2 / 100 * w, y2 = d.y2 / 100 * h;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const punta = Math.max(16, w * 0.028);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - punta * Math.cos(ang - 0.45), y2 - punta * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - punta * Math.cos(ang + 0.45), y2 - punta * Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+}
+let trazoActual = null;
+tablero.addEventListener('pointerdown', e => {
+  if (herramienta === 'mover') return;
+  e.preventDefault();
+  tablero.setPointerCapture(e.pointerId);
+  const p = puntoEnTablero(e);
+  if (herramienta === 'dibujar') {
+    trazoActual = { tipo: 'linea', color: colorRotulador, puntos: [[p.x, p.y]] };
+  } else if (herramienta === 'flecha') {
+    trazoActual = { tipo: 'flecha', color: colorRotulador, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+  } else if (herramienta === 'borrar') {
+    if (dibujos.length) recordar();
+    borrarCerca(p, true);
+    trazoActual = { tipo: 'borrando' };
+  }
+});
+tablero.addEventListener('pointermove', e => {
+  if (!trazoActual) return;
+  const p = puntoEnTablero(e);
+  if (trazoActual.tipo === 'linea') {
+    const ult = trazoActual.puntos[trazoActual.puntos.length - 1];
+    if (Math.hypot(p.x - ult[0], p.y - ult[1]) > 0.35) trazoActual.puntos.push([p.x, p.y]);
+    pintarDibujos(trazoActual);
+  } else if (trazoActual.tipo === 'flecha') {
+    trazoActual.x2 = p.x; trazoActual.y2 = p.y;
+    pintarDibujos(trazoActual);
+  } else if (trazoActual.tipo === 'borrando') {
+    borrarCerca(p, false);
+  }
+});
+function terminarTrazo() {
+  if (!trazoActual) return;
+  const t = trazoActual; trazoActual = null;
+  if (t.tipo === 'linea' && t.puntos.length > 1) { recordar(); dibujos.push(t); guardarPronto(); }
+  else if (t.tipo === 'flecha' && Math.hypot(t.x2 - t.x1, t.y2 - t.y1) > 2) {
+    recordar(); dibujos.push(t); guardarPronto(); sonar(660);
+  }
+  pintarDibujos();
+}
+tablero.addEventListener('pointerup', terminarTrazo);
+tablero.addEventListener('pointercancel', terminarTrazo);
+
+function distanciaAPunto(d, p) {
+  if (d.tipo === 'linea')
+    return Math.min.apply(null, d.puntos.map(([x, y]) => Math.hypot(x - p.x, y - p.y)));
+  if (d.tipo === 'flecha') {
+    const pasos = 14; let min = 1e9;
+    for (let i = 0; i <= pasos; i++) {
+      const x = d.x1 + (d.x2 - d.x1) * i / pasos;
+      const y = d.y1 + (d.y2 - d.y1) * i / pasos;
+      min = Math.min(min, Math.hypot(x - p.x, y - p.y));
+    }
+    return min;
+  }
+  return 1e9;
+}
+function borrarCerca(p, primero) {
+  const antes = dibujos.length;
+  dibujos = dibujos.filter(d => distanciaAPunto(d, p) > 3.2);
+  if (dibujos.length !== antes) {
+    if (primero) { /* el historial se guarda abajo */ }
+    pintarDibujos(); guardarPronto();
   }
 }
-initial.push({el:ball,x:50,y:50});
-function drag(el){
-  let moving=false;
-  function move(e){
-    const r=board.getBoundingClientRect();
-    let x=(e.clientX-r.left)/r.width*100;
-    let y=(e.clientY-r.top)/r.height*100;
-    x=Math.max(2,Math.min(98,x));y=Math.max(2,Math.min(98,y));
-    el.style.left=x+'%';el.style.top=y+'%';
-  }
-  el.addEventListener('pointerdown',e=>{moving=true;el.setPointerCapture(e.pointerId);move(e)});
-  el.addEventListener('pointermove',e=>{if(moving)move(e)});
-  el.addEventListener('pointerup',()=>moving=false);
-  el.addEventListener('pointercancel',()=>moving=false);
+
+/* ---------- Herramientas y botones ---------- */
+document.querySelectorAll('[data-herramienta]').forEach(b => {
+  b.addEventListener('click', () => {
+    herramienta = b.dataset.herramienta;
+    document.querySelectorAll('[data-herramienta]').forEach(o =>
+      o.classList.toggle('activo', o === b));
+    tablero.classList.toggle('dibujando', herramienta !== 'mover');
+    tablero.classList.toggle('borrando', herramienta === 'borrar');
+  });
+});
+document.querySelectorAll('[data-color]').forEach(b => {
+  b.addEventListener('click', () => {
+    colorRotulador = b.dataset.color;
+    document.querySelectorAll('[data-color]').forEach(o =>
+      o.classList.toggle('activa', o === b));
+    if (herramienta === 'mover' || herramienta === 'borrar')
+      document.querySelector('[data-herramienta="dibujar"]').click();
+  });
+});
+
+function aplicarFormacion(nombre, recordarAntes) {
+  if (!FORMACIONES[nombre]) return;
+  if (recordarAntes) recordar();
+  formacionActual = nombre;
+  document.getElementById('formacionActual').textContent = nombre;
+  document.getElementById('selFormacion').value = nombre;
+  FORMACIONES[nombre].forEach(([x, y], i) => {
+    const r = fichas.find(f => f.id === 'rojo-' + NUMEROS[i]);
+    const a = fichas.find(f => f.id === 'azul-' + NUMEROS[i]);
+    if (r) { r.x = x; r.y = y; colocar(r); }
+    if (a) { a.x = 100 - x; a.y = y; colocar(a); }
+  });
+  guardarPronto();
 }
-drag(ball);
-document.getElementById('reset').onclick=()=>{
-  initial.forEach(item=>{item.el.style.left=item.x+'%';item.el.style.top=item.y+'%'});
-};
-document.getElementById('back').onclick=()=>{location.href='juegos.html'};
+document.getElementById('selFormacion').addEventListener('change', e => {
+  aplicarFormacion(e.target.value, true);
+  mostrarAviso('Formación ' + e.target.value + ' colocada en los dos equipos.');
+  sonar(700);
+});
+document.getElementById('btnDeshacer').addEventListener('click', deshacer);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); deshacer(); }
+});
+document.getElementById('btnLados').addEventListener('click', () => {
+  recordar();
+  fichas.forEach(f => {
+    if (f.id.startsWith('rojo-') || f.id.startsWith('azul-') || f.id === 'balon') {
+      f.x = 100 - f.x; colocar(f);
+    }
+  });
+  dibujos.forEach(d => {
+    if (d.tipo === 'linea') d.puntos = d.puntos.map(([x, y]) => [100 - x, y]);
+    if (d.tipo === 'flecha') { d.x1 = 100 - d.x1; d.x2 = 100 - d.x2; }
+  });
+  pintarDibujos(); guardarPronto();
+  mostrarAviso('Equipos intercambiados de lado.');
+});
+document.getElementById('btnLimpiar').addEventListener('click', () => {
+  if (!dibujos.length) { mostrarAviso('No hay dibujos que limpiar.'); return; }
+  recordar(); dibujos = []; pintarDibujos(); guardarPronto();
+  mostrarAviso('Pizarra limpia de dibujos.');
+});
+document.getElementById('btnReiniciar').addEventListener('click', () => {
+  recordar();
+  const pos = posicionesIniciales();
+  fichas.forEach(f => { if (pos[f.id]) { f.x = pos[f.id][0]; f.y = pos[f.id][1]; colocar(f); } });
+  dibujos = []; pintarDibujos(); guardarPronto();
+  mostrarAviso('Tablero reiniciado como al principio.');
+});
+document.getElementById('btnGuardar').addEventListener('click', () => guardar(true));
+
+/* ---------- Equipos: nombre y color ---------- */
+function aplicarColores() {
+  document.documentElement.style.setProperty('--rojo', colorRojo.value);
+  document.documentElement.style.setProperty('--azul', colorAzul.value);
+  document.getElementById('puntoRojo').style.background = colorRojo.value;
+  document.getElementById('puntoAzul').style.background = colorAzul.value;
+}
+[colorRojo, colorAzul].forEach(c =>
+  c.addEventListener('input', () => { aplicarColores(); guardarPronto(); }));
+[nombreRojo, nombreAzul].forEach(n =>
+  n.addEventListener('input', guardarPronto));
+
+/* ---------- Pantalla grande y ayuda ---------- */
+document.getElementById('btnPantalla').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (e) { mostrarAviso('Este navegador no deja poner pantalla grande aquí.'); }
+  setTimeout(ajustarLienzo, 350);
+});
+const fondoAyuda = document.getElementById('fondoAyuda');
+document.getElementById('btnAyuda').addEventListener('click', () => fondoAyuda.classList.add('abierto'));
+document.getElementById('btnCerrarAyuda').addEventListener('click', () => fondoAyuda.classList.remove('abierto'));
+fondoAyuda.addEventListener('click', e => { if (e.target === fondoAyuda) fondoAyuda.classList.remove('abierto'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fondoAyuda.classList.remove('abierto'); });
+
+let avisoTimer = null;
+function mostrarAviso(texto) {
+  const el = document.getElementById('aviso');
+  el.textContent = texto;
+  el.classList.add('visible');
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => el.classList.remove('visible'), 2800);
+}
+
+/* ---------- Arranque: crear y recuperar la táctica guardada ---------- */
+crearTodas();
+(function recuperar() {
+  const guardado = leerProgreso();
+  if (!guardado || !Array.isArray(guardado.fichas)) return;
+  if (guardado.formacion && FORMACIONES[guardado.formacion]) {
+    formacionActual = guardado.formacion;
+    document.getElementById('selFormacion').value = formacionActual;
+    document.getElementById('formacionActual').textContent = formacionActual;
+  }
+  if (guardado.nombres) {
+    if (guardado.nombres.rojo) nombreRojo.value = String(guardado.nombres.rojo).slice(0, 18);
+    if (guardado.nombres.azul) nombreAzul.value = String(guardado.nombres.azul).slice(0, 18);
+  }
+  if (guardado.colores) {
+    if (/^#[0-9a-f]{6}$/i.test(guardado.colores.rojo || '')) colorRojo.value = guardado.colores.rojo;
+    if (/^#[0-9a-f]{6}$/i.test(guardado.colores.azul || '')) colorAzul.value = guardado.colores.azul;
+  }
+  const porId = {};
+  guardado.fichas.forEach(f => { if (f && f.id) porId[f.id] = f; });
+  fichas.forEach(f => {
+    const g = porId[f.id];
+    if (g && isFinite(g.x) && isFinite(g.y)) {
+      f.x = Math.max(1.6, Math.min(98.4, +g.x));
+      f.y = Math.max(2.2, Math.min(97.8, +g.y));
+      colocar(f);
+    }
+  });
+  if (Array.isArray(guardado.dibujos)) dibujos = guardado.dibujos;
+  const el = document.getElementById('estadoGuardado');
+  el.textContent = 'Táctica recuperada de tu cuenta ✓';
+  el.classList.add('ok');
+})();
+aplicarColores();
+ajustarLienzo();
+window.addEventListener('resize', ajustarLienzo);
+document.addEventListener('fullscreenchange', () => setTimeout(ajustarLienzo, 120));
 </script>
 </body>
 </html>
