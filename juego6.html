@@ -1,941 +1,1287 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>Dreamer - Monedas</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Dreamer Up Mejorado · #006 · Pixel Games</title>
 <style>
-*{
-    box-sizing:border-box;
-}
-
-html,body{
-    margin:0;
-    width:100%;
-    height:100%;
-    overflow:hidden;
-    font-family:Arial,sans-serif;
-    background:#02030a;
-}
-
-#game{
-    width:100vw;
-    height:100vh;
-}
-
-/* MARCADORES */
-
-#hud{
-    position:fixed;
-    top:18px;
-    left:50%;
-    transform:translateX(-50%);
-    z-index:20;
-
-    display:flex;
-    gap:10px;
-    align-items:center;
-
-    background:rgba(0,0,0,.65);
-    padding:8px;
-
-    border-radius:18px;
-    border:1px solid rgba(255,255,255,.16);
-
-    backdrop-filter:blur(10px);
-}
-
-.marcador{
-    min-width:95px;
-    padding:10px 15px;
-
-    border-radius:13px;
-
-    background:rgba(0,0,0,.75);
-
-    color:white;
-
-    font-size:21px;
-    font-weight:900;
-
-    text-align:center;
-
-    box-shadow:
-        inset 0 0 12px rgba(255,255,255,.04),
-        0 5px 18px rgba(0,0,0,.4);
-}
-
-.btn-guardar {
-    background:#2ecc71;
-    color:#050505;
-    border:none;
-    font-weight:bold;
-    font-size:14px;
-    padding:10px 16px;
-    border-radius:13px;
-    cursor:pointer;
-}
-
-.btn-guardar:disabled {
-    opacity:0.75;
-    cursor:wait;
-}
-
-.moneda{
-    color:#ffd21c;
-}
-
-.dinero{
-    color:#63ff91;
-}
-
-.vida{
-    color:#ff4242;
-}
-
-/* PREGUNTA */
-
-#pregunta{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:60;
-    align-items:center;
-    justify-content:center;
-    background:rgba(0,0,0,.82);
-}
-
-.panelPregunta{
-    width:min(90vw,460px);
-    padding:32px;
-    background:#0a0b14;
-    border:1px solid rgba(255,255,255,.15);
-    border-radius:24px;
-    color:white;
-    text-align:center;
-    box-shadow:0 25px 70px rgba(0,0,0,.8);
-}
-
-.panelPregunta .eyebrow{
-    color:#ffd21c;
-    font-size:13px;
-    letter-spacing:1px;
-    margin-bottom:10px;
-    font-weight:700;
-}
-
-.panelPregunta p{
-    font-size:21px;
-    line-height:1.5;
-    margin:0 0 26px;
-}
-
-.opcionesPregunta{
-    display:flex;
-    gap:14px;
-    justify-content:center;
-}
-
-.opcionesPregunta button{
-    flex:1;
-    border:0;
-    border-radius:15px;
-    padding:16px;
-    font-size:19px;
-    font-weight:900;
-    cursor:pointer;
-    color:white;
-}
-
-#btnSi{background:#1a9b52;}
-#btnNo{background:#c62828;}
-
-.feedback{
-    display:none;
-    font-size:17px;
-    font-weight:800;
-    margin-bottom:18px;
-}
-
-.feedback.correcto{color:#63ff91;}
-.feedback.incorrecto{color:#ff6a6a;}
-
-/* CONTROLES */
-
-#controles{
-    position:fixed;
-    left:50%;
-    bottom:22px;
-    transform:translateX(-50%);
-    z-index:20;
-
-    width:min(90vw,520px);
-
-    display:flex;
-    justify-content:space-between;
-    gap:20px;
-}
-
-.control{
-    width:150px;
-    height:75px;
-
-    border:2px solid rgba(255,255,255,.2);
-    border-radius:22px;
-
-    background:rgba(0,0,0,.7);
-
-    color:white;
-
-    font-size:38px;
-    font-weight:bold;
-
-    box-shadow:
-        0 8px 25px rgba(0,0,0,.5);
-
-    touch-action:none;
-}
-
-.control:active{
-    transform:scale(.94);
-    background:#111;
-}
-
-/* GAME OVER */
-
-#gameOver{
-    display:none;
-
-    position:fixed;
-    inset:0;
-
-    z-index:50;
-
-    align-items:center;
-    justify-content:center;
-
-    background:rgba(0,0,0,.8);
-}
-
-.panel{
-    width:min(90vw,420px);
-
-    padding:35px;
-
-    background:#080910;
-
-    border:1px solid rgba(255,255,255,.15);
-
-    border-radius:25px;
-
-    color:white;
-
-    text-align:center;
-
-    box-shadow:
-        0 25px 70px rgba(0,0,0,.8);
-}
-
-.panel h1{
-    font-size:42px;
-    margin-top:0;
-}
-
-.reiniciar{
-    border:0;
-    border-radius:15px;
-
-    padding:15px 28px;
-
-    background:#000;
-    color:white;
-
-    font-size:19px;
-    font-weight:bold;
-
-    cursor:pointer;
-}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#04061a;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+  #game{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+  .hud-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{background:rgba(6,10,38,.78);border:2px solid rgba(140,170,255,.45);border-radius:999px;padding:7px 14px;font-weight:900;font-size:17px;letter-spacing:.3px;box-shadow:0 4px 16px rgba(0,0,0,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill small{display:block;font-size:9px;letter-spacing:1.6px;color:#9db8ff;font-weight:800}
+  #pillMonedas{color:#ffd94d}#pillVidas{color:#ff7d9c}#pillDist{color:#8ef0c8}
+  .icon-btn{pointer-events:auto;min-width:44px;min-height:44px;border-radius:14px;border:2px solid rgba(140,170,255,.5);background:rgba(6,10,38,.82);color:#fff;font-size:19px;font-weight:900;cursor:pointer;padding:6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+  .icon-btn:active{transform:scale(.94)}
+  #btnGuardar{background:linear-gradient(180deg,#2ee66b,#12a94c);color:#04240f;border-color:#7dffab;font-size:14px}
+  #btnVolver{text-decoration:none;display:inline-flex;align-items:center;font-size:14px}
+  #combo{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:19;font-weight:900;font-size:20px;color:#ffe066;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+  #aviso{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:19;font-weight:900;font-size:17px;color:#bfe3ff;text-shadow:0 2px 10px rgba(0,0,0,.85);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;width:92vw}
+  /* ---------- Controles táctiles ---------- */
+  #controles{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+  .pad{display:flex;gap:12px}
+  .ctl{pointer-events:auto;width:74px;height:74px;border-radius:22px;border:2px solid rgba(160,190,255,.55);background:rgba(8,12,44,.72);color:#fff;font-size:32px;font-weight:900;cursor:pointer;touch-action:none;box-shadow:0 8px 22px rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+  .ctl:active,.ctl.on{background:rgba(64,96,220,.85);transform:scale(.93)}
+  #btnSaltar{width:88px;height:88px;border-radius:50%;background:rgba(255,180,40,.85);border-color:#ffe29a;color:#4a2c00;font-size:15px;line-height:1.15}
+  #btnSaltar:active{background:rgba(255,200,80,.95)}
+  @media (min-width:900px){.ctl{width:64px;height:64px}#btnSaltar{width:76px;height:76px}}
+  @media (max-width:640px){
+    .pill{font-size:14px;padding:5px 10px}
+    .pill small{font-size:8px}
+    .icon-btn{min-width:40px;min-height:40px;font-size:16px;padding:5px 9px}
+    #btnGuardar{font-size:12px}
+    #combo{top:104px;font-size:17px}
+    #aviso{top:134px;font-size:15px}
+  }
+  /* ---------- Paneles ---------- */
+  .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(2,4,20,.55);padding:14px}
+  .hidden{display:none!important}
+  .panel{width:min(94vw,520px);max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#101a4d,#070d33);border:3px solid #4d6fe0;border-radius:26px;padding:22px 24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.75)}
+  .panel .modulo{color:#8ef0c8;font-weight:900;letter-spacing:2.5px;font-size:12px}
+  .panel h1{margin:4px 0 2px;font-size:clamp(34px,8vw,50px);line-height:1.02;text-shadow:0 3px 0 #243a8f,0 6px 18px rgba(0,0,0,.6)}
+  .panel h1 .up{color:#ffd94d}
+  .panel p{color:#cdd9ff;line-height:1.45;margin:10px 0}
+  .reglas{text-align:left;background:rgba(0,0,0,.32);border:1.5px solid rgba(140,170,255,.35);border-radius:16px;padding:12px 16px;margin:14px 0;font-size:15px;line-height:1.55;color:#e6ecff}
+  .reglas b{color:#ffd94d}
+  .big-btn{display:block;width:100%;min-height:56px;border:0;border-radius:17px;background:linear-gradient(180deg,#ffd94d,#ff9d1c);color:#4a2c00;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #b96a00,0 12px 24px rgba(0,0,0,.45);margin-top:12px;padding:12px}
+  .big-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #b96a00}
+  .ghost-btn{display:block;width:100%;min-height:50px;border-radius:15px;background:transparent;border:2px solid #5f7fe8;color:#cdd9ff;font-size:16px;font-weight:900;cursor:pointer;margin-top:10px;padding:10px;text-decoration:none;text-align:center}
+  .stats{display:flex;gap:10px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+  .stat{background:rgba(0,0,0,.35);border:1.5px solid rgba(140,170,255,.4);border-radius:16px;padding:10px 16px;min-width:104px}
+  .stat b{display:block;font-size:27px}.stat span{font-size:11px;letter-spacing:1.4px;color:#9db8ff;font-weight:800}
+  /* ---------- Pregunta ---------- */
+  #preguntaPanel{border-color:#ffd94d}
+  #preguntaPanel .modulo{color:#ffd94d}
+  #textoPregunta{font-size:clamp(19px,4.6vw,24px);font-weight:800;color:#fff;line-height:1.45}
+  .opciones{display:flex;gap:14px;margin-top:18px}
+  .opciones button{flex:1;min-height:64px;border:0;border-radius:17px;font-size:24px;font-weight:900;color:#fff;cursor:pointer}
+  #btnSi{background:linear-gradient(180deg,#2ee66b,#12a94c);box-shadow:0 6px 0 #0a6e31}
+  #btnNo{background:linear-gradient(180deg,#ff6b6b,#d92b2b);box-shadow:0 6px 0 #8f1616}
+  .opciones button:active{transform:translateY(4px);box-shadow:none}
+  #feedback{font-size:19px;font-weight:900;min-height:28px}
+  #feedback.ok{color:#63ff91}#feedback.mal{color:#ff8a8a}
+  #explicacion{color:#cdd9ff}
+  kbd{background:#1b2a66;border:1.5px solid #4d6fe0;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-family:inherit;font-weight:900;color:#fff}
+  #errorBox{position:fixed;inset:auto 12px 110px 12px;z-index:99;background:#5c0d0d;border:2px solid #ff6b6b;border-radius:14px;padding:12px 16px;font-weight:700;display:none}
 </style>
 </head>
-
 <body>
-
-<div id="game"></div>
-
-<!-- MARCADORES Y BOTÓN GUARDAR -->
+<div id="game"><canvas id="lienzo"></canvas></div>
 
 <div id="hud">
-
-    <button class="btn-guardar" id="btnSaveGame" onclick="saveGameProgress()">💾 GUARDAR</button>
-
-    <div class="marcador moneda">
-        🪙 <span id="monedas">0</span>
-    </div>
-
-    <div class="marcador vida">
-        ♥ <span id="vidas">3</span>
-    </div>
-
+  <div class="hud-group">
+    <div class="pill" id="pillMonedas"><small>MONEDAS</small>🪙 <span id="monedas">0</span></div>
+    <div class="pill" id="pillVidas"><small>VIDAS</small><span id="vidas">♥♥♥</span></div>
+    <div class="pill" id="pillDist"><small>DISTANCIA</small><span id="distancia">0</span> m</div>
+  </div>
+  <div class="hud-group">
+    <button class="icon-btn" id="btnGuardar" title="Guardar partida">💾 Guardar</button>
+    <button class="icon-btn" id="btnPausa" title="Pausa (P)" aria-label="Pausa">⏸</button>
+    <button class="icon-btn" id="btnPantalla" title="Pantalla grande" aria-label="Pantalla grande">⛶</button>
+    <a class="icon-btn" id="btnVolver" href="https://pixelgamesweb.github.io/pixelgames/juegos.html" title="Volver a Pixel Games">🏠</a>
+  </div>
 </div>
-
-
-<!-- SOLO IZQUIERDA Y DERECHA -->
+<div id="combo"></div>
+<div id="aviso"></div>
 
 <div id="controles">
-
-    <button class="control" id="izquierda">
-        ←
-    </button>
-
-    <button class="control" id="derecha">
-        →
-    </button>
-
+  <div class="pad">
+    <button class="ctl" id="btnIzq" aria-label="Mover a la izquierda">◀</button>
+    <button class="ctl" id="btnDer" aria-label="Mover a la derecha">▶</button>
+  </div>
+  <button class="ctl" id="btnSaltar" aria-label="Saltar">⬆<br>SALTAR</button>
 </div>
 
-
-<div id="pregunta">
-    <div class="panelPregunta">
-        <div class="eyebrow">🪙 PREGUNTA</div>
-        <p id="textoPregunta"></p>
-        <p class="feedback" id="feedbackPregunta"></p>
-        <div class="opcionesPregunta">
-            <button id="btnSi">SÍ</button>
-            <button id="btnNo">NO</button>
-        </div>
+<!-- INICIO -->
+<div class="overlay" id="inicio">
+  <div class="panel">
+    <div class="modulo">#006 · PIXEL GAMES</div>
+    <h1>🌙 Dreamer <span class="up">Up</span></h1>
+    <p>Corre por el camino de los sueños bajo la aurora boreal. Cada moneda esconde una pregunta de inglés… ¡y los monstruos de pesadilla quieren despertarte!</p>
+    <div class="reglas">
+      🪙 <b>Monedas:</b> al coger una sale una pregunta de inglés. Si aciertas con <b>SÍ</b> o <b>NO</b>, la moneda es tuya. Cada 3 aciertos seguidos, ¡moneda extra!<br>
+      👾 <b>Monstruos:</b> esquívalos o sáltalos por encima. Si te tocan, pierdes un corazón.<br>
+      💖 <b>Corazones:</b> de vez en cuando aparece uno que te cura.<br>
+      🎮 <b>Controles:</b> <kbd>◀</kbd> <kbd>▶</kbd> o <kbd>A</kbd> <kbd>D</kbd> para moverte, <kbd>Espacio</kbd> o <kbd>⬆</kbd> para saltar, <kbd>P</kbd> pausa. En el móvil, los botones de la pantalla o arrastra el dedo.
     </div>
+    <button class="big-btn" id="btnJugar">▶ ¡A SOÑAR!</button>
+    <button class="ghost-btn hidden" id="btnContinuarGuardada">💾 Continuar partida guardada</button>
+    <p id="recordInicio" style="font-size:14px"></p>
+  </div>
 </div>
 
-<div id="gameOver">
-
-    <div class="panel">
-
-        <h1>GAME OVER</h1>
-
-        <p>
-            Monedas:
-            <b id="resultadoMonedas">0</b>
-        </p>
-
-        <p>
-            Aciertos:
-            <b id="resultadoAciertos">0</b>
-        </p>
-
-        <button
-            class="reiniciar"
-            onclick="reiniciarJuego()">
-
-            Volver a jugar
-
-        </button>
-
+<!-- PREGUNTA -->
+<div class="overlay hidden" id="pregunta">
+  <div class="panel" id="preguntaPanel">
+    <div class="modulo">🪙 PREGUNTA DE INGLÉS</div>
+    <p id="textoPregunta"></p>
+    <div class="opciones" id="opciones">
+      <button id="btnSi">SÍ ✔</button>
+      <button id="btnNo">NO ✘</button>
     </div>
-
+    <p id="feedback"></p>
+    <p id="explicacion"></p>
+    <button class="big-btn hidden" id="btnSeguir">Seguir corriendo ▶</button>
+  </div>
 </div>
 
-
-<script type="module">
-
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-
-
-/* =====================================================
-   ESCENA
-===================================================== */
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x02040c);
-scene.fog = new THREE.Fog(0x02040c, 35, 190);
-
-
-/* =====================================================
-   CÁMARA
-===================================================== */
-
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 700);
-camera.position.set(0, 5.3, 10);
-
-
-/* =====================================================
-   RENDER
-===================================================== */
-
-const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-document.getElementById("game").appendChild(renderer.domElement);
-
-
-/* =====================================================
-   LUCES
-===================================================== */
-
-scene.add(new THREE.HemisphereLight(0x425c9a, 0x07100c, 1.1));
-
-const moonLight = new THREE.DirectionalLight(0x9db9ff, 2.2);
-moonLight.position.set(-30, 45, 15);
-moonLight.castShadow=true;
-scene.add(moonLight);
-
-
-/* =====================================================
-   LUNA MEDIO LLENA
-===================================================== */
-
-const moon = new THREE.Mesh(
-    new THREE.SphereGeometry(8, 32, 32),
-    new THREE.MeshStandardMaterial({
-        color:0xe7e9ef,
-        emissive:0x7b88a7,
-        emissiveIntensity:.45,
-        roughness:.9
-    })
-);
-moon.position.set(38, 35, -100);
-scene.add(moon);
-
-
-/* =====================================================
-   AURORA BOREAL
-===================================================== */
-
-const auroraColors=[0x31ffb0, 0x54ff9a, 0x7d5cff, 0xc44dff];
-
-for(let i=0; i<13; i++){
-    const geometry = new THREE.PlaneGeometry(18, 38, 12, 20);
-    const material = new THREE.MeshBasicMaterial({
-        color: auroraColors[i%auroraColors.length],
-        transparent:true,
-        opacity:.12,
-        side: THREE.DoubleSide,
-        depthWrite:false
-    });
-
-    const aurora = new THREE.Mesh(geometry, material);
-    aurora.position.set(-75+i*12, 35+(i%3)*4, -110);
-    aurora.rotation.y = (Math.random()-.5)*.4;
-    aurora.rotation.z = (Math.random()-.5)*.2;
-    scene.add(aurora);
-}
-
-
-/* =====================================================
-   ESTRELLAS
-===================================================== */
-
-const starGeometry = new THREE.BufferGeometry();
-const starPositions=[];
-
-for(let i=0; i<900; i++){
-    starPositions.push(
-        (Math.random()-.5)*350,
-        15+Math.random()*120,
-        -20-Math.random()*220
-    );
-}
-
-starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
-
-const stars = new THREE.Points(
-    starGeometry,
-    new THREE.PointsMaterial({
-        color:0xffffff,
-        size:.45,
-        transparent:true,
-        opacity:.8
-    })
-);
-scene.add(stars);
-
-
-/* =====================================================
-   TERRENO Y CARRETERA
-===================================================== */
-
-const terreno = new THREE.Mesh(
-    new THREE.PlaneGeometry(600, 600),
-    new THREE.MeshStandardMaterial({ color:0x08120f, roughness:1 })
-);
-terreno.rotation.x = -Math.PI/2;
-terreno.position.y=-.05;
-terreno.receiveShadow=true;
-scene.add(terreno);
-
-const carretera = new THREE.Mesh(
-    new THREE.PlaneGeometry(13, 600),
-    new THREE.MeshStandardMaterial({ color:0x20242b, roughness:.8, metalness:.1 })
-);
-carretera.rotation.x = -Math.PI/2;
-carretera.position.y=.02;
-carretera.receiveShadow=true;
-scene.add(carretera);
-
-const lineas=[];
-for(let z=-290; z<100; z+=11){
-    const linea = new THREE.Mesh(
-        new THREE.BoxGeometry(.18, .06, 5),
-        new THREE.MeshStandardMaterial({ color:0xdde1e6 })
-    );
-    linea.position.set(0, .08, z);
-    scene.add(linea);
-    lineas.push(linea);
-}
-
-
-/* =====================================================
-   AGUA Y MONTAÑAS
-===================================================== */
-
-const aguaMaterial = new THREE.MeshStandardMaterial({ color:0x071b2e, metalness:.5, roughness:.2 });
-for(const x of [-24,24]){
-    const agua = new THREE.Mesh(new THREE.PlaneGeometry(32, 600), aguaMaterial);
-    agua.rotation.x = -Math.PI/2;
-    agua.position.set(x, -.02, 0);
-    scene.add(agua);
-}
-
-for(let i=0; i<25; i++){
-    const montaña = new THREE.Mesh(
-        new THREE.ConeGeometry(12+Math.random()*12, 20+Math.random()*25, 7),
-        new THREE.MeshStandardMaterial({ color:0x111a29, roughness:1 })
-    );
-    const lado = Math.random()<.5 ? -1 : 1;
-    montaña.position.set(lado*(25+Math.random()*30), 10, -30-i*12);
-    montaña.castShadow=true;
-    scene.add(montaña);
-}
-
-
-/* =====================================================
-   ÁRBOLES
-===================================================== */
-
-function crearArbol(x, z, escala=1){
-    const grupo = new THREE.Group();
-    const tronco = new THREE.Mesh(
-        new THREE.CylinderGeometry(.35, .5, 4, 10),
-        new THREE.MeshStandardMaterial({ color:0x51341f })
-    );
-    tronco.position.y=2;
-    tronco.castShadow=true;
-    grupo.add(tronco);
-
-    const hojasMaterial = new THREE.MeshStandardMaterial({ color:0x0c4c32, roughness:1 });
-    for(let i=0; i<3; i++){
-        const hojas = new THREE.Mesh(
-            new THREE.ConeGeometry(2.3-i*.45, 3, 10),
-            hojasMaterial
-        );
-        hojas.position.y=4+i*1.5;
-        hojas.castShadow=true;
-        grupo.add(hojas);
-    }
-    grupo.position.set(x, 0, z);
-    grupo.scale.setScalar(escala);
-    scene.add(grupo);
-}
-
-for(let z=-280; z<80; z+=17){
-    crearArbol(-11-Math.random()*8, z, .7+Math.random()*.7);
-    crearArbol(11+Math.random()*8, z+7, .7+Math.random()*.7);
-}
-
-
-/* =====================================================
-   PERSONAJE
-===================================================== */
-
-function crearPersonaje(){
-    const persona = new THREE.Group();
-    const piel = new THREE.MeshStandardMaterial({ color:0xd89a73 });
-    const camiseta = new THREE.MeshStandardMaterial({ color:0x151b28 });
-    const pantalon = new THREE.MeshStandardMaterial({ color:0x090b10 });
-
-    const cabeza = new THREE.Mesh(new THREE.BoxGeometry(.55, .55, .55), piel);
-    cabeza.position.y=2.15;
-    cabeza.castShadow=true;
-    persona.add(cabeza);
-
-    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(.7, .85, .42), camiseta);
-    cuerpo.position.y=1.45;
-    cuerpo.castShadow=true;
-    persona.add(cuerpo);
-
-    for(const x of [-.22,.22]){
-        const pierna = new THREE.Mesh(new THREE.BoxGeometry(.22, .7, .25), pantalon);
-        pierna.position.set(x, .67, 0);
-        pierna.castShadow=true;
-        persona.add(pierna);
-    }
-    return persona;
-}
-
-const jugador = crearPersonaje();
-jugador.scale.setScalar(.75);
-jugador.position.set(0, 0, 5);
-scene.add(jugador);
-
-
-/* =====================================================
-   OBJETOS
-===================================================== */
-
-const monedas=[];
-const monstruos=[];
-
-function crearMoneda(x, z){
-    const moneda = new THREE.Mesh(
-        new THREE.CylinderGeometry(.48, .48, .16, 24),
-        new THREE.MeshStandardMaterial({
-            color:0xffc400,
-            metalness:.85,
-            roughness:.16,
-            emissive:0x6b4000,
-            emissiveIntensity:.7
-        })
-    );
-    moneda.rotation.z = Math.PI/2;
-    moneda.position.set(x, 1.1, z);
-    moneda.castShadow=true;
-    scene.add(moneda);
-    monedas.push(moneda);
-}
-
-function crearMonstruo(x, z){
-    const monstruo = new THREE.Group();
-    const cuerpo = new THREE.Mesh(
-        new THREE.SphereGeometry(.66, 16, 12),
-        new THREE.MeshStandardMaterial({ color:0x5c1e8a, roughness:.7 })
-    );
-    cuerpo.scale.y=1.2;
-    cuerpo.position.y=.68;
-    cuerpo.castShadow=true;
-    monstruo.add(cuerpo);
-
-    const ojoMaterialBlanco = new THREE.MeshBasicMaterial({ color:0xffffff });
-    const ojoMaterialNegro = new THREE.MeshBasicMaterial({ color:0x000000 });
-
-    for(const dx of [-.24,.24]){
-        const ojo = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 10), ojoMaterialBlanco);
-        ojo.position.set(dx, .95, -.55);
-        monstruo.add(ojo);
-
-        const pupila = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 8), ojoMaterialNegro);
-        pupila.position.set(dx, .95, -.68);
-        monstruo.add(pupila);
-    }
-
-    monstruo.position.set(x, 0, z);
-    scene.add(monstruo);
-    monstruos.push(monstruo);
-}
-
-const carriles=[-3.6, 0, 3.6];
-
-for(let z=-25; z>-330; z-=13){
-    const carril = carriles[Math.floor(Math.random()*3)];
-    crearMoneda(carril, z);
-
-    if(Math.random()<.55){
-        crearMoneda(carriles[Math.floor(Math.random()*3)], z-4);
-    }
-    if(Math.random()<.28){
-        crearMonstruo(carriles[Math.floor(Math.random()*3)], z-8);
-    }
-}
-
-
-/* =====================================================
-   VARIABLES
-===================================================== */
-
-let monedasConseguidas=0;
-let aciertos=0;
-let vidas=3;
-let velocidad=.22;
-let jugando=true;
-let pausado=false;
-let izquierda=false;
-let derecha=false;
-
-
-/* =====================================================
-   SISTEMA DE GUARDADO
-===================================================== */
-
-window.saveGameProgress = function(){
-    const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
-    const btn = document.getElementById('btnSaveGame');
-
-    btn.innerText = "Pensando...";
-    btn.disabled = true;
-
-    setTimeout(() => {
-        const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-        if (!users[activeUser]) {
-            users[activeUser] = { password: '', progreso: {} };
-        }
-        if (!users[activeUser].progreso) {
-            users[activeUser].progreso = {};
-        }
-
-        users[activeUser].progreso['juego6.html'] = {
-            monedas: monedasConseguidas,
-            aciertos: aciertos,
-            vidas: vidas,
-            posX: jugador.position.x
-        };
-
-        localStorage.setItem('pixelgames_users', JSON.stringify(users));
-
-        btn.innerText = "¡Guardado!";
-        setTimeout(() => {
-            btn.innerText = "💾 GUARDAR";
-            btn.disabled = false;
-        }, 1500);
-    }, 400);
-};
-
-function loadSavedData(){
-    const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
-    const users = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-
-    if (users[activeUser] && users[activeUser].progreso && users[activeUser].progreso['juego6.html']){
-        return users[activeUser].progreso['juego6.html'];
-    }
-    return null;
-}
-
-
-/* =====================================================
-   CONTROLES
-===================================================== */
-
-function activarIzquierda(){ izquierda=true; }
-function desactivarIzquierda(){ izquierda=false; }
-function activarDerecha(){ derecha=true; }
-function desactivarDerecha(){ derecha=false; }
-
-const botonIzquierda = document.getElementById("izquierda");
-const botonDerecha = document.getElementById("derecha");
-
-botonIzquierda.addEventListener("pointerdown", activarIzquierda);
-botonIzquierda.addEventListener("pointerup", desactivarIzquierda);
-botonIzquierda.addEventListener("pointercancel", desactivarIzquierda);
-botonIzquierda.addEventListener("pointerleave", desactivarIzquierda);
-
-botonDerecha.addEventListener("pointerdown", activarDerecha);
-botonDerecha.addEventListener("pointerup", desactivarDerecha);
-botonDerecha.addEventListener("pointercancel", desactivarDerecha);
-botonDerecha.addEventListener("pointerleave", desactivarDerecha);
-
-addEventListener("keydown", e=>{
-    if(e.key==="ArrowLeft") izquierda=true;
-    if(e.key==="ArrowRight") derecha=true;
-});
-
-addEventListener("keyup", e=>{
-    if(e.key==="ArrowLeft") izquierda=false;
-    if(e.key==="ArrowRight") derecha=false;
-});
-
-
-/* =====================================================
-   PREGUNTAS (SÍ / NO)
-===================================================== */
-
-const preguntas=[
-    { texto:"If you heat ice, it melts. ¿Es correcta esta frase?", respuesta:true },
-    { texto:"'If I will have time, I will call you' — ¿es correcto este condicional?", respuesta:false },
-    { texto:"'She has lived here since 2015' usa el Present Perfect. ¿Correcto?", respuesta:true },
-    { texto:"'I have seen him yesterday' — ¿es correcta esta frase?", respuesta:false },
-    { texto:"El comparativo de 'good' es 'gooder'. ¿Correcto?", respuesta:false },
-    { texto:"'If it rains tomorrow, we will stay home' — ¿es correcto este condicional?", respuesta:true },
-    { texto:"'Water' es un sustantivo incontable. ¿Correcto?", respuesta:true },
-    { texto:"El plural de 'child' es 'childs'. ¿Correcto?", respuesta:false },
-    { texto:"'He don't like coffee' — ¿es correcta esta frase?", respuesta:false },
-    { texto:"'If I were you, I would study more' — ¿es correcto este condicional?", respuesta:true },
-    { texto:"'They is playing football' — ¿es correcta esta frase?", respuesta:false },
-    { texto:"El superlativo de 'happy' es 'happiest'. ¿Correcto?", respuesta:true },
-    { texto:"'I am agree with you' — ¿es correcta esta frase?", respuesta:false },
-    { texto:"'Neither of us like the plan' — ¿es correcta esta frase?", respuesta:true },
-    { texto:"'Yesterday I go to the cinema' — ¿es correcta esta frase?", respuesta:false }
+<!-- PAUSA -->
+<div class="overlay hidden" id="pausa">
+  <div class="panel">
+    <div class="modulo">⏸ PAUSA</div>
+    <h1 style="font-size:38px">Sueño en pausa</h1>
+    <p>El soñador está descansando un momento…</p>
+    <button class="big-btn" id="btnReanudar">▶ Seguir jugando</button>
+    <button class="ghost-btn" id="btnReiniciarPausa">↻ Empezar de nuevo</button>
+    <a class="ghost-btn" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">🏠 Volver a Pixel Games</a>
+  </div>
+</div>
+
+<!-- FIN -->
+<div class="overlay hidden" id="fin">
+  <div class="panel">
+    <div class="modulo">🌅 ¡TE HAS DESPERTADO!</div>
+    <h1 style="font-size:40px">Fin del sueño</h1>
+    <p id="fraseFin"></p>
+    <div class="stats">
+      <div class="stat"><b id="finMonedas">0</b><span>MONEDAS 🪙</span></div>
+      <div class="stat"><b id="finAciertos">0</b><span>ACIERTOS ✔</span></div>
+      <div class="stat"><b id="finDistancia">0</b><span>METROS</span></div>
+      <div class="stat"><b id="finRecord">0</b><span>RÉCORD 🏆</span></div>
+    </div>
+    <button class="big-btn" id="btnOtraVez">↻ Soñar otra vez</button>
+    <a class="ghost-btn" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">🏠 Volver a Pixel Games</a>
+  </div>
+</div>
+
+<div id="errorBox"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   DREAMER UP MEJORADO · #006 de Pixel Games (juego6.html)
+   ============================================================
+   ★ ZONA EDITABLE ★
+   Aquí abajo están las preguntas de inglés. Puedes añadir más
+   copiando una línea:  { t:"pregunta", r:true/false, e:"explicación" }
+   r:true  = la respuesta correcta es SÍ
+   r:false = la respuesta correcta es NO
+   ============================================================ */
+var PREGUNTAS = [
+  {t:"«If you heat ice, it melts.» ¿Es correcta esta frase?", r:true,  e:"Es el condicional cero: hechos que siempre pasan."},
+  {t:"«If I will have time, I will call you.» ¿Es correcto este condicional?", r:false, e:"Tras «if» no va «will»: If I have time, I will call you."},
+  {t:"«She has lived here since 2015» usa el Present Perfect. ¿Correcto?", r:true,  e:"has + participio, con «since» para el momento de inicio."},
+  {t:"«I have seen him yesterday.» ¿Es correcta esta frase?", r:false, e:"Con «yesterday» va pasado simple: I saw him yesterday."},
+  {t:"El comparativo de «good» es «gooder». ¿Correcto?", r:false, e:"Es irregular: good → better → the best."},
+  {t:"«If it rains tomorrow, we will stay home.» ¿Es correcto este condicional?", r:true,  e:"Primer condicional: if + presente, will + verbo."},
+  {t:"«Water» es un sustantivo incontable. ¿Correcto?", r:true,  e:"No se dice «a water» ni «waters» para el agua de beber."},
+  {t:"El plural de «child» es «childs». ¿Correcto?", r:false, e:"Es irregular: child → children."},
+  {t:"«He don't like coffee.» ¿Es correcta esta frase?", r:false, e:"Con he/she/it va «doesn't»: He doesn't like coffee."},
+  {t:"«If I were you, I would study more.» ¿Es correcto este condicional?", r:true,  e:"Segundo condicional, para imaginar: If I were you…"},
+  {t:"«They is playing football.» ¿Es correcta esta frase?", r:false, e:"Con «they» va «are»: They are playing football."},
+  {t:"El superlativo de «happy» es «happiest». ¿Correcto?", r:true,  e:"happy → happier → the happiest."},
+  {t:"«I am agree with you.» ¿Es correcta esta frase?", r:false, e:"«Agree» es verbo: I agree with you, sin «am»."},
+  {t:"«Yesterday I go to the cinema.» ¿Es correcta esta frase?", r:false, e:"Ayer = pasado: Yesterday I went to the cinema."},
+  {t:"«She is taller than me.» ¿Es correcta esta frase?", r:true,  e:"Comparativo + «than» para comparar."},
+  {t:"El pasado de «teach» es «teached». ¿Correcto?", r:false, e:"Es irregular: teach → taught."},
+  {t:"«There are three cats in the garden.» ¿Es correcta esta frase?", r:true,  e:"«There are» para varias cosas: three cats."},
+  {t:"«I didn't went to school.» ¿Es correcta esta frase?", r:false, e:"Tras «didn't» el verbo va en presente: I didn't go."},
+  {t:"«Can you swim?» significa «¿Sabes nadar?». ¿Correcto?", r:true,  e:"«Can» expresa habilidad: saber hacer algo."},
+  {t:"«Much» se usa con cosas que se pueden contar, como «much apples». ¿Correcto?", r:false, e:"Con contables va «many»: many apples. «Much» es para incontables."},
+  {t:"«The book is on the table» significa que el libro está encima de la mesa. ¿Correcto?", r:true,  e:"«On» = encima de una superficie."},
+  {t:"El plural de «mouse» (ratón) es «mouses». ¿Correcto?", r:false, e:"Es irregular: mouse → mice."},
+  {t:"«I'm going to visit my grandma tomorrow.» ¿Es correcta esta frase?", r:true,  e:"«Going to» para planes de futuro."},
+  {t:"«She don't has a car.» ¿Es correcta esta frase?", r:false, e:"She doesn't have a car."},
+  {t:"«Whose is this?» pregunta de quién es algo. ¿Correcto?", r:true,  e:"«Whose» = de quién."},
+  {t:"«I have 10 years» es como se dice la edad en inglés. ¿Correcto?", r:false, e:"Se dice «I am 10 years old», con el verbo be."},
+  {t:"«He was reading when I arrived.» ¿Es correcta esta frase?", r:true,  e:"Pasado continuo interrumpido por el pasado simple."},
+  {t:"«More better» es el comparativo correcto de «good». ¿Correcto?", r:false, e:"Solo «better», sin «more»."},
+  {t:"«Let's go!» significa «¡Vamos!». ¿Correcto?", r:true,  e:"«Let's» sirve para proponer hacer algo juntos."},
+  {t:"«An university» es correcto porque «university» empieza por vocal. ¿Correcto?", r:false, e:"Suena «iu», como consonante: a university."}
 ];
+/* ============================================================
+   FIN DE LA ZONA EDITABLE
+   ============================================================ */
 
-let preguntaActual=null;
-
-function mostrarPregunta(){
-    pausado=true;
-    preguntaActual = preguntas[Math.floor(Math.random()*preguntas.length)];
-
-    document.getElementById("textoPregunta").textContent = preguntaActual.texto;
-    const feedback = document.getElementById("feedbackPregunta");
-    feedback.style.display = "none";
-
-    document.getElementById("btnSi").style.display = "block";
-    document.getElementById("btnNo").style.display = "block";
-    document.getElementById("pregunta").style.display = "flex";
+var canvas = document.getElementById("lienzo");
+var ctx = canvas.getContext("2d");
+var W = 0, H = 0, DPR = 1;
+function redimensionar(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
+window.addEventListener("resize", redimensionar);
+redimensionar();
 
-function responderPregunta(respuestaDada){
-    const feedback = document.getElementById("feedbackPregunta");
-    const correcta = respuestaDada === preguntaActual.respuesta;
-
-    if(correcta){
-        monedasConseguidas++;
-        aciertos++;
-        document.getElementById("monedas").textContent = monedasConseguidas;
-        feedback.textContent = "✅ ¡Correcto! Moneda conseguida.";
-        feedback.className = "feedback correcto";
-    }else{
-        feedback.textContent = "❌ No era correcto. Sin moneda esta vez.";
-        feedback.className = "feedback incorrecto";
-    }
-
-    feedback.style.display = "block";
-    document.getElementById("btnSi").style.display = "none";
-    document.getElementById("btnNo").style.display = "none";
-
-    setTimeout(()=>{
-        document.getElementById("pregunta").style.display = "none";
-        pausado=false;
-    }, 1100);
-}
-
-document.getElementById("btnSi").addEventListener("click", ()=>responderPregunta(true));
-document.getElementById("btnNo").addEventListener("click", ()=>responderPregunta(false));
-
-
-/* =====================================================
-   COLISIÓN Y GAME OVER
-===================================================== */
-
-function colision(objeto, distancia=1.2){
-    return(
-        Math.abs(jugador.position.x - objeto.position.x)<distancia
-        &&
-        Math.abs(jugador.position.z - objeto.position.z)<2
-    );
-}
-
-function gameOver(){
-    document.getElementById("resultadoMonedas").textContent = monedasConseguidas;
-    document.getElementById("resultadoAciertos").textContent = aciertos;
-    jugando=false;
-    document.getElementById("gameOver").style.display="flex";
-}
-
-window.reiniciarJuego = function(){
-    location.reload();
-};
-
-
-/* =====================================================
-   ACTUALIZAR JUEGO
-===================================================== */
-
-function actualizar(){
-    if(pausado || !jugando) return;
-
-    if(izquierda) jugador.position.x-=.13;
-    if(derecha) jugador.position.x+=.13;
-
-    jugador.position.x = Math.max(-4.8, Math.min(4.8, jugador.position.x));
-
-    lineas.forEach(linea=>{
-        linea.position.z += velocidad;
-        if(linea.position.z>15){
-            linea.position.z = -290;
-        }
-    });
-
-    monedas.forEach(moneda=>{
-        moneda.position.z += velocidad;
-        moneda.rotation.y += .08;
-
-        if(moneda.position.z>14){
-            moneda.position.z = -320 - Math.random()*40;
-            moneda.position.x = carriles[Math.floor(Math.random()*3)];
-        }
-
-        if(colision(moneda, 1.15)){
-            moneda.position.z = -320 - Math.random()*50;
-            moneda.position.x = carriles[Math.floor(Math.random()*3)];
-            mostrarPregunta();
-        }
-    });
-
-    monstruos.forEach(monstruo=>{
-        monstruo.position.z += velocidad;
-        monstruo.rotation.y += .025;
-
-        if(monstruo.position.z>14){
-            monstruo.position.z = -320 - Math.random()*50;
-        }
-
-        if(colision(monstruo, 1.2)){
-            vidas--;
-            document.getElementById("vidas").textContent = vidas;
-            monstruo.position.z = -320 - Math.random()*50;
-
-            if(vidas<=0){
-                gameOver();
-            }
-        }
-    });
-
-    camera.position.x += (jugador.position.x*.35 - camera.position.x)*.09;
-    camera.position.y += (5.1 - camera.position.y)*.08;
-    camera.position.z += (10 - camera.position.z)*.08;
-
-    camera.lookAt(jugador.position.x, 1.25, jugador.position.z-15);
-}
-
-
-/* =====================================================
-   AUTO-CARGA DE PARTIDA GUARDADA
-===================================================== */
-
-const savedData = loadSavedData();
-const action = localStorage.getItem('pixelgames_action_juego6.html');
-
-if (action === 'load' && savedData) {
-    localStorage.removeItem('pixelgames_action_juego6.html');
-    monedasConseguidas = savedData.monedas || 0;
-    aciertos = savedData.aciertos || 0;
-    vidas = savedData.vidas !== undefined ? savedData.vidas : 3;
-    jugador.position.x = savedData.posX || 0;
-
-    document.getElementById("monedas").textContent = monedasConseguidas;
-    document.getElementById("vidas").textContent = vidas;
-}
-
-
-/* =====================================================
-   ANIMACIÓN Y REDIMENSIONAR
-===================================================== */
-
-function animar(){
-    requestAnimationFrame(animar);
-    actualizar();
-    renderer.render(scene, camera);
-}
-
-animar();
-
-addEventListener("resize", ()=>{
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
+window.addEventListener("error", function(ev){
+  var b = document.getElementById("errorBox");
+  b.style.display = "block";
+  b.textContent = "⚠ Algo ha fallado: " + (ev.message || "error desconocido");
 });
 
-</script>
+/* ---------------- Estado del juego ---------------- */
+var estado = "inicio"; /* inicio | jugando | pregunta | pausa | fin */
+var monedas = 0, aciertos = 0, fallos = 0, vidas = 3, racha = 0;
+var distancia = 0, velocidad = 26, nivel = 1;
+var jugadorX = 0, jugadorVX = 0, saltoY = 0, saltoV = 0, enSuelo = true;
+var invulnerable = 0, temblor = 0, flashRojo = 0, tiempo = 0, pasoAnim = 0;
+var entidades = [];   /* {tipo:'moneda'|'monstruo'|'corazon', x, z, giro, semilla} */
+var arboles = [];     /* {lado, z, escala, semilla} */
+var particulas = [];
+var estrellas = [];
+var preguntasUsadas = [];
+var preguntaActual = null;
+var teclas = {izq:false, der:false};
+var record = 0;
 
+for (var i = 0; i < 160; i++){
+  estrellas.push({x:Math.random(), y:Math.random()*0.55, r:0.6+Math.random()*1.7, f:Math.random()*6.28});
+}
+function sembrarArboles(){
+  arboles = [];
+  for (var z = 4; z < 110; z += 5 + Math.random()*5){
+    arboles.push({lado:-1, z:z, off:1.35+Math.random()*0.9, esc:0.8+Math.random()*0.9, s:Math.random()*10});
+    arboles.push({lado: 1, z:z+2.5, off:1.35+Math.random()*0.9, esc:0.8+Math.random()*0.9, s:Math.random()*10});
+  }
+}
+sembrarArboles();
+
+/* ---------------- Sonido (sintetizado) ---------------- */
+var audioCtx = null;
+function audio(){
+  if (!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tono(freq, dur, tipo, vol, cuando, freqFin){
+  var ac = audio(); if (!ac) return;
+  var t = ac.currentTime + (cuando || 0);
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = tipo || "sine";
+  o.frequency.setValueAtTime(freq, t);
+  if (freqFin) o.frequency.exponentialRampToValueAtTime(freqFin, t + dur);
+  g.gain.setValueAtTime(vol || 0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function sonidoMoneda(){ tono(988, .12, "square", .06); tono(1319, .22, "square", .06, .09); }
+function sonidoBien(){ tono(659,.14,"triangle",.14); tono(880,.14,"triangle",.14,.11); tono(1175,.3,"triangle",.14,.22); }
+function sonidoMal(){ tono(220,.3,"sawtooth",.07,0,150); }
+function sonidoGolpe(){ tono(140,.35,"sawtooth",.16,0,60); tono(90,.4,"square",.1,.02,50); }
+function sonidoSalto(){ tono(320,.22,"sine",.1,0,720); }
+function sonidoCorazon(){ tono(784,.16,"sine",.13); tono(1047,.3,"sine",.13,.13); }
+
+/* ---------------- Guardado compatible con Pixel Games ----------------
+   Guarda en pixelgames_users -> progreso['juego6.html'], igual que el
+   juego original, para que el menú de juegos lo reconozca. */
+function usuarioActivo(){
+  try { return localStorage.getItem("pixelgames_session") || "Invitado"; } catch(e){ return "Invitado"; }
+}
+function leerGuardado(){
+  try {
+    var users = JSON.parse(localStorage.getItem("pixelgames_users") || "{}");
+    var u = users[usuarioActivo()];
+    if (u && u.progreso && u.progreso["juego6.html"]) return u.progreso["juego6.html"];
+  } catch(e){}
+  return null;
+}
+function guardar(silencioso){
+  var btn = document.getElementById("btnGuardar");
+  try {
+    var users = JSON.parse(localStorage.getItem("pixelgames_users") || "{}");
+    var nombre = usuarioActivo();
+    if (!users[nombre]) users[nombre] = {password:"", progreso:{}};
+    if (!users[nombre].progreso) users[nombre].progreso = {};
+    users[nombre].progreso["juego6.html"] = {
+      monedas: monedas, aciertos: aciertos, vidas: vidas,
+      posX: jugadorX, distancia: Math.floor(distancia),
+      record: Math.max(record, Math.floor(distancia))
+    };
+    localStorage.setItem("pixelgames_users", JSON.stringify(users));
+    if (!silencioso){
+      btn.textContent = "✔ ¡Guardado!";
+      setTimeout(function(){ btn.textContent = "💾 Guardar"; }, 1600);
+    }
+  } catch(e){
+    if (!silencioso){
+      btn.textContent = "⚠ No se pudo";
+      setTimeout(function(){ btn.textContent = "💾 Guardar"; }, 1600);
+    }
+  }
+}
+document.getElementById("btnGuardar").addEventListener("click", function(){ audio(); guardar(false); });
+
+/* ---------------- HUD y avisos ---------------- */
+function actualizarHUD(){
+  document.getElementById("monedas").textContent = monedas;
+  var corazones = "";
+  for (var i = 0; i < Math.max(0, vidas); i++) corazones += "♥";
+  document.getElementById("vidas").textContent = corazones || "—";
+  document.getElementById("distancia").textContent = Math.floor(distancia);
+  var combo = document.getElementById("combo");
+  if (racha >= 2 && estado === "jugando"){
+    combo.textContent = "🔥 Racha de " + racha + " aciertos";
+    combo.style.opacity = "1";
+  } else combo.style.opacity = "0";
+}
+var avisoTimer = null;
+function mostrarAviso(texto){
+  var a = document.getElementById("aviso");
+  a.textContent = texto; a.style.opacity = "1";
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(function(){ a.style.opacity = "0"; }, 2400);
+}
+
+/* ---------------- Preguntas ---------------- */
+function siguientePregunta(){
+  if (preguntasUsadas.length >= PREGUNTAS.length) preguntasUsadas = [];
+  var idx;
+  do { idx = Math.floor(Math.random() * PREGUNTAS.length); }
+  while (preguntasUsadas.indexOf(idx) !== -1);
+  preguntasUsadas.push(idx);
+  return PREGUNTAS[idx];
+}
+function mostrarPregunta(){
+  estado = "pregunta";
+  preguntaActual = siguientePregunta();
+  document.getElementById("textoPregunta").textContent = preguntaActual.t;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("feedback").className = "";
+  document.getElementById("explicacion").textContent = "";
+  document.getElementById("opciones").classList.remove("hidden");
+  document.getElementById("btnSeguir").classList.add("hidden");
+  document.getElementById("pregunta").classList.remove("hidden");
+  actualizarHUD();
+}
+function responder(respuesta){
+  if (estado !== "pregunta" || !preguntaActual) return;
+  var fb = document.getElementById("feedback");
+  var correcta = (respuesta === preguntaActual.r);
+  if (correcta){
+    aciertos++; racha++; monedas++;
+    sonidoBien();
+    fb.textContent = "✅ ¡Correcto! Moneda conseguida 🪙";
+    fb.className = "ok";
+    if (racha % 3 === 0){
+      monedas++;
+      fb.textContent = "✅ ¡Correcto! Racha de " + racha + ": ¡moneda extra! 🪙🪙";
+    }
+    lluviaParticulas("#ffd94d", 26);
+  } else {
+    fallos++; racha = 0;
+    sonidoMal();
+    fb.textContent = "❌ No era correcto. Sin moneda esta vez.";
+    fb.className = "mal";
+  }
+  document.getElementById("explicacion").textContent = "💡 " + preguntaActual.e;
+  document.getElementById("opciones").classList.add("hidden");
+  document.getElementById("btnSeguir").classList.remove("hidden");
+  document.getElementById("btnSeguir").focus();
+  actualizarHUD();
+}
+document.getElementById("btnSi").addEventListener("click", function(){ audio(); responder(true); });
+document.getElementById("btnNo").addEventListener("click", function(){ audio(); responder(false); });
+document.getElementById("btnSeguir").addEventListener("click", function(){
+  document.getElementById("pregunta").classList.add("hidden");
+  if (estado === "pregunta") estado = "jugando";
+  actualizarHUD();
+});
+
+/* ---------------- Partículas ---------------- */
+function lluviaParticulas(color, n){
+  for (var i = 0; i < n; i++){
+    particulas.push({
+      x: W/2 + (Math.random()-0.5)*W*0.5, y: H*0.35 + (Math.random()-0.5)*80,
+      vx:(Math.random()-0.5)*160, vy:-40-Math.random()*140,
+      vida:1, color:color, r:2+Math.random()*4
+    });
+  }
+}
+function explosion(x, y, color, n){
+  for (var i = 0; i < n; i++){
+    var a = Math.random()*6.283, v = 60+Math.random()*220;
+    particulas.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-60, vida:1, color:color, r:2+Math.random()*4});
+  }
+}
+
+/* ---------------- Generación de entidades ---------------- */
+var proximaEntidad = 30;
+function generar(dt){
+  proximaEntidad -= velocidad * dt;
+  if (proximaEntidad > 0) return;
+  proximaEntidad = 16 + Math.random()*14;
+  var carriles = [-0.72, 0, 0.72];
+  var carril = carriles[Math.floor(Math.random()*3)];
+  var r = Math.random();
+  if (r < 0.52){
+    entidades.push({tipo:"moneda", x:carril, z:105, giro:Math.random()*6.28, s:Math.random()*10});
+    if (Math.random() < 0.45)
+      entidades.push({tipo:"moneda", x:carril, z:113, giro:Math.random()*6.28, s:Math.random()*10});
+  } else if (r < 0.92){
+    entidades.push({tipo:"monstruo", x:carril, z:105, giro:0, s:Math.random()*10});
+    /* A niveles altos, a veces dos monstruos a la vez (siempre queda hueco) */
+    if (nivel >= 3 && Math.random() < 0.4){
+      var otro = carriles[Math.floor(Math.random()*3)];
+      if (otro !== carril)
+        entidades.push({tipo:"monstruo", x:otro, z:105, giro:0, s:Math.random()*10});
+    }
+  } else {
+    entidades.push({tipo:"corazon", x:carril, z:105, giro:0, s:Math.random()*10});
+  }
+}
+
+/* ---------------- Flujo del juego ---------------- */
+function reiniciar(){
+  monedas = 0; aciertos = 0; fallos = 0; vidas = 3; racha = 0;
+  distancia = 0; velocidad = 26; nivel = 1;
+  jugadorX = 0; jugadorVX = 0; saltoY = 0; saltoV = 0; enSuelo = true;
+  invulnerable = 0; temblor = 0; flashRojo = 0;
+  entidades = []; particulas = []; preguntasUsadas = [];
+  proximaEntidad = 34;
+  sembrarArboles();
+  actualizarHUD();
+}
+function empezar(desdeGuardado){
+  audio();
+  reiniciar();
+  if (desdeGuardado){
+    var g = leerGuardado();
+    if (g){
+      monedas = g.monedas || 0;
+      aciertos = g.aciertos || 0;
+      vidas = (typeof g.vidas === "number" && g.vidas > 0) ? g.vidas : 3;
+      jugadorX = Math.max(-1, Math.min(1, g.posX || 0));
+      distancia = g.distancia || 0;
+      nivel = 1 + Math.floor(distancia / 500);
+      velocidad = 26 + (nivel - 1) * 4;
+    }
+  }
+  document.getElementById("inicio").classList.add("hidden");
+  document.getElementById("fin").classList.add("hidden");
+  document.getElementById("pausa").classList.add("hidden");
+  document.getElementById("pregunta").classList.add("hidden");
+  estado = "jugando";
+  actualizarHUD();
+  mostrarAviso("🌙 ¡Corre, soñador! Coge monedas y esquiva monstruos");
+}
+function finDelJuego(){
+  estado = "fin";
+  record = Math.max(record, Math.floor(distancia));
+  guardar(true);
+  document.getElementById("finMonedas").textContent = monedas;
+  document.getElementById("finAciertos").textContent = aciertos;
+  document.getElementById("finDistancia").textContent = Math.floor(distancia);
+  document.getElementById("finRecord").textContent = record;
+  var frase;
+  if (aciertos >= 15) frase = "🏆 ¡Increíble! Eres un maestro del inglés y del mundo de los sueños.";
+  else if (aciertos >= 8) frase = "⭐ ¡Muy bien! Tu inglés brilla como la aurora boreal.";
+  else if (aciertos >= 3) frase = "🌙 Buen sueño. Cada moneda te hace mejor en inglés.";
+  else frase = "💤 Los monstruos te han despertado pronto… ¡inténtalo otra vez!";
+  document.getElementById("fraseFin").textContent = frase;
+  document.getElementById("fin").classList.remove("hidden");
+  actualizarHUD();
+}
+function pausar(){
+  if (estado === "jugando"){
+    estado = "pausa";
+    document.getElementById("pausa").classList.remove("hidden");
+    document.getElementById("btnPausa").textContent = "▶";
+  } else if (estado === "pausa"){
+    estado = "jugando";
+    document.getElementById("pausa").classList.add("hidden");
+    document.getElementById("btnPausa").textContent = "⏸";
+  }
+}
+document.getElementById("btnJugar").addEventListener("click", function(){ empezar(false); });
+document.getElementById("btnContinuarGuardada").addEventListener("click", function(){ empezar(true); });
+document.getElementById("btnOtraVez").addEventListener("click", function(){ empezar(false); });
+document.getElementById("btnReanudar").addEventListener("click", pausar);
+document.getElementById("btnReiniciarPausa").addEventListener("click", function(){
+  document.getElementById("btnPausa").textContent = "⏸";
+  empezar(false);
+});
+document.getElementById("btnPausa").addEventListener("click", function(){ audio(); pausar(); });
+document.getElementById("btnPantalla").addEventListener("click", function(){
+  audio();
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  } catch(e){}
+});
+
+/* ---------------- Controles ---------------- */
+function saltar(){
+  if (estado !== "jugando" || !enSuelo) return;
+  enSuelo = false; saltoV = 8.6;
+  sonidoSalto();
+}
+window.addEventListener("keydown", function(e){
+  var k = e.key;
+  if (k === "ArrowLeft" || k === "a" || k === "A"){ teclas.izq = true; e.preventDefault(); }
+  else if (k === "ArrowRight" || k === "d" || k === "D"){ teclas.der = true; e.preventDefault(); }
+  else if (k === "ArrowUp" || k === "w" || k === "W" || k === " "){
+    e.preventDefault(); audio();
+    if (estado === "inicio") empezar(false);
+    else if (estado === "fin") empezar(false);
+    else saltar();
+  }
+  else if (k === "p" || k === "P" || k === "Escape"){ pausar(); }
+  else if (estado === "pregunta" && (k === "s" || k === "S")) responder(true);
+  else if (estado === "pregunta" && (k === "n" || k === "N")) responder(false);
+  else if (estado === "pregunta" && k === "Enter" &&
+           !document.getElementById("btnSeguir").classList.contains("hidden")){
+    document.getElementById("btnSeguir").click();
+  }
+});
+window.addEventListener("keyup", function(e){
+  var k = e.key;
+  if (k === "ArrowLeft" || k === "a" || k === "A") teclas.izq = false;
+  if (k === "ArrowRight" || k === "d" || k === "D") teclas.der = false;
+});
+function botonMantenido(id, alPulsar, alSoltar){
+  var b = document.getElementById(id);
+  function on(e){ e.preventDefault(); audio(); b.classList.add("on"); alPulsar(); }
+  function off(e){ if (e) e.preventDefault(); b.classList.remove("on"); if (alSoltar) alSoltar(); }
+  b.addEventListener("pointerdown", on);
+  b.addEventListener("pointerup", off);
+  b.addEventListener("pointercancel", off);
+  b.addEventListener("pointerleave", off);
+  b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+botonMantenido("btnIzq", function(){ teclas.izq = true; }, function(){ teclas.izq = false; });
+botonMantenido("btnDer", function(){ teclas.der = true; }, function(){ teclas.der = false; });
+botonMantenido("btnSaltar", function(){ saltar(); }, null);
+
+/* Arrastrar el dedo / ratón sobre el lienzo también mueve y salta */
+var arrastre = null;
+canvas.addEventListener("pointerdown", function(e){
+  audio();
+  arrastre = {x:e.clientX, y:e.clientY, jugadorX:jugadorX};
+});
+canvas.addEventListener("pointermove", function(e){
+  if (!arrastre || estado !== "jugando") return;
+  var dx = (e.clientX - arrastre.x) / Math.max(120, W * 0.35);
+  jugadorX = Math.max(-1, Math.min(1, arrastre.jugadorX + dx * 1.6));
+  if (arrastre.y - e.clientY > 55){ saltar(); arrastre.y = e.clientY; }
+});
+function finArrastre(){ arrastre = null; }
+canvas.addEventListener("pointerup", finArrastre);
+canvas.addEventListener("pointercancel", finArrastre);
+
+/* ---------------- Actualización ---------------- */
+function actualizar(dt){
+  tiempo += dt;
+  /* partículas siempre */
+  for (var i = particulas.length - 1; i >= 0; i--){
+    var p = particulas[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt; p.vida -= dt * 0.9;
+    if (p.vida <= 0) particulas.splice(i, 1);
+  }
+  if (temblor > 0) temblor = Math.max(0, temblor - dt * 26);
+  if (flashRojo > 0) flashRojo = Math.max(0, flashRojo - dt * 1.8);
+
+  if (estado === "inicio" || estado === "fin"){
+    /* el mundo se mueve despacito de fondo */
+    pasoAnim += dt * 2;
+    moverMundo(dt * 0.25);
+    return;
+  }
+  if (estado !== "jugando") return;
+
+  /* movimiento lateral suave */
+  var dir = (teclas.der ? 1 : 0) - (teclas.izq ? 1 : 0);
+  jugadorVX += dir * 14 * dt;
+  jugadorVX *= Math.pow(0.0001, dt); /* fricción fuerte */
+  if (dir !== 0) jugadorVX = Math.max(-2.6, Math.min(2.6, jugadorVX));
+  jugadorX += jugadorVX * dt;
+  if (jugadorX < -1){ jugadorX = -1; jugadorVX = 0; }
+  if (jugadorX >  1){ jugadorX =  1; jugadorVX = 0; }
+
+  /* salto */
+  if (!enSuelo){
+    saltoY += saltoV * dt;
+    saltoV -= 24 * dt;
+    if (saltoY <= 0){ saltoY = 0; saltoV = 0; enSuelo = true; }
+  }
+  pasoAnim += dt * (enSuelo ? velocidad * 0.42 : 2);
+  distancia += velocidad * dt * 0.55;
+  if (invulnerable > 0) invulnerable -= dt;
+
+  var nuevoNivel = 1 + Math.floor(distancia / 500);
+  if (nuevoNivel > nivel){
+    nivel = nuevoNivel;
+    velocidad = Math.min(58, 26 + (nivel - 1) * 4);
+    mostrarAviso("🚀 ¡Nivel " + nivel + "! El sueño va más rápido…");
+    tono(523,.15,"triangle",.12); tono(784,.25,"triangle",.12,.13);
+  }
+
+  generar(dt);
+  moverMundo(dt);
+
+  /* colisiones cuando la entidad llega al jugador (z≈0) */
+  for (var j = entidades.length - 1; j >= 0; j--){
+    var en = entidades[j];
+    if (en.z > 1.6 || en.z < -3) continue;
+    var cerca = Math.abs(en.x - jugadorX) < 0.42;
+    if (!cerca) continue;
+    if (en.tipo === "moneda"){
+      entidades.splice(j, 1);
+      sonidoMoneda();
+      var pos = proyectar(en.x, 0);
+      explosion(pos.x, pos.y - pos.esc * 60, "#ffd94d", 16);
+      mostrarPregunta();
+      break;
+    } else if (en.tipo === "corazon"){
+      entidades.splice(j, 1);
+      if (vidas < 5) vidas++;
+      sonidoCorazon();
+      var pos2 = proyectar(en.x, 0);
+      explosion(pos2.x, pos2.y - pos2.esc * 60, "#ff7d9c", 18);
+      mostrarAviso("💖 ¡Un corazón más!");
+      actualizarHUD();
+    } else if (en.tipo === "monstruo"){
+      if (saltoY > 0.85){
+        /* saltado por encima: no toca */
+        if (!en.saltado){ en.saltado = true; mostrarAviso("🦘 ¡Saltado por encima!"); }
+        continue;
+      }
+      if (invulnerable > 0) continue;
+      entidades.splice(j, 1);
+      vidas--; racha = 0; invulnerable = 1.6; temblor = 9; flashRojo = 0.55;
+      sonidoGolpe();
+      var pos3 = proyectar(jugadorX, 0);
+      explosion(pos3.x, pos3.y - 60, "#b26bff", 22);
+      actualizarHUD();
+      if (vidas <= 0){ finDelJuego(); return; }
+      mostrarAviso("👾 ¡Ay! Un monstruo te ha tocado. Quedan " + vidas + " ♥");
+    }
+  }
+  actualizarHUD();
+}
+function moverMundo(dt){
+  var avance = velocidad * dt;
+  for (var i = entidades.length - 1; i >= 0; i--){
+    entidades[i].z -= avance;
+    entidades[i].giro += dt * 4;
+    if (entidades[i].z < -6) entidades.splice(i, 1);
+  }
+  for (var k = 0; k < arboles.length; k++){
+    arboles[k].z -= avance;
+    if (arboles[k].z < -6){
+      arboles[k].z += 112;
+      arboles[k].off = 1.35 + Math.random()*0.9;
+      arboles[k].esc = 0.8 + Math.random()*0.9;
+    }
+  }
+}
+
+/* ---------------- Proyección pseudo-3D ---------------- */
+function horizonte(){ return H * 0.40; }
+function proyectar(x, z){
+  /* z: 0 = junto al jugador, 105 = muy lejos */
+  var t = 1 / (1 + Math.max(0, z) * 0.055);       /* 1 cerca → ~0.15 lejos */
+  var ySuelo = horizonte() + (H * 0.94 - horizonte()) * Math.pow(t, 1.6);
+  var medioAncho = (W * 0.46) * Math.pow(t, 1.15) + 6;
+  return { x: W/2 + x * medioAncho, y: ySuelo, esc: t, medioAncho: medioAncho };
+}
+
+/* ---------------- Dibujo ---------------- */
+function dibujar(){
+  ctx.save();
+  if (temblor > 0){
+    ctx.translate((Math.random()-0.5)*temblor, (Math.random()-0.5)*temblor);
+  }
+  dibujarCielo();
+  dibujarPaisaje();
+  dibujarCamino();
+
+  /* entidades y árboles de lejos a cerca */
+  var dibujables = [];
+  var i;
+  for (i = 0; i < arboles.length; i++) dibujables.push({z:arboles[i].z, arbol:arboles[i]});
+  for (i = 0; i < entidades.length; i++) dibujables.push({z:entidades[i].z, ent:entidades[i]});
+  dibujables.sort(function(a,b){ return b.z - a.z; });
+  for (i = 0; i < dibujables.length; i++){
+    if (dibujables[i].arbol) dibujarArbol(dibujables[i].arbol);
+    else dibujarEntidad(dibujables[i].ent);
+  }
+
+  dibujarJugador();
+
+  /* partículas */
+  for (i = 0; i < particulas.length; i++){
+    var p = particulas[i];
+    ctx.globalAlpha = Math.max(0, p.vida);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  if (flashRojo > 0){
+    var grad = ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.85);
+    grad.addColorStop(0,"rgba(255,0,40,0)");
+    grad.addColorStop(1,"rgba(255,0,40," + flashRojo + ")");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,W,H);
+  }
+  /* viñeta suave */
+  var vin = ctx.createRadialGradient(W/2,H/2,H*0.45,W/2,H/2,H*1.05);
+  vin.addColorStop(0,"rgba(0,0,10,0)");
+  vin.addColorStop(1,"rgba(0,0,10,0.42)");
+  ctx.fillStyle = vin;
+  ctx.fillRect(0,0,W,H);
+}
+
+function dibujarCielo(){
+  var g = ctx.createLinearGradient(0,0,0,horizonte()*1.25);
+  g.addColorStop(0,"#03041c");
+  g.addColorStop(0.55,"#0a1440");
+  g.addColorStop(1,"#1b2a6e");
+  ctx.fillStyle = g;
+  ctx.fillRect(-20,-20,W+40,horizonte()*1.25+20);
+
+  /* estrellas */
+  for (var i = 0; i < estrellas.length; i++){
+    var e = estrellas[i];
+    var brillo = 0.45 + 0.55 * Math.abs(Math.sin(tiempo*1.6 + e.f));
+    ctx.globalAlpha = brillo;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(e.x*W, e.y*H, e.r, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* aurora boreal: cintas ondulantes */
+  var colores = ["rgba(49,255,176,", "rgba(84,255,154,", "rgba(125,92,255,", "rgba(196,77,255,"];
+  for (var c = 0; c < 4; c++){
+    ctx.beginPath();
+    var baseY = H*0.05 + c*H*0.045;
+    for (var x = -20; x <= W+20; x += 24){
+      var y = baseY + Math.sin(x*0.006 + tiempo*0.7 + c*1.7)*H*0.035
+                    + Math.sin(x*0.017 - tiempo*0.45 + c)*H*0.016;
+      if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (var x2 = W+20; x2 >= -20; x2 -= 24){
+      var y2 = baseY + H*0.13 + Math.sin(x2*0.006 + tiempo*0.7 + c*1.7)*H*0.035;
+      ctx.lineTo(x2, y2);
+    }
+    ctx.closePath();
+    var ag = ctx.createLinearGradient(0, baseY, 0, baseY + H*0.16);
+    ag.addColorStop(0, colores[c] + "0.30)");
+    ag.addColorStop(1, colores[c] + "0)");
+    ctx.fillStyle = ag;
+    ctx.fill();
+  }
+
+  /* luna creciente con halo */
+  var lx = W*0.82, ly = H*0.15, lr = Math.min(W,H)*0.062;
+  var halo = ctx.createRadialGradient(lx,ly,lr*0.4,lx,ly,lr*3.4);
+  halo.addColorStop(0,"rgba(220,230,255,0.35)");
+  halo.addColorStop(1,"rgba(220,230,255,0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(lx,ly,lr*3.4,0,6.283); ctx.fill();
+  ctx.fillStyle = "#f4f6ff";
+  ctx.beginPath(); ctx.arc(lx,ly,lr,0,6.283); ctx.fill();
+  ctx.fillStyle = "#0a1440";
+  ctx.beginPath(); ctx.arc(lx+lr*0.45,ly-lr*0.22,lr*0.86,0,6.283); ctx.fill();
+  /* carita dormida en la luna */
+  ctx.strokeStyle = "#8d99c9"; ctx.lineWidth = Math.max(1.5, lr*0.06); ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(lx-lr*0.42, ly-lr*0.08, lr*0.16, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.arc(lx-lr*0.34, ly+lr*0.34, lr*0.13, 0.1*Math.PI, 0.7*Math.PI); ctx.stroke();
+
+  /* nubes suaves */
+  ctx.fillStyle = "rgba(150,175,255,0.10)";
+  for (var n = 0; n < 5; n++){
+    var nx = ((n*0.27 + tiempo*0.004*(n+1)) % 1.3 - 0.15) * W;
+    var ny = H*(0.08 + n*0.055);
+    var nw = W*0.16;
+    ctx.beginPath();
+    ctx.ellipse(nx, ny, nw, nw*0.20, 0, 0, 6.283);
+    ctx.ellipse(nx+nw*0.5, ny+nw*0.05, nw*0.7, nw*0.16, 0, 0, 6.283);
+    ctx.fill();
+  }
+}
+
+function dibujarPaisaje(){
+  var hz = horizonte();
+  /* montañas lejanas */
+  capaMontanas(hz, H*0.20, "#141f4d", 0.9, 3);
+  capaMontanas(hz, H*0.13, "#0d173c", 2.1, 7);
+  /* suelo */
+  var g = ctx.createLinearGradient(0,hz,0,H);
+  g.addColorStop(0,"#0a2e2a");
+  g.addColorStop(0.4,"#07231f");
+  g.addColorStop(1,"#04140f");
+  ctx.fillStyle = g;
+  ctx.fillRect(-20,hz,W+40,H-hz+20);
+  /* lago brillante a los lados, cerca del horizonte */
+  ctx.fillStyle = "rgba(70,140,255,0.16)";
+  ctx.beginPath(); ctx.ellipse(W*0.13, hz+H*0.045, W*0.17, H*0.022, 0, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(W*0.87, hz+H*0.045, W*0.17, H*0.022, 0, 0, 6.283); ctx.fill();
+  /* luciérnagas */
+  for (var i = 0; i < 22; i++){
+    var fx = (Math.sin(i*37.7 + tiempo*0.35) * 0.5 + 0.5) * W;
+    var fy = hz + (0.12 + 0.75 * ((i*0.618) % 1)) * (H-hz) + Math.sin(tiempo*1.3+i)*7;
+    var cerca = (fy-hz)/(H-hz);
+    if (Math.abs(fx - W/2) < W*0.30*cerca + 30) continue; /* no sobre el camino */
+    ctx.globalAlpha = 0.25 + 0.6*Math.abs(Math.sin(tiempo*2+i*1.7));
+    ctx.fillStyle = "#c8ff9a";
+    ctx.beginPath(); ctx.arc(fx, fy, 1.6+cerca*1.8, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function capaMontanas(hz, alto, color, semilla, picos){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-20, hz+2);
+  for (var i = 0; i <= picos; i++){
+    var x = -20 + (W+40) * i / picos;
+    var h = alto * (0.45 + 0.55 * Math.abs(Math.sin(semilla + i*1.93)));
+    ctx.lineTo(x - (W/picos)*0.5, hz - h);
+    ctx.lineTo(x, hz + 2);
+  }
+  ctx.closePath(); ctx.fill();
+  /* nieve en las cumbres */
+  ctx.fillStyle = "rgba(230,240,255,0.75)";
+  for (var j = 0; j <= picos; j++){
+    var cx = -20 + (W+40) * j / picos - (W/picos)*0.5;
+    var ch = alto * (0.45 + 0.55 * Math.abs(Math.sin(semilla + j*1.93)));
+    var s = Math.min(16, ch*0.22);
+    ctx.beginPath();
+    ctx.moveTo(cx, hz-ch);
+    ctx.lineTo(cx-s, hz-ch+s*1.5);
+    ctx.lineTo(cx-s*0.35, hz-ch+s*1.1);
+    ctx.lineTo(cx+s*0.3, hz-ch+s*1.45);
+    ctx.lineTo(cx+s, hz-ch+s*1.5);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function dibujarCamino(){
+  var hz = horizonte();
+  var arriba = proyectar(0, 105), abajo = proyectar(0, 0);
+  /* asfalto de ensueño */
+  var g = ctx.createLinearGradient(0,hz,0,H);
+  g.addColorStop(0,"#232a4d");
+  g.addColorStop(1,"#131a38");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - arriba.medioAncho*1.18, hz);
+  ctx.lineTo(W/2 + arriba.medioAncho*1.18, hz);
+  ctx.lineTo(W/2 + abajo.medioAncho*1.18, H+10);
+  ctx.lineTo(W/2 - abajo.medioAncho*1.18, H+10);
+  ctx.closePath(); ctx.fill();
+
+  /* bordes luminosos */
+  ctx.strokeStyle = "rgba(94,234,212,0.85)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - arriba.medioAncho*1.18, hz);
+  ctx.lineTo(W/2 - abajo.medioAncho*1.18, H+10);
+  ctx.moveTo(W/2 + arriba.medioAncho*1.18, hz);
+  ctx.lineTo(W/2 + abajo.medioAncho*1.18, H+10);
+  ctx.stroke();
+
+  /* líneas de carril que se mueven */
+  var desplazamiento = (distancia*2.2) % 12;
+  ctx.fillStyle = "rgba(230,238,255,0.75)";
+  [-0.36, 0.36].forEach(function(lx){
+    for (var z = -desplazamiento; z < 105; z += 12){
+      var p1 = proyectar(lx, Math.max(0,z));
+      var p2 = proyectar(lx, z+5);
+      var w1 = Math.max(1, p1.esc*7), w2 = Math.max(0.6, p2.esc*7);
+      ctx.beginPath();
+      ctx.moveTo(p1.x-w1, p1.y);
+      ctx.lineTo(p1.x+w1, p1.y);
+      ctx.lineTo(p2.x+w2, p2.y);
+      ctx.lineTo(p2.x-w2, p2.y);
+      ctx.closePath(); ctx.fill();
+    }
+  });
+  /* estrellas pintadas en el camino */
+  for (var i = 0; i < 8; i++){
+    var zz = ((i*14 + 8 - (distancia*2.2 % 112)) + 112) % 112;
+    var pp = proyectar((i%2 ? -0.72 : 0.72), zz);
+    dibujarEstrella(pp.x, pp.y, Math.max(1.5, pp.esc*11), "rgba(255,217,77,0.5)");
+  }
+}
+function dibujarEstrella(x, y, r, color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (var i = 0; i < 10; i++){
+    var ang = -Math.PI/2 + i*Math.PI/5;
+    var rad = (i % 2 === 0) ? r : r*0.45;
+    var px = x + Math.cos(ang)*rad, py = y + Math.sin(ang)*rad;
+    if (i === 0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+function dibujarArbol(a){
+  var p = proyectar(a.lado * a.off, a.z);
+  var alto = p.esc * 190 * a.esc;
+  if (alto < 3) return;
+  /* sombra */
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath(); ctx.ellipse(p.x, p.y, alto*0.30, alto*0.06, 0, 0, 6.283); ctx.fill();
+  /* tronco */
+  ctx.fillStyle = "#4a2f1c";
+  ctx.fillRect(p.x - alto*0.045, p.y - alto*0.30, alto*0.09, alto*0.30);
+  /* copas de pino */
+  var verdes = ["#0b4d33","#0e5f3e","#12804f"];
+  for (var i = 0; i < 3; i++){
+    var ancho = alto * (0.46 - i*0.11);
+    var baseY = p.y - alto*(0.22 + i*0.24);
+    var puntaY = baseY - alto*0.42;
+    ctx.fillStyle = verdes[i];
+    ctx.beginPath();
+    ctx.moveTo(p.x - ancho/2, baseY);
+    ctx.lineTo(p.x, puntaY);
+    ctx.lineTo(p.x + ancho/2, baseY);
+    ctx.closePath(); ctx.fill();
+  }
+  /* nieve y lucecitas */
+  ctx.fillStyle = "rgba(240,248,255,0.9)";
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y - alto*1.06);
+  ctx.lineTo(p.x - alto*0.07, p.y - alto*0.92);
+  ctx.lineTo(p.x + alto*0.07, p.y - alto*0.92);
+  ctx.closePath(); ctx.fill();
+  var luces = ["#ffd94d","#ff7d9c","#6be3ff"];
+  for (var l = 0; l < 4; l++){
+    var ly = p.y - alto*(0.35 + l*0.17);
+    var lx = p.x + Math.sin(a.s + l*2.4) * alto*0.16;
+    ctx.globalAlpha = 0.5 + 0.5*Math.abs(Math.sin(tiempo*3 + a.s + l));
+    ctx.fillStyle = luces[l % 3];
+    ctx.beginPath(); ctx.arc(lx, ly, Math.max(1, alto*0.022), 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function dibujarEntidad(en){
+  var p = proyectar(en.x, en.z);
+  var esc = p.esc;
+  if (en.tipo === "moneda"){
+    var flot = Math.sin(tiempo*3 + en.s) * 8 * esc;
+    var cy = p.y - esc*86 + flot;
+    var r = Math.max(2, esc*34);
+    /* halo */
+    var halo = ctx.createRadialGradient(p.x,cy,r*0.3,p.x,cy,r*2.1);
+    halo.addColorStop(0,"rgba(255,210,60,0.5)");
+    halo.addColorStop(1,"rgba(255,210,60,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(p.x,cy,r*2.1,0,6.283); ctx.fill();
+    /* sombra */
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r*0.8, r*0.18, 0, 0, 6.283); ctx.fill();
+    /* moneda girando */
+    var ancho = Math.abs(Math.cos(en.giro)) * r;
+    var g = ctx.createLinearGradient(p.x-ancho, cy-r, p.x+ancho, cy+r);
+    g.addColorStop(0,"#ffe98a"); g.addColorStop(0.5,"#ffc61c"); g.addColorStop(1,"#e08e00");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(p.x, cy, Math.max(2,ancho), r, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "#a86a00"; ctx.lineWidth = Math.max(1, r*0.09);
+    ctx.beginPath(); ctx.ellipse(p.x, cy, Math.max(1.5,ancho*0.78), r*0.8, 0, 0, 6.283); ctx.stroke();
+    if (ancho > r*0.45){
+      ctx.fillStyle = "#a86a00";
+      ctx.font = "900 " + Math.round(r*1.05) + "px 'Trebuchet MS',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", p.x, cy + r*0.05);
+    }
+    /* destellos */
+    if (Math.sin(tiempo*5 + en.s) > 0.75)
+      dibujarEstrella(p.x + r*0.9, cy - r*0.8, r*0.32, "rgba(255,255,255,0.95)");
+  }
+  else if (en.tipo === "corazon"){
+    var flot2 = Math.sin(tiempo*3.4 + en.s) * 9 * esc;
+    var hy = p.y - esc*88 + flot2;
+    var hr = Math.max(2, esc*32);
+    var halo2 = ctx.createRadialGradient(p.x,hy,hr*0.3,p.x,hy,hr*2.2);
+    halo2.addColorStop(0,"rgba(255,105,150,0.55)");
+    halo2.addColorStop(1,"rgba(255,105,150,0)");
+    ctx.fillStyle = halo2;
+    ctx.beginPath(); ctx.arc(p.x,hy,hr*2.2,0,6.283); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, hr*0.8, hr*0.18, 0, 0, 6.283); ctx.fill();
+    dibujarCorazon(p.x, hy, hr, "#ff4d7e");
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.beginPath(); ctx.ellipse(p.x-hr*0.38, hy-hr*0.42, hr*0.22, hr*0.13, -0.6, 0, 6.283); ctx.fill();
+  }
+  else { /* monstruo de pesadilla */
+    var saltoM = Math.abs(Math.sin(tiempo*5 + en.s)) * esc*16;
+    var my = p.y - saltoM;
+    var r2 = Math.max(3, esc*52);
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r2*0.95, r2*0.2, 0, 0, 6.283); ctx.fill();
+    /* pinchos */
+    ctx.fillStyle = "#3d1470";
+    for (var i = 0; i < 7; i++){
+      var ang = Math.PI + i*(Math.PI/6);
+      var bx = p.x + Math.cos(ang)*r2*0.92, by = my - r2*0.95 + Math.sin(ang)*r2*0.92;
+      var tx = p.x + Math.cos(ang)*r2*1.28, ty = my - r2*0.95 + Math.sin(ang)*r2*1.28;
+      ctx.beginPath();
+      ctx.moveTo(bx - r2*0.13, by); ctx.lineTo(tx, ty); ctx.lineTo(bx + r2*0.13, by);
+      ctx.closePath(); ctx.fill();
+    }
+    /* cuerpo */
+    var g2 = ctx.createRadialGradient(p.x-r2*0.35, my-r2*1.35, r2*0.2, p.x, my-r2*0.95, r2*1.25);
+    g2.addColorStop(0,"#9b4dff"); g2.addColorStop(0.6,"#6d28c9"); g2.addColorStop(1,"#45157f");
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.ellipse(p.x, my-r2*0.95, r2, r2*1.05, 0, 0, 6.283); ctx.fill();
+    /* pies */
+    ctx.fillStyle = "#3d1470";
+    var pie = Math.sin(tiempo*10 + en.s) * r2*0.22;
+    ctx.beginPath(); ctx.ellipse(p.x-r2*0.5, my-r2*0.05+Math.max(0,pie), r2*0.34, r2*0.16, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x+r2*0.5, my-r2*0.05+Math.max(0,-pie), r2*0.34, r2*0.16, 0, 0, 6.283); ctx.fill();
+    /* cuernos */
+    ctx.fillStyle = "#ffd94d";
+    [-1,1].forEach(function(s){
+      ctx.beginPath();
+      ctx.moveTo(p.x + s*r2*0.55, my - r2*1.8);
+      ctx.quadraticCurveTo(p.x + s*r2*1.05, my - r2*2.15, p.x + s*r2*0.95, my - r2*2.45);
+      ctx.quadraticCurveTo(p.x + s*r2*0.62, my - r2*2.2, p.x + s*r2*0.3, my - r2*1.95);
+      ctx.closePath(); ctx.fill();
+    });
+    /* ojos enfadados que miran al jugador */
+    var mirada = Math.max(-1, Math.min(1, jugadorX - en.x)) * r2*0.09;
+    [-0.36, 0.36].forEach(function(dx){
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(p.x+dx*r2, my-r2*1.28, r2*0.24, r2*0.29, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "#160a2e";
+      ctx.beginPath(); ctx.arc(p.x+dx*r2+mirada, my-r2*1.24, r2*0.115, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "#ff3b3b";
+      ctx.beginPath(); ctx.arc(p.x+dx*r2+mirada, my-r2*1.24, r2*0.05, 0, 6.283); ctx.fill();
+    });
+    /* cejas */
+    ctx.strokeStyle = "#2a0a52"; ctx.lineWidth = Math.max(1.5, r2*0.09); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(p.x-r2*0.62, my-r2*1.72); ctx.lineTo(p.x-r2*0.14, my-r2*1.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x+r2*0.62, my-r2*1.72); ctx.lineTo(p.x+r2*0.14, my-r2*1.5); ctx.stroke();
+    /* boca con colmillos */
+    ctx.fillStyle = "#2a0a52";
+    ctx.beginPath(); ctx.ellipse(p.x, my-r2*0.62, r2*0.42, r2*0.26, 0, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    [-0.26,-0.09,0.09,0.26].forEach(function(dx, idx){
+      var largo = (idx % 2 === 0) ? r2*0.2 : r2*0.13;
+      ctx.beginPath();
+      ctx.moveTo(p.x+dx*r2-r2*0.055, my-r2*0.62);
+      ctx.lineTo(p.x+dx*r2, my-r2*0.62+largo);
+      ctx.lineTo(p.x+dx*r2+r2*0.055, my-r2*0.62);
+      ctx.closePath(); ctx.fill();
+    });
+    /* aviso cuando está cerca */
+    if (en.z < 26 && estado === "jugando"){
+      ctx.fillStyle = "#ff5252";
+      ctx.font = "900 " + Math.round(Math.max(13, r2*0.62)) + "px 'Trebuchet MS',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("!", p.x, my - r2*2.85 + Math.sin(tiempo*8)*3);
+    }
+  }
+}
+function dibujarCorazon(x, y, r, color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + r*0.95);
+  ctx.bezierCurveTo(x - r*1.5, y + r*0.1, x - r*0.95, y - r*1.05, x, y - r*0.38);
+  ctx.bezierCurveTo(x + r*0.95, y - r*1.05, x + r*1.5, y + r*0.1, x, y + r*0.95);
+  ctx.closePath(); ctx.fill();
+}
+
+/* El soñador: niño en pijama con gorro de dormir, visto de espaldas */
+function dibujarJugador(){
+  var p = proyectar(jugadorX, 0);
+  var baseY = H * 0.94;
+  var x = p.x;
+  var u = Math.min(W, H) * 0.0016 + 0.55;      /* unidad de tamaño */
+  var alto = 118 * u;
+  var saltoPx = saltoY * 62 * u;
+  var y = baseY - saltoPx;
+  var inclinacion = Math.max(-0.22, Math.min(0.22, jugadorVX * 0.09));
+
+  /* sombra (se encoge al saltar) */
+  var sombraEsc = Math.max(0.35, 1 - saltoY*0.22);
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(x, baseY + 6*u, 44*u*sombraEsc, 11*u*sombraEsc, 0, 0, 6.283);
+  ctx.fill();
+
+  /* parpadeo si es invulnerable */
+  if (invulnerable > 0 && Math.floor(tiempo*14) % 2 === 0) ctx.globalAlpha = 0.35;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(inclinacion);
+  var corre = enSuelo && estado === "jugando";
+  var fase = pasoAnim;
+  var bote = corre ? Math.abs(Math.sin(fase)) * 7*u : Math.sin(tiempo*2)*2*u;
+  ctx.translate(0, -bote);
+
+  var piel = "#f2b183", pijama = "#3b6fe0", pijamaOsc = "#2a52ad", gorro = "#7d5cff";
+
+  /* piernas corriendo */
+  var piernaIzq = corre ? Math.sin(fase) : 0.25;
+  var piernaDer = corre ? Math.sin(fase + Math.PI) : -0.25;
+  if (!enSuelo){ piernaIzq = 0.7; piernaDer = -0.45; }
+  dibujarPierna(-15*u, -alto*0.42, piernaIzq, u, pijamaOsc, piel);
+  dibujarPierna( 15*u, -alto*0.42, piernaDer, u, pijama, piel);
+
+  /* brazos balanceándose */
+  var brazoIzq = corre ? Math.sin(fase + Math.PI)*0.9 : 0.3;
+  var brazoDer = corre ? Math.sin(fase)*0.9 : -0.3;
+  if (!enSuelo){ brazoIzq = -2.4; brazoDer = 2.4; }
+  dibujarBrazo(-27*u, -alto*0.78, brazoIzq, u, pijamaOsc, piel);
+  dibujarBrazo( 27*u, -alto*0.78, brazoDer, u, pijama, piel);
+
+  /* bufanda ondeando */
+  ctx.strokeStyle = "#ff5c7a";
+  ctx.lineWidth = 9*u; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-8*u, -alto*0.88);
+  ctx.quadraticCurveTo(-30*u + ondeo, -alto*0.8, -42*u + ondeo*1.6, -alto*0.66 + Math.sin(tiempo*7)*4*u);
+  ctx.stroke();
+  ctx.strokeStyle = "#e04462";
+  ctx.lineWidth = 9*u;
+  ctx.beginPath();
+  ctx.moveTo(8*u, -alto*0.88);
+  ctx.quadraticCurveTo(-16*u + ondeo, -alto*0.76, -30*u + ondeo*1.6, -alto*0.6 + Math.cos(tiempo*7)*4*u);
+  ctx.stroke();
+
+
+  /* cuerpo del pijama */
+  var g = ctx.createLinearGradient(-30*u, 0, 30*u, 0);
+  g.addColorStop(0, pijamaOsc); g.addColorStop(0.5, pijama); g.addColorStop(1, pijamaOsc);
+  ctx.fillStyle = g;
+  redondeado(-29*u, -alto*0.86, 58*u, alto*0.5, 16*u); ctx.fill();
+  /* estrella en la espalda */
+  dibujarEstrella(0, -alto*0.62, 15*u, "#ffd94d");
+  /* cinturón */
+  ctx.fillStyle = "#ffd94d";
+  ctx.fillRect(-29*u, -alto*0.44, 58*u, 6*u);
+
+  /* cabeza (de espaldas: pelo) */
+  ctx.fillStyle = piel;
+  ctx.beginPath(); ctx.arc(0, -alto*1.0, 24*u, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#5a3a1e";
+  ctx.beginPath(); ctx.arc(0, -alto*1.03, 24*u, Math.PI*0.95, Math.PI*2.05); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -alto*1.06, 24*u, 17*u, 0, Math.PI, 0); ctx.fill();
+  /* orejas */
+  ctx.fillStyle = piel;
+  ctx.beginPath(); ctx.arc(-24*u, -alto*0.99, 6*u, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc( 24*u, -alto*0.99, 6*u, 0, 6.283); ctx.fill();
+
+  /* gorro de dormir caído con pompón */
+  var ondeo = Math.sin(tiempo*6) * 5*u + jugadorVX * -7*u;
+  ctx.fillStyle = gorro;
+  ctx.beginPath();
+  ctx.moveTo(-25*u, -alto*1.12);
+  ctx.quadraticCurveTo(0, -alto*1.34, 25*u, -alto*1.12);
+  ctx.quadraticCurveTo(38*u + ondeo, -alto*1.3, 44*u + ondeo, -alto*1.06);
+  ctx.quadraticCurveTo(30*u + ondeo, -alto*1.02, 25*u, -alto*1.08);
+  ctx.closePath(); ctx.fill();
+  /* rayas del gorro */
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.lineWidth = 4*u;
+  ctx.beginPath();
+  ctx.moveTo(-20*u, -alto*1.17);
+  ctx.quadraticCurveTo(0, -alto*1.3, 21*u, -alto*1.17);
+  ctx.stroke();
+  /* banda del gorro */
+  ctx.fillStyle = "#ffd94d";
+  redondeado(-26*u, -alto*1.15, 52*u, 10*u, 5*u); ctx.fill();
+  /* pompón */
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(45*u + ondeo, -alto*1.04, 9*u, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(190,205,255,0.8)";
+  ctx.beginPath(); ctx.arc(42*u + ondeo, -alto*1.07, 4*u, 0, 6.283); ctx.fill();
+
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+function dibujarPierna(x, y, fase, u, color, piel){
+  var rodillaX = x + Math.sin(fase)*16*u;
+  var rodillaY = y + 26*u - Math.max(0, Math.cos(fase))*8*u;
+  var pieX = x + Math.sin(fase)*30*u;
+  var pieY = y + 52*u - Math.max(0, Math.sin(fase + 0.6))*16*u;
+  ctx.strokeStyle = color; ctx.lineWidth = 15*u; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(rodillaX, rodillaY); ctx.lineTo(pieX, pieY); ctx.stroke();
+  /* zapatilla */
+  ctx.fillStyle = "#ff5c7a";
+  ctx.beginPath(); ctx.ellipse(pieX + 4*u, pieY + 3*u, 11*u, 6*u, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.ellipse(pieX + 4*u, pieY + 7*u, 11*u, 3*u, 0, 0, 6.283); ctx.fill();
+}
+function dibujarBrazo(x, y, fase, u, color, piel){
+  var manoX = x + Math.sin(fase)*22*u;
+  var manoY = y + 34*u - Math.abs(Math.cos(fase))*6*u;
+  ctx.strokeStyle = color; ctx.lineWidth = 13*u; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.quadraticCurveTo(x + Math.sin(fase)*14*u, y + 20*u, manoX, manoY);
+  ctx.stroke();
+  ctx.fillStyle = piel;
+  ctx.beginPath(); ctx.arc(manoX, manoY, 7*u, 0, 6.283); ctx.fill();
+}
+function redondeado(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+/* ---------------- Bucle principal ---------------- */
+var ultimo = performance.now();
+function bucle(ahora){
+  requestAnimationFrame(bucle);
+  var dt = Math.min(0.05, (ahora - ultimo) / 1000);
+  ultimo = ahora;
+  try {
+    actualizar(dt);
+    dibujar();
+  } catch(err){
+    var b = document.getElementById("errorBox");
+    b.style.display = "block";
+    b.textContent = "⚠ Algo ha fallado: " + err.message;
+  }
+}
+requestAnimationFrame(bucle);
+
+/* ---------------- Arranque: récord y partida guardada ---------------- */
+(function arranque(){
+  var g = leerGuardado();
+  if (g){
+    record = g.record || 0;
+    if ((g.monedas || 0) > 0 || (g.distancia || 0) > 0){
+      var btn = document.getElementById("btnContinuarGuardada");
+      btn.classList.remove("hidden");
+      btn.textContent = "💾 Continuar: 🪙 " + (g.monedas||0) + " · " + Math.floor(g.distancia||0) + " m · " + (g.vidas||3) + " ♥";
+    }
+  }
+  /* Si el menú de juegos pidió cargar la partida, entra directo */
+  var accion = null;
+  try { accion = localStorage.getItem("pixelgames_action_juego6.html"); } catch(e){}
+  if (accion === "load" && g){
+    try { localStorage.removeItem("pixelgames_action_juego6.html"); } catch(e){}
+    empezar(true);
+  } else if (record > 0){
+    document.getElementById("recordInicio").textContent = "🏆 Tu récord: " + record + " metros";
+  }
+  actualizarHUD();
+})();
+</script>
 </body>
 </html>
