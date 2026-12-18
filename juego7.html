@@ -1,269 +1,745 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>4 en Raya - Pixel Games</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>4 en Raya Mejorado · Pixel Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#dfe9fb; --bg2:#c3d6f7; --panel:#ffffff; --panel2:#eef3ff;
+    --ink:#16233f; --muted:#54658a; --line:#b9c9ec;
+    --board:#1d5fd6; --board-dark:#14479f; --board-edge:#0d3579; --hole:#0b2447;
+    --red:#e83a3a; --red-dark:#b81f26; --yellow:#ffc61a; --yellow-dark:#d99a00;
+    --green:#37c978; --cyan:#22b8e6; --shadow:0 18px 40px rgba(20,55,120,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1226; --bg2:#101d3d; --panel:#16233f; --panel2:#1c2c4f;
+      --ink:#eef3ff; --muted:#a7b6d9; --line:#2c4170;
+      --board:#1a56c4; --board-dark:#123f8f; --board-edge:#0a2c66; --hole:#060f22;
+      --shadow:0 18px 44px rgba(0,0,0,.5);
     }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(34,184,230,.28), transparent 34%),
+      radial-gradient(circle at 88% 90%, rgba(55,201,120,.22), transparent 36%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    padding:18px 16px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  /* pixel-dot texture */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+    background-image:radial-gradient(rgba(90,130,220,.35) 1.6px, transparent 1.7px);
+    background-size:26px 26px;
+  }
+  .wrap{position:relative; max-width:1160px; margin:0 auto}
+  header{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-bottom:14px}
+  .back{
+    display:inline-flex; align-items:center; min-height:44px; padding:8px 16px;
+    border-radius:999px; background:var(--panel); color:var(--ink);
+    border:2px solid var(--line); font-weight:900; text-decoration:none; font-size:.95rem;
+  }
+  .back:active{transform:translateY(1px)}
+  .module{font-weight:900; color:var(--muted); letter-spacing:.04em; font-size:.9rem}
+  h1{
+    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800;
+    font-size:clamp(2rem,6vw,3.4rem); line-height:1; margin:0;
+  }
+  h1 .r{color:var(--red)} h1 .y{color:var(--yellow-dark)}
+  @media (prefers-color-scheme: dark){ h1 .y{color:var(--yellow)} }
+  .tagline{margin:4px 0 0; color:var(--muted); font-weight:800; font-size:1.02rem}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      color: white;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(80,120,255,.18), transparent 28%),
-        radial-gradient(circle at 80% 70%, rgba(180,70,255,.14), transparent 30%),
-        linear-gradient(135deg, #030817, #07132d 50%, #02040d);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; align-items:start}
+  .layout>*{min-width:0}
+  @media (max-width:900px){ .layout{grid-template-columns:minmax(0,1fr)} }
 
-    h1 {
-      font-size: clamp(32px, 5vw, 54px);
-      letter-spacing: 3px;
-      text-shadow: 0 5px 0 #111, 0 0 20px rgba(100, 170, 255, .65);
-      margin-bottom: 10px;
-    }
+  /* Scoreboard */
+  .scores{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; margin-bottom:12px}
+  .score{
+    background:var(--panel); border:2px solid var(--line); border-radius:18px;
+    padding:10px 14px; display:flex; align-items:center; gap:12px; min-height:64px;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .score.turn{border-color:var(--green); box-shadow:0 0 0 3px rgba(55,201,120,.35)}
+  .score .who{font-weight:900; line-height:1.15}
+  .score .who small{display:block; color:var(--muted); font-weight:800}
+  .score .num{margin-left:auto; font-family:"Baloo 2",sans-serif; font-size:2rem; font-weight:800; line-height:1}
+  .score.draws{flex-direction:column; justify-content:center; gap:0; padding:8px 16px; text-align:center}
+  .score.draws .who{color:var(--muted); font-size:.85rem}
+  .score.draws .num{margin:0; font-size:1.6rem}
+  .mini-disc{flex:0 0 auto; width:34px; height:34px; border-radius:50%; position:relative;
+    box-shadow:inset 0 -5px 8px rgba(0,0,0,.28), inset 0 4px 6px rgba(255,255,255,.45), 0 3px 6px rgba(0,0,0,.25)}
+  .mini-disc::after{content:""; position:absolute; inset:24%; border-radius:50%;
+    border:3px solid rgba(255,255,255,.5)}
+  .mini-disc.red{background:radial-gradient(circle at 32% 28%, #ff8a7a, var(--red) 55%, var(--red-dark))}
+  .mini-disc.yellow{background:radial-gradient(circle at 32% 28%, #ffe98a, var(--yellow) 55%, var(--yellow-dark))}
 
-    .status {
-      font-size: 20px;
-      font-weight: bold;
-      margin-bottom: 15px;
-      color: #9fb9e8;
-    }
+  .status{
+    display:flex; align-items:center; justify-content:center; gap:10px; text-align:center;
+    font-family:"Baloo 2",sans-serif; font-weight:700; font-size:clamp(1.15rem,3.4vw,1.5rem);
+    background:var(--panel); border:2px solid var(--line); border-radius:16px;
+    padding:10px 16px; margin-bottom:12px; min-height:58px;
+  }
+  .status .mini-disc{width:26px;height:26px}
+  .status.win{border-color:var(--green); box-shadow:0 0 0 3px rgba(55,201,120,.35)}
 
-    .mode-select {
-      margin-bottom: 15px;
-      display: flex;
-      gap: 10px;
-    }
+  /* Board */
+  .board-zone{position:relative}
+  .col-buttons{display:grid; grid-template-columns:repeat(7,1fr); gap:clamp(4px,1.2vw,10px);
+    padding:0 clamp(10px,2.4vw,20px); margin-bottom:6px}
+  .col-btn{
+    min-height:44px; border:none; border-radius:14px; cursor:pointer;
+    background:transparent; color:var(--muted); font-size:1.5rem; font-weight:900;
+    font-family:"Baloo 2",sans-serif; transition:background .15s,color .15s,transform .15s;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .col-btn:hover:not(:disabled),.col-btn:focus-visible:not(:disabled){
+    background:var(--panel); color:var(--ink); transform:translateY(2px); outline:none;
+    box-shadow:0 4px 12px rgba(20,55,120,.2);
+  }
+  .col-btn:disabled{opacity:.25; cursor:default}
+  .board{
+    position:relative; display:grid; grid-template-columns:repeat(7,1fr);
+    gap:clamp(4px,1.2vw,10px); padding:clamp(10px,2.4vw,20px);
+    background:linear-gradient(165deg,var(--board),var(--board-dark));
+    border:4px solid var(--board-edge); border-radius:26px; box-shadow:var(--shadow);
+  }
+  .board::after{ /* little feet */
+    content:""; position:absolute; left:8%; right:8%; bottom:-16px; height:16px;
+    background:
+      linear-gradient(var(--board-edge),var(--board-edge)) left/12% 100% no-repeat,
+      linear-gradient(var(--board-edge),var(--board-edge)) right/12% 100% no-repeat;
+  }
+  .cell{position:relative; aspect-ratio:1; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+  .cell .hole{
+    position:absolute; inset:3%; border-radius:50%; background:var(--hole);
+    box-shadow:inset 0 6px 12px rgba(0,0,0,.75), inset 0 -3px 5px rgba(255,255,255,.14);
+    transition:box-shadow .15s;
+  }
+  .cell.col-hover .hole{box-shadow:inset 0 6px 12px rgba(0,0,0,.75), 0 0 0 3px rgba(255,255,255,.55)}
+  .disc{
+    position:absolute; inset:5%; border-radius:50%; z-index:2;
+    box-shadow:inset 0 -7px 10px rgba(0,0,0,.3), inset 0 5px 8px rgba(255,255,255,.5), 0 4px 7px rgba(0,0,0,.35);
+  }
+  .disc::after{content:""; position:absolute; inset:23%; border-radius:50%;
+    border:4px solid rgba(255,255,255,.45)}
+  .disc.red{background:radial-gradient(circle at 32% 28%, #ffa08f, var(--red) 52%, var(--red-dark))}
+  .disc.yellow{background:radial-gradient(circle at 32% 28%, #fff0a0, var(--yellow) 52%, var(--yellow-dark))}
+  .disc.ghost{opacity:.45; box-shadow:none; z-index:1}
+  .disc.falling{animation:drop .48s cubic-bezier(.55,.06,.68,.4) both}
+  @keyframes drop{
+    0%{transform:translateY(var(--fall,-300px))}
+    68%{transform:translateY(0)}
+    84%{transform:translateY(-9%)}
+    100%{transform:translateY(0)}
+  }
+  .disc.winner{animation:pulse .7s ease-in-out infinite alternate; z-index:3}
+  @keyframes pulse{
+    from{box-shadow:0 0 0 3px #fff, 0 0 14px 4px rgba(55,201,120,.9), inset 0 -7px 10px rgba(0,0,0,.3)}
+    to{box-shadow:0 0 0 5px #fff, 0 0 26px 10px rgba(55,201,120,1), inset 0 -7px 10px rgba(0,0,0,.3); transform:scale(1.07)}
+  }
+  .confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:5; border-radius:26px}
+  .confetti span{position:absolute; top:-14px; width:10px; height:10px; animation:fall linear both}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.85}}
+  .board-spacer{height:22px}
 
-    .mode-btn {
-      padding: 8px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      background: rgba(20, 35, 70, 0.88);
-      color: white;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .mode-btn.active {
-      background: #35a8ff;
-      border-color: #35a8ff;
-    }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-      background: rgba(20, 35, 70, 0.88);
-      padding: 15px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
-      max-width: 450px;
-      width: 100%;
-    }
-
-    .cell {
-      aspect-ratio: 1;
-      background: #07132d;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid rgba(255, 255, 255, 0.05);
-      transition: transform 0.1s, background 0.2s;
-    }
-
-    .cell:hover {
-      transform: scale(1.05);
-    }
-
-    .cell.red {
-      background: radial-gradient(circle, #ff5252, #c62828);
-      box-shadow: 0 0 15px rgba(255, 82, 82, 0.6);
-    }
-
-    .cell.yellow {
-      background: radial-gradient(circle, #ffd54f, #f57f17);
-      box-shadow: 0 0 15px rgba(255, 213, 79, 0.6);
-    }
-
-    .controls {
-      margin-top: 20px;
-      display: flex;
-      gap: 15px;
-    }
-
-    .btn {
-      padding: 10px 20px;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #35a8ff, #1266e8);
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #0844a0;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-    }
-
-    .btn-back {
-      background: linear-gradient(180deg, #ff4757, #c0392b);
-      box-shadow: 0 5px 0 #841d13;
-    }
-  </style>
+  /* Side panel */
+  .panel{background:var(--panel); border:2px solid var(--line); border-radius:22px;
+    padding:18px; box-shadow:var(--shadow)}
+  .panel h2{font-family:"Baloo 2",sans-serif; margin:0 0 10px; font-size:1.3rem}
+  .group{margin-bottom:16px}
+  .group>p{margin:0 0 7px; font-weight:900; color:var(--muted); font-size:.88rem;
+    text-transform:uppercase; letter-spacing:.06em}
+  .seg{display:flex; background:var(--panel2); border:2px solid var(--line);
+    border-radius:14px; padding:4px; gap:4px}
+  .seg button{
+    flex:1; min-height:44px; border:none; border-radius:10px; cursor:pointer;
+    background:transparent; color:var(--muted); font:inherit; font-weight:900;
+    font-size:.95rem; padding:6px 4px; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .seg button.active{background:var(--board); color:#fff; box-shadow:0 3px 8px rgba(20,55,120,.35)}
+  .seg button:disabled{opacity:.4; cursor:default}
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .btn{
+    min-height:50px; border-radius:14px; cursor:pointer; font:inherit; font-weight:900;
+    font-size:1rem; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent; padding:8px 10px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.45; cursor:default}
+  .btn.primary{background:var(--green); border-color:#239a58; color:#fff; grid-column:1/-1;
+    font-family:"Baloo 2",sans-serif; font-size:1.15rem; box-shadow:0 5px 0 #1c7a45}
+  .btn.primary:active{box-shadow:0 2px 0 #1c7a45}
+  .how{margin-top:18px; border-top:2px dashed var(--line); padding-top:14px}
+  .how h2{margin-bottom:8px}
+  .how ol{margin:0; padding-left:22px; font-weight:700; color:var(--ink); line-height:1.55}
+  .how li::marker{color:var(--cyan); font-weight:900}
+  .how .keys{margin:10px 0 0; color:var(--muted); font-weight:800; font-size:.92rem; line-height:1.5}
+  kbd{background:var(--panel2); border:2px solid var(--line); border-bottom-width:4px;
+    border-radius:7px; padding:0 7px; font-family:inherit; font-weight:900}
+  footer{margin-top:26px; text-align:center; color:var(--muted); font-weight:800; font-size:.9rem}
+  @media (max-width:560px){
+    body{padding:12px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .score{padding:8px; gap:6px; min-width:0}
+    .mini-disc{width:24px;height:24px}
+    .score .num{font-size:1.45rem}
+    .score .who{font-size:.8rem; min-width:0; overflow-wrap:normal; word-break:normal}
+    .score .who small{display:none}
+    .score.draws{padding:8px 10px}
+    .score.draws .who{font-size:.72rem}
+    .scores{gap:7px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .disc.falling,.disc.winner,.confetti span{animation:none}
+    .col-btn{transition:none}
+  }
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <a class="back" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">← Volver a Pixel Games</a>
+    <span class="module">MÓDULO #007</span>
+  </header>
 
-  <h1>4 EN RAYA</h1>
-  
-  <div class="mode-select">
-    <button class="mode-btn active" id="btn-pvp" onclick="setMode('pvp')">2 Jugadores</button>
-    <button class="mode-btn" id="btn-ai" onclick="setMode('ai')">vs Robot IA</button>
+  <h1><span class="r">4</span> en <span class="y">Raya</span></h1>
+  <p class="tagline">Suelta tus fichas y junta cuatro antes que tu rival.</p>
+
+  <div class="layout" style="margin-top:16px">
+    <section aria-label="Tablero de juego">
+      <div class="scores">
+        <div class="score" id="scoreRed">
+          <span class="mini-disc red" aria-hidden="true"></span>
+          <span class="who"><span id="nameRed">Tú</span><small>Fichas rojas</small></span>
+          <span class="num" id="numRed">0</span>
+        </div>
+        <div class="score draws">
+          <span class="who">EMPATES</span>
+          <span class="num" id="numDraws">0</span>
+        </div>
+        <div class="score" id="scoreYellow">
+          <span class="mini-disc yellow" aria-hidden="true"></span>
+          <span class="who"><span id="nameYellow">Máquina</span><small>Fichas amarillas</small></span>
+          <span class="num" id="numYellow">0</span>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+
+      <div class="board-zone">
+        <div class="col-buttons" id="colButtons"></div>
+        <div class="board" id="board" aria-label="Tablero de 7 columnas por 6 filas"></div>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+      </div>
+      <div class="board-spacer"></div>
+    </section>
+
+    <aside class="panel" aria-label="Opciones e instrucciones">
+      <h2>Opciones</h2>
+
+      <div class="group">
+        <p>Modo de juego</p>
+        <div class="seg" id="modeSeg" role="group" aria-label="Modo de juego">
+          <button type="button" data-mode="cpu" class="active">Contra la máquina</button>
+          <button type="button" data-mode="2p">2 jugadores</button>
+        </div>
+      </div>
+
+      <div class="group" id="diffGroup">
+        <p>Dificultad</p>
+        <div class="seg" id="diffSeg" role="group" aria-label="Dificultad">
+          <button type="button" data-diff="facil">Fácil</button>
+          <button type="button" data-diff="normal" class="active">Normal</button>
+          <button type="button" data-diff="dificil">Difícil</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <p>Primera ficha</p>
+        <div class="seg" id="firstSeg" role="group" aria-label="Primera ficha">
+          <button type="button" data-first="1" class="active">Roja</button>
+          <button type="button" data-first="2">Amarilla</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="newBtn">▶ Nueva partida</button>
+        <button type="button" class="btn" id="undoBtn">↩ Deshacer</button>
+        <button type="button" class="btn" id="soundBtn" aria-pressed="true">🔊 Sonido</button>
+      </div>
+
+      <div class="how">
+        <h2>Cómo jugar</h2>
+        <ol>
+          <li>Toca una columna (o su flecha) para soltar tu ficha.</li>
+          <li>La ficha cae hasta el hueco libre más bajo.</li>
+          <li>Gana quien junte <strong>4 fichas seguidas</strong>: en horizontal, vertical o diagonal.</li>
+          <li>Si el tablero se llena sin que nadie junte 4, hay empate.</li>
+        </ol>
+        <p class="keys">Con teclado: pulsa <kbd>1</kbd>–<kbd>7</kbd> para elegir columna, o usa <kbd>←</kbd> <kbd>→</kbd> y <kbd>Enter</kbd> sobre las flechas.</p>
+      </div>
+    </aside>
   </div>
 
-  <div class="status" id="status">Turno del Jugador 🔴</div>
+  <footer>Pixel Games · Módulo #007 · 4 en Raya</footer>
+</div>
 
-  <div class="board" id="board"></div>
+<script>
+(function(){
+  "use strict";
+  var ROWS = 6, COLS = 7;
+  var RED = 1, YELLOW = 2;
 
-  <div class="controls">
-    <button class="btn" onclick="resetGame()">REINICIAR</button>
-    <a href="juegos.html" class="btn btn-back">VOLVER AL MENÚ</a>
-  </div>
+  // Progreso de la sesión (marcador de este módulo).
+  var progreso = { "juego7.html": { rojas: 0, amarillas: 0, empates: 0, partidas: 0 } };
+  var score = progreso["juego7.html"];
 
-  <script>
-    const ROWS = 6;
-    const COLS = 7;
-    let board = [];
-    let currentPlayer = 'red';
-    let gameActive = true;
-    let vsAI = false;
+  var board, current, history, gameOver, winner, winCells, busy;
+  var mode = "cpu";        // "cpu" | "2p"
+  var difficulty = "normal";
+  var firstPlayer = RED;
+  var soundOn = true;
+  var hoverCol = -1;
 
-    const boardElement = document.getElementById('board');
-    const statusElement = document.getElementById('status');
+  var boardEl = document.getElementById("board");
+  var colBtnsEl = document.getElementById("colButtons");
+  var statusEl = document.getElementById("status");
+  var confettiEl = document.getElementById("confetti");
+  var undoBtn = document.getElementById("undoBtn");
+  var cells = [], colBtns = [];
 
-    function createBoard() {
-      boardElement.innerHTML = '';
-      board = Array(ROWS).fill(null).map(() => Array(COLS).fill(null));
-      
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const cell = document.createElement('div');
-          cell.classList.add('cell');
-          cell.dataset.col = c;
-          cell.addEventListener('click', () => handleCellClick(c));
-          boardElement.appendChild(cell);
+  /* ---------- Construir tablero ---------- */
+  for (var c = 0; c < COLS; c++) {
+    (function(col){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "col-btn";
+      b.textContent = "▼";
+      b.setAttribute("aria-label", "Soltar ficha en la columna " + (col + 1));
+      b.addEventListener("click", function(){ humanMove(col); });
+      b.addEventListener("mouseenter", function(){ setHover(col); });
+      b.addEventListener("mouseleave", function(){ setHover(-1); });
+      b.addEventListener("focus", function(){ setHover(col); });
+      b.addEventListener("blur", function(){ setHover(-1); });
+      colBtnsEl.appendChild(b);
+      colBtns.push(b);
+    })(c);
+  }
+  for (var r = 0; r < ROWS; r++) {
+    cells.push([]);
+    for (var c2 = 0; c2 < COLS; c2++) {
+      (function(row, col){
+        var cell = document.createElement("div");
+        cell.className = "cell";
+        var hole = document.createElement("div");
+        hole.className = "hole";
+        cell.appendChild(hole);
+        cell.addEventListener("click", function(){ humanMove(col); });
+        cell.addEventListener("mouseenter", function(){ setHover(col); });
+        cell.addEventListener("mouseleave", function(){ setHover(-1); });
+        boardEl.appendChild(cell);
+        cells[row].push(cell);
+      })(r, c2);
+    }
+  }
+
+  /* ---------- Sonido (sintetizado, sin archivos) ---------- */
+  var audioCtx = null;
+  function beep(freq, dur, delay, type){
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay || 0);
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur);
+    } catch (e) { /* sin sonido */ }
+  }
+  function soundDrop(){ beep(320, 0.12, 0, "triangle"); beep(190, 0.14, 0.09, "triangle"); }
+  function soundWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f,0.22,i*0.13,"triangle"); }); }
+  function soundDraw(){ beep(392,0.2,0,"triangle"); beep(330,0.28,0.18,"triangle"); }
+
+  /* ---------- Lógica del juego ---------- */
+  function emptyBoard(){
+    var b = [];
+    for (var i = 0; i < ROWS; i++) b.push([0,0,0,0,0,0,0]);
+    return b;
+  }
+  function landingRow(b, col){
+    for (var i = ROWS - 1; i >= 0; i--) if (b[i][col] === 0) return i;
+    return -1;
+  }
+  function validCols(b){
+    var out = [];
+    for (var i = 0; i < COLS; i++) if (b[0][i] === 0) out.push(i);
+    return out;
+  }
+  function findWin(b, player){
+    var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+    for (var i = 0; i < ROWS; i++) for (var j = 0; j < COLS; j++) {
+      if (b[i][j] !== player) continue;
+      for (var d = 0; d < dirs.length; d++) {
+        var line = [[i,j]], ok = true;
+        for (var k = 1; k < 4; k++) {
+          var ni = i + dirs[d][0]*k, nj = j + dirs[d][1]*k;
+          if (ni < 0 || ni >= ROWS || nj < 0 || nj >= COLS || b[ni][nj] !== player) { ok = false; break; }
+          line.push([ni,nj]);
         }
+        if (ok) return line;
       }
     }
+    return null;
+  }
+  function isFull(b){ return validCols(b).length === 0; }
+  function other(p){ return p === RED ? YELLOW : RED; }
+  function colorName(p){ return p === RED ? "roja" : "amarilla"; }
+  function playerName(p){
+    if (mode === "cpu") return p === RED ? "Tú" : "Máquina";
+    return p === RED ? "Jugador rojo" : "Jugador amarillo";
+  }
+  function isHumanTurn(){
+    return !gameOver && !busy && (mode === "2p" || current === RED);
+  }
 
-    function setMode(mode) {
-      vsAI = (mode === 'ai');
-      document.getElementById('btn-pvp').classList.toggle('active', !vsAI);
-      document.getElementById('btn-ai').classList.toggle('active', vsAI);
-      resetGame();
-    }
-
-    function handleCellClick(col) {
-      if (!gameActive) return;
-
-      for (let r = ROWS - 1; r >= 0; r--) {
-        if (!board[r][col]) {
-          board[r][col] = currentPlayer;
-          updateBoard();
-          
-          if (checkWin(r, col)) {
-            statusElement.textContent = `¡Gana el Jugador ${currentPlayer === 'red' ? '🔴' : '🟡'}!`;
-            gameActive = false;
-            return;
-          }
-
-          if (board.every(row => row.every(cell => cell !== null))) {
-            statusElement.textContent = '¡Empate!';
-            gameActive = false;
-            return;
-          }
-
-          currentPlayer = currentPlayer === 'red' ? 'yellow' : 'red';
-          statusElement.textContent = `Turno del Jugador ${currentPlayer === 'red' ? '🔴' : '🟡'}`;
-
-          if (vsAI && currentPlayer === 'yellow' && gameActive) {
-            setTimeout(makeAIMove, 400);
-          }
-          return;
+  /* ---------- Dibujo ---------- */
+  function render(animate){
+    for (var i = 0; i < ROWS; i++) for (var j = 0; j < COLS; j++) {
+      var cell = cells[i][j];
+      var old = cell.querySelector(".disc:not(.ghost)");
+      var val = board[i][j];
+      if (val === 0) {
+        if (old) old.remove();
+      } else if (!old) {
+        var disc = document.createElement("div");
+        disc.className = "disc " + (val === RED ? "red" : "yellow");
+        if (animate && animate.r === i && animate.c === j) {
+          var h = cell.offsetHeight || 60;
+          var gap = parseFloat(getComputedStyle(boardEl).rowGap) || 6;
+          disc.style.setProperty("--fall", (-(i + 1) * (h + gap)) + "px");
+          disc.classList.add("falling");
         }
+        cell.appendChild(disc);
+      }
+      var d = cell.querySelector(".disc:not(.ghost)");
+      if (d) {
+        var isWin = winCells && winCells.some(function(w){ return w[0] === i && w[1] === j; });
+        d.classList.toggle("winner", !!isWin);
+      }
+      cell.classList.toggle("col-hover", j === hoverCol && isHumanTurn());
+    }
+    renderGhost();
+    renderStatus();
+    renderScores();
+    colBtns.forEach(function(b, idx){
+      b.disabled = !isHumanTurn() || board[0][idx] !== 0;
+    });
+    undoBtn.disabled = busy || history.length === 0;
+  }
+  function renderGhost(){
+    for (var i = 0; i < ROWS; i++) for (var j = 0; j < COLS; j++) {
+      var g = cells[i][j].querySelector(".disc.ghost");
+      if (g) g.remove();
+    }
+    if (hoverCol < 0 || !isHumanTurn()) return;
+    var r = landingRow(board, hoverCol);
+    if (r < 0) return;
+    var ghost = document.createElement("div");
+    ghost.className = "disc ghost " + (current === RED ? "red" : "yellow");
+    cells[r][hoverCol].appendChild(ghost);
+  }
+  function renderStatus(){
+    var discHtml = "";
+    var text;
+    statusEl.classList.toggle("win", gameOver && !!winner);
+    if (gameOver) {
+      if (winner) {
+        discHtml = '<span class="mini-disc ' + (winner === RED ? "red" : "yellow") + '" aria-hidden="true"></span>';
+        text = mode === "cpu"
+          ? (winner === RED ? "¡Has ganado! 🎉" : "La máquina gana esta vez 🤖")
+          : "¡Gana el " + playerName(winner).toLowerCase() + "! 🎉";
+      } else {
+        text = "¡Empate! Tablero lleno 🤝";
+      }
+    } else if (mode === "cpu" && current === YELLOW) {
+      discHtml = '<span class="mini-disc yellow" aria-hidden="true"></span>';
+      text = "La máquina está pensando…";
+    } else {
+      discHtml = '<span class="mini-disc ' + (current === RED ? "red" : "yellow") + '" aria-hidden="true"></span>';
+      text = mode === "cpu"
+        ? "Tu turno: elige una columna"
+        : "Turno del " + playerName(current).toLowerCase();
+    }
+    statusEl.innerHTML = discHtml + "<span>" + text + "</span>";
+  }
+  function renderScores(){
+    document.getElementById("numRed").textContent = score.rojas;
+    document.getElementById("numYellow").textContent = score.amarillas;
+    document.getElementById("numDraws").textContent = score.empates;
+    document.getElementById("nameRed").textContent = mode === "cpu" ? "Tú" : "Jugador rojo";
+    document.getElementById("nameYellow").textContent = mode === "cpu" ? "Máquina" : "Jugador amarillo";
+    document.getElementById("scoreRed").classList.toggle("turn", !gameOver && current === RED);
+    document.getElementById("scoreYellow").classList.toggle("turn", !gameOver && current === YELLOW);
+  }
+  function setHover(col){
+    hoverCol = col;
+    render();
+  }
+  function confetti(){
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colors = ["#e83a3a","#ffc61a","#37c978","#22b8e6","#ffffff"];
+    confettiEl.innerHTML = "";
+    for (var i = 0; i < 46; i++) {
+      var s = document.createElement("span");
+      s.style.left = (Math.random() * 98) + "%";
+      s.style.background = colors[i % colors.length];
+      s.style.animationDuration = (1.3 + Math.random() * 1.1) + "s";
+      s.style.animationDelay = (Math.random() * 0.35) + "s";
+      if (i % 3 === 0) s.style.borderRadius = "50%";
+      confettiEl.appendChild(s);
+    }
+    setTimeout(function(){ confettiEl.innerHTML = ""; }, 3000);
+  }
+
+  /* ---------- Movimientos ---------- */
+  function drop(col, player){
+    var r = landingRow(board, col);
+    if (r < 0) return false;
+    board[r][col] = player;
+    history.push({ r: r, c: col, p: player });
+    soundDrop();
+    var line = findWin(board, player);
+    if (line) {
+      gameOver = true; winner = player; winCells = line;
+      score.partidas++;
+      if (player === RED) score.rojas++; else score.amarillas++;
+      render({ r: r, c: col });
+      setTimeout(function(){ soundWin(); confetti(); }, 420);
+    } else if (isFull(board)) {
+      gameOver = true; winner = 0; winCells = null;
+      score.partidas++; score.empates++;
+      render({ r: r, c: col });
+      setTimeout(soundDraw, 420);
+    } else {
+      current = other(player);
+      render({ r: r, c: col });
+    }
+    return true;
+  }
+  function humanMove(col){
+    if (!isHumanTurn()) return;
+    if (landingRow(board, col) < 0) { beep(160, 0.15, 0, "square"); return; }
+    busy = true;
+    drop(col, current);
+    setTimeout(function(){
+      busy = false;
+      render();
+      maybeCpuMove();
+    }, 500);
+  }
+  function maybeCpuMove(){
+    if (mode !== "cpu" || gameOver || current !== YELLOW) return;
+    busy = true;
+    render();
+    setTimeout(function(){
+      var col = chooseCpuCol();
+      drop(col, YELLOW);
+      setTimeout(function(){ busy = false; render(); }, 500);
+    }, 480);
+  }
+  function undo(){
+    if (busy || history.length === 0) return;
+    if (gameOver) {
+      if (winner === RED) score.rojas--;
+      else if (winner === YELLOW) score.amarillas--;
+      else score.empates--;
+      score.partidas--;
+      gameOver = false; winner = 0; winCells = null;
+    }
+    var steps = 1;
+    if (mode === "cpu") {
+      // Deshacer la jugada de la máquina y la tuya, para volver a tu turno.
+      steps = history[history.length - 1].p === YELLOW && history.length >= 2 ? 2 : 1;
+    }
+    for (var i = 0; i < steps && history.length; i++) {
+      var m = history.pop();
+      board[m.r][m.c] = 0;
+      current = m.p;
+    }
+    if (mode === "cpu" && current === YELLOW) current = RED;
+    beep(260, 0.1, 0, "triangle");
+    render();
+  }
+  function newGame(){
+    board = emptyBoard();
+    history = [];
+    gameOver = false; winner = 0; winCells = null; busy = false;
+    current = firstPlayer;
+    confettiEl.innerHTML = "";
+    render();
+    maybeCpuMove();
+  }
+
+  /* ---------- Cerebro de la máquina (minimax) ---------- */
+  var ORDER = [3, 2, 4, 1, 5, 0, 6];
+  function scoreWindow(win, player){
+    var mine = 0, theirs = 0, empty = 0;
+    for (var i = 0; i < 4; i++) {
+      if (win[i] === player) mine++;
+      else if (win[i] === other(player)) theirs++;
+      else empty++;
+    }
+    if (mine === 4) return 100000;
+    if (mine === 3 && empty === 1) return 140;
+    if (mine === 2 && empty === 2) return 14;
+    if (theirs === 3 && empty === 1) return -160;
+    if (theirs === 2 && empty === 2) return -10;
+    return 0;
+  }
+  function evaluate(b, player){
+    var total = 0, i, j;
+    for (i = 0; i < ROWS; i++) if (b[i][3] === player) total += 7;
+    for (i = 0; i < ROWS; i++) for (j = 0; j < COLS; j++) {
+      if (j + 3 < COLS) total += scoreWindow([b[i][j],b[i][j+1],b[i][j+2],b[i][j+3]], player);
+      if (i + 3 < ROWS) total += scoreWindow([b[i][j],b[i+1][j],b[i+2][j],b[i+3][j]], player);
+      if (i + 3 < ROWS && j + 3 < COLS) total += scoreWindow([b[i][j],b[i+1][j+1],b[i+2][j+2],b[i+3][j+3]], player);
+      if (i + 3 < ROWS && j - 3 >= 0) total += scoreWindow([b[i][j],b[i+1][j-1],b[i+2][j-2],b[i+3][j-3]], player);
+    }
+    return total;
+  }
+  function minimax(b, depth, alpha, beta, maximizing){
+    if (findWin(b, YELLOW)) return 1000000 + depth * 1000;
+    if (findWin(b, RED)) return -1000000 - depth * 1000;
+    var valid = validCols(b);
+    if (depth === 0 || valid.length === 0) return evaluate(b, YELLOW);
+    var i, col, r, val;
+    if (maximizing) {
+      val = -Infinity;
+      for (i = 0; i < ORDER.length; i++) {
+        col = ORDER[i]; r = landingRow(b, col);
+        if (r < 0) continue;
+        b[r][col] = YELLOW;
+        val = Math.max(val, minimax(b, depth - 1, alpha, beta, false));
+        b[r][col] = 0;
+        alpha = Math.max(alpha, val);
+        if (alpha >= beta) break;
+      }
+      return val;
+    }
+    val = Infinity;
+    for (i = 0; i < ORDER.length; i++) {
+      col = ORDER[i]; r = landingRow(b, col);
+      if (r < 0) continue;
+      b[r][col] = RED;
+      val = Math.min(val, minimax(b, depth - 1, alpha, beta, true));
+      b[r][col] = 0;
+      beta = Math.min(beta, val);
+      if (alpha >= beta) break;
+    }
+    return val;
+  }
+  function bestCol(depth){
+    var best = -Infinity, bestCols = [];
+    for (var i = 0; i < ORDER.length; i++) {
+      var col = ORDER[i], r = landingRow(board, col);
+      if (r < 0) continue;
+      board[r][col] = YELLOW;
+      var val = minimax(board, depth - 1, -Infinity, Infinity, false);
+      board[r][col] = 0;
+      if (val > best) { best = val; bestCols = [col]; }
+      else if (val === best) bestCols.push(col);
+    }
+    return bestCols[Math.floor(Math.random() * bestCols.length)];
+  }
+  function immediateCol(player){
+    for (var i = 0; i < ORDER.length; i++) {
+      var col = ORDER[i], r = landingRow(board, col);
+      if (r < 0) continue;
+      board[r][col] = player;
+      var wins = !!findWin(board, player);
+      board[r][col] = 0;
+      if (wins) return col;
+    }
+    return -1;
+  }
+  function chooseCpuCol(){
+    var valid = validCols(board);
+    if (difficulty === "facil") {
+      var win = immediateCol(YELLOW);
+      if (win >= 0 && Math.random() < 0.75) return win;
+      var block = immediateCol(RED);
+      if (block >= 0 && Math.random() < 0.55) return block;
+      if (Math.random() < 0.6) return valid[Math.floor(Math.random() * valid.length)];
+      return bestCol(2);
+    }
+    if (difficulty === "normal") return bestCol(4);
+    return bestCol(7);
+  }
+
+  /* ---------- Controles ---------- */
+  function wireSeg(id, attr, onPick){
+    var seg = document.getElementById(id);
+    seg.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+      seg.querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      onPick(btn.getAttribute(attr));
+    });
+  }
+  wireSeg("modeSeg", "data-mode", function(v){
+    mode = v;
+    document.getElementById("diffGroup").style.opacity = mode === "cpu" ? "1" : ".45";
+    document.querySelectorAll("#diffSeg button").forEach(function(b){ b.disabled = mode !== "cpu"; });
+    newGame();
+  });
+  wireSeg("diffSeg", "data-diff", function(v){ difficulty = v; newGame(); });
+  wireSeg("firstSeg", "data-first", function(v){ firstPlayer = parseInt(v, 10); newGame(); });
+
+  document.getElementById("newBtn").addEventListener("click", function(){
+    beep(440, 0.1, 0, "triangle");
+    newGame();
+  });
+  undoBtn.addEventListener("click", undo);
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊 Sonido" : "🔇 Sin sonido";
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) beep(520, 0.12, 0, "triangle");
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key >= "1" && e.key <= "7") {
+      humanMove(parseInt(e.key, 10) - 1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      var idx = colBtns.indexOf(document.activeElement);
+      if (idx >= 0) {
+        e.preventDefault();
+        var next = e.key === "ArrowLeft" ? Math.max(0, idx - 1) : Math.min(COLS - 1, idx + 1);
+        colBtns[next].focus();
       }
     }
+  });
 
-    function makeAIMove() {
-      let validCols = [];
-      for (let c = 0; c < COLS; c++) {
-        if (!board[0][c]) validCols.push(c);
-      }
-      if (validCols.length > 0) {
-        let randomCol = validCols[Math.floor(Math.random() * validCols.length)];
-        handleCellClick(randomCol);
-      }
-    }
-
-    function updateBoard() {
-      const cells = boardElement.children;
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const index = r * COLS + c;
-          cells[index].className = 'cell';
-          if (board[r][c]) {
-            cells[index].classList.add(board[r][c]);
-          }
-        }
-      }
-    }
-
-    function checkWin(r, c) {
-      const color = board[r][c];
-      const directions = [
-        [[0, 1], [0, -1]], // Horizontal
-        [[1, 0], [-1, 0]], // Vertical
-        [[1, 1], [-1, -1]], // Diagonal \
-        [[1, -1], [-1, 1]]  // Diagonal /
-      ];
-
-      return directions.some(dir => {
-        let count = 1;
-        dir.forEach(([dr, dc]) => {
-          let nr = r + dr;
-          let nc = c + dc;
-          while (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && board[nr][nc] === color) {
-            count++;
-            nr += dr;
-            nc += dc;
-          }
-        });
-        return count >= 4;
-      });
-    }
-
-    function resetGame() {
-      currentPlayer = 'red';
-      gameActive = true;
-      statusElement.textContent = 'Turno del Jugador 🔴';
-      createBoard();
-    }
-
-    createBoard();
-  </script>
+  newGame();
+})();
+</script>
 </body>
 </html>
