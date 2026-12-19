@@ -1,266 +1,710 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pixel Game - Secret</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at center, #111827 0%, #030712 100%);
-      color: white;
-      font-family: 'Courier New', Courier, monospace;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      user-select: none;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>#016 · Proyecto X — Pixel Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --cian:#00e5ff;--amarillo:#ffda00;--rojo:#ff4757;--morado:#b45cff;
+    --panel:rgba(10,18,36,.92);--borde:rgba(0,229,255,.45);
+  }
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1100px 700px at 50% -10%,#16264d 0%,#070d1f 55%,#030712 100%);
+    color:#eaf6ff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:10px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    user-select:none;-webkit-user-select:none;overflow-x:hidden;
+  }
+  /* ---------- Barra superior ---------- */
+  .barra{width:min(980px,100%);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .titulo{font-family:"Courier New",monospace;font-weight:900;letter-spacing:2px;font-size:clamp(17px,3.4vw,24px);color:var(--cian);text-shadow:0 0 12px rgba(0,229,255,.8)}
+  .titulo small{display:block;font-size:11px;letter-spacing:4px;color:#8fd8ff;text-shadow:none}
+  .barra .espacio{flex:1}
+  .btn{
+    min-height:40px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--borde);
+    background:rgba(0,60,90,.55);color:#dff6ff;font-weight:800;font-size:14px;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:filter .15s,transform .1s;
+  }
+  .btn:hover{filter:brightness(1.35)} .btn:active{transform:translateY(2px)}
+  .btn.rojo{border-color:rgba(255,71,87,.6);background:rgba(90,10,25,.55)}
+  /* ---------- HUD ---------- */
+  .hud{width:min(980px,100%);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .dato{
+    flex:1 1 100px;background:var(--panel);border:1.5px solid var(--borde);border-radius:12px;
+    padding:6px 12px;text-align:center;
+  }
+  .dato .etiqueta{font-size:10px;letter-spacing:2px;color:#8fd8ff;font-weight:800}
+  .dato .valor{font-family:"Courier New",monospace;font-size:22px;font-weight:900;line-height:1.15}
+  .dato.puntos .valor{color:var(--amarillo)} .dato.nivel .valor{color:var(--cian)}
+  .dato.vidas .valor{color:var(--rojo);letter-spacing:3px;font-size:19px}
+  .dato.combo .valor{color:var(--morado)}
+  .barra-combo{height:5px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:3px;overflow:hidden}
+  .barra-combo i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--morado),#ff5cd0);border-radius:3px}
+  /* ---------- Escenario ---------- */
+  .escenario{position:relative;width:min(980px,100%)}
+  canvas{
+    display:block;width:100%;aspect-ratio:16/10;background:#050a18;
+    border:2px solid var(--cian);border-radius:16px;
+    box-shadow:0 0 34px rgba(0,229,255,.28),inset 0 0 60px rgba(0,40,90,.5);
+    touch-action:none;cursor:crosshair;
+  }
+  .velo{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;text-align:center;padding:20px;border-radius:16px;
+    background:rgba(3,8,20,.78);backdrop-filter:blur(3px);z-index:5;
+  }
+  .velo.oculto{display:none}
+  .velo .misterio{font-family:"Courier New",monospace;font-size:clamp(30px,7vw,52px);font-weight:900;color:var(--cian);text-shadow:0 0 18px var(--cian);letter-spacing:10px}
+  .velo h1{font-family:"Courier New",monospace;font-size:clamp(26px,6vw,44px);letter-spacing:6px;color:#fff;text-shadow:0 0 16px rgba(0,229,255,.9)}
+  .velo h2{font-family:"Courier New",monospace;font-size:clamp(24px,5.5vw,38px);letter-spacing:4px}
+  .velo p{max-width:560px;line-height:1.55;color:#cfeaff;font-size:15px}
+  .instrucciones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px}
+  .instruccion{background:rgba(10,24,48,.9);border:1.5px solid var(--borde);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5;flex:1 1 170px}
+  .instruccion b{color:var(--amarillo)}
+  .punto{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;box-shadow:0 0 9px currentColor}
+  .btn-jugar{
+    min-height:54px;padding:14px 44px;font-size:20px;font-weight:900;letter-spacing:2px;color:#03202e;
+    background:linear-gradient(180deg,#5ff2ff,var(--cian) 55%,#0099cc);border:none;border-radius:14px;cursor:pointer;
+    box-shadow:0 5px 0 #005580,0 10px 26px rgba(0,229,255,.4);transition:filter .15s,transform .1s;
+  }
+  .btn-jugar:hover{filter:brightness(1.12)} .btn-jugar:active{transform:translateY(4px);box-shadow:0 1px 0 #005580}
+  .fila-botones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .record{font-family:"Courier New",monospace;color:var(--amarillo);font-weight:900;font-size:16px}
+  .nuevo-record{color:var(--amarillo);font-weight:900;font-size:18px;letter-spacing:1px}
+  /* ---------- Botón de impulso táctil ---------- */
+  #btn-impulso{
+    position:absolute;right:14px;bottom:14px;z-index:4;width:84px;height:84px;border-radius:50%;
+    border:2px solid rgba(255,218,0,.75);background:radial-gradient(circle at 35% 30%,rgba(255,240,150,.95),rgba(255,170,0,.9));
+    color:#4a2c00;font-weight:900;font-size:14px;letter-spacing:1px;cursor:pointer;
+    box-shadow:0 6px 20px rgba(255,190,0,.45);display:none;touch-action:none;
+  }
+  #btn-impulso:active{transform:scale(.93)}
+  #btn-impulso.enfriando{filter:grayscale(.8) brightness(.6)}
+  body.tactil.jugando #btn-impulso{display:block}
+  .pie{width:min(980px,100%);margin-top:9px;text-align:center;color:#7fb6d9;font-size:13px;line-height:1.6}
+  kbd{background:#12263f;border:1px solid #2c5a80;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:"Courier New",monospace;font-weight:700;color:#dff6ff}
+  @media (max-width:640px){
+    .dato{flex:1 1 68px;padding:5px 6px}.dato .valor{font-size:18px}
+    .instruccion{flex:1 1 140px;font-size:12.5px;padding:8px 10px}
+    .btn{padding:8px 10px;font-size:13px}
+    /* En pantallas estrechas el lienzo es bajo: las pantallas de inicio,
+       pausa y fin van como panel debajo del juego, sin tapar nada. */
+    .escenario{display:flex;flex-direction:column}
+    .velo{
+      position:static;order:2;margin-top:8px;gap:10px;padding:16px 14px;
+      border:1.5px solid var(--borde);background:var(--panel);backdrop-filter:none;
     }
-
-    #start-screen {
-      text-align: center;
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px solid #00e5ff;
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-    }
-
-    h1 {
-      font-size: 32px;
-      color: #00e5ff;
-      text-shadow: 0 0 10px #00e5ff;
-    }
-
-    .btn-play {
-      padding: 15px 40px;
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(180deg, #00e5ff, #0088cc);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #005580, 0 8px 20px rgba(0,229,255,0.3);
-      transition: transform 0.1s, filter 0.2s;
-    }
-
-    .btn-play:hover {
-      filter: brightness(1.2);
-      transform: scale(1.05);
-    }
-
-    .btn-play:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #005580;
-    }
-
-    #game-container {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-    }
-
-    canvas {
-      background: #090d16;
-      border: 2px solid #00e5ff;
-      border-radius: 12px;
-      box-shadow: 0 0 25px rgba(0, 229, 255, 0.2);
-    }
-
-    .ui {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    .btn-back {
-      margin-top: 15px;
-      background: linear-gradient(180deg, #ff4757, #c0392b);
-      color: white;
-      text-decoration: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-      border: none;
-    }
-  </style>
+    .velo p{font-size:13.5px}
+    .velo .misterio{font-size:30px}
+    .velo h1{font-size:27px}
+    #btn-impulso{bottom:auto;top:calc((100vw - 20px) * 0.625 - 98px)}
+  }
+</style>
 </head>
 <body>
 
-  <div id="start-screen">
-    <h1 id="title-text">???</h1>
-    <button class="btn-play" onclick="launchGame()">JUGAR</button>
-    <a href="juegos.html" class="btn-back">VOLVER AL MENÚ</a>
-  </div>
+<div class="barra">
+  <div class="titulo"><small>MÓDULO #016 · PIXEL GAMES</small>PROYECTO&nbsp;X</div>
+  <div class="espacio"></div>
+  <button class="btn" id="btn-pausa" type="button" aria-label="Pausar">❚❚ Pausa</button>
+  <button class="btn" id="btn-sonido" type="button" aria-label="Activar o quitar el sonido">Sonido: sí</button>
+  <button class="btn" id="btn-pantalla" type="button" aria-label="Pantalla grande">⛶ Pantalla grande</button>
+  <a class="btn rojo" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">← Menú de juegos</a>
+</div>
 
-  <div id="game-container">
-    <div class="ui">
-      <div id="score">Puntuación: 0</div>
-      <div id="status"></div>
+<div class="hud" aria-live="polite">
+  <div class="dato puntos"><div class="etiqueta">PUNTOS</div><div class="valor" id="hud-puntos">0</div></div>
+  <div class="dato nivel"><div class="etiqueta">NIVEL</div><div class="valor" id="hud-nivel">1</div></div>
+  <div class="dato vidas"><div class="etiqueta">VIDAS</div><div class="valor" id="hud-vidas">♥♥♥</div></div>
+  <div class="dato combo"><div class="etiqueta">COMBO</div><div class="valor" id="hud-combo">×1</div><div class="barra-combo"><i id="barra-combo"></i></div></div>
+  <div class="dato"><div class="etiqueta">RÉCORD</div><div class="valor" id="hud-record" style="color:#ffda00">0</div></div>
+</div>
+
+<div class="escenario" id="escenario">
+  <canvas id="lienzo" width="960" height="600"></canvas>
+  <button id="btn-impulso" type="button" aria-label="Impulso">IMPULSO</button>
+
+  <!-- Pantalla de inicio -->
+  <div class="velo" id="velo-inicio">
+    <div class="misterio">???</div>
+    <h1>PROYECTO X</h1>
+    <p>Nadie sabe qué es la esfera cian… pero sí sabemos esto: los <b style="color:#ffda00">núcleos amarillos</b> dan puntos y las <b style="color:#ff4757">bolas rojas</b> te quitan vidas. Sobrevive, sube de nivel y descubre hasta dónde llegas.</p>
+    <div class="instrucciones">
+      <div class="instruccion"><span class="punto" style="background:#00e5ff;color:#00e5ff"></span><b>Muévete</b> con <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, las flechas, el ratón o arrastrando el dedo.</div>
+      <div class="instruccion"><span class="punto" style="background:#ffda00;color:#ffda00"></span><b>Recoge núcleos</b> seguidos para subir el combo: ¡cada uno vale más!</div>
+      <div class="instruccion"><span class="punto" style="background:#ff4757;color:#ff4757"></span><b>Esquiva</b> las bolas rojas y moradas. Con <kbd>Espacio</kbd> haces un <b>impulso</b> que te vuelve intocable un instante.</div>
     </div>
-    <canvas id="canvas" width="600" height="400"></canvas>
-    <a href="juegos.html" class="btn-back">VOLVER AL MENÚ</a>
+    <div class="record" id="record-inicio"></div>
+    <button class="btn-jugar" id="btn-jugar" type="button">▶ JUGAR</button>
   </div>
 
-  <script>
-    const startScreen = document.getElementById('start-screen');
-    const gameContainer = document.getElementById('game-container');
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const scoreEl = document.getElementById('score');
-    const statusEl = document.getElementById('status');
+  <!-- Pausa -->
+  <div class="velo oculto" id="velo-pausa">
+    <h2 style="color:#00e5ff">❚❚ PAUSA</h2>
+    <p>La esfera te espera. Respira… y vuelve cuando quieras.</p>
+    <div class="fila-botones">
+      <button class="btn-jugar" id="btn-seguir" type="button">▶ SEGUIR</button>
+      <button class="btn" id="btn-reiniciar-pausa" type="button">↻ Empezar de nuevo</button>
+      <a class="btn rojo" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">← Menú de juegos</a>
+    </div>
+  </div>
 
-    let active = false;
-    let score = 0;
-    let p = { x: 300, y: 350, r: 16, vx: 0, vy: 0 };
-    let targets = [];
-    let hazards = [];
-    let frame = 0;
+  <!-- Fin de partida -->
+  <div class="velo oculto" id="velo-fin">
+    <h2 style="color:#ff4757;text-shadow:0 0 16px rgba(255,71,87,.8)">FIN DE LA SEÑAL</h2>
+    <p id="resumen-fin"></p>
+    <div class="nuevo-record" id="nuevo-record" style="display:none">★ ¡NUEVO RÉCORD! ★</div>
+    <div class="fila-botones">
+      <button class="btn-jugar" id="btn-otra-vez" type="button">▶ OTRA VEZ</button>
+      <a class="btn rojo" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">← Menú de juegos</a>
+    </div>
+  </div>
+</div>
 
-    function launchGame() {
-      startScreen.style.display = 'none';
-      gameContainer.style.display = 'flex';
-      active = true;
-      score = 0;
-      scoreEl.textContent = "Puntuación: 0";
-      statusEl.textContent = "";
-      p.x = 300; p.y = 350; p.vx = 0; p.vy = 0;
-      targets = [];
-      hazards = [];
-      frame = 0;
-      loop();
+<p class="pie"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para moverte · <kbd>Espacio</kbd> impulso · <kbd>P</kbd> pausa · En móvil arrastra el dedo y toca <b>IMPULSO</b></p>
+
+<script>
+"use strict";
+/* ============================================================
+   PROYECTO X · Módulo #016 de Pixel Games
+   Esfera cian que recoge núcleos amarillos y esquiva bolas
+   rojas, como el original, con niveles, vidas, escudo,
+   impulso, combo y guardado en progreso['juego16.html'].
+   ============================================================ */
+const W = 960, H = 600;
+const lienzo = document.getElementById('lienzo');
+const ctx = lienzo.getContext('2d');
+const $ = id => document.getElementById(id);
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Guardado compatible con Pixel Games ---------- */
+function usuarioActual(){
+  try{
+    const u = new URLSearchParams(location.search).get('user');
+    if(u && u.trim()) return u.trim();
+    return localStorage.getItem('pixelgames_session') || 'Invitado';
+  }catch(e){ return 'Invitado'; }
+}
+function leerProgreso(){
+  try{
+    const usuarios = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+    const u = usuarios[usuarioActual()];
+    if(u && u.progreso && u.progreso['juego16.html']) return u.progreso['juego16.html'];
+  }catch(e){}
+  return { record:0, nivelMax:1, partidas:0, ultimaPuntuacion:0 };
+}
+function guardarProgreso(datos){
+  try{
+    const usuarios = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
+    const nombre = usuarioActual();
+    if(!usuarios[nombre]) usuarios[nombre] = {};
+    if(!usuarios[nombre].progreso) usuarios[nombre].progreso = {};
+    usuarios[nombre].progreso['juego16.html'] = datos;
+    localStorage.setItem('pixelgames_users', JSON.stringify(usuarios));
+  }catch(e){}
+}
+let progreso = leerProgreso();
+
+/* ---------- Sonido (WebAudio, sin archivos) ---------- */
+let audio = null, sonido = true;
+function pitido(freq, dur, tipo, vol){
+  if(!sonido) return;
+  try{
+    if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if(audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = tipo || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + dur);
+  }catch(e){}
+}
+
+/* ---------- Estado del juego ---------- */
+let estado = 'inicio'; // inicio | jugando | pausa | fin
+let puntos, nivel, vidas, combo, comboTiempo, nucleosNivel;
+let jugador, nucleos, peligros, particulas, textos, estrellas;
+let tiempo, ultimoInstante, sacudida, temporizadorPeligro, temporizadorNucleo, temporizadorPremio;
+const teclas = {};
+let puntero = null; // {x,y} destino del ratón/dedo
+
+estrellas = Array.from({length:110}, () => ({
+  x: Math.random()*W, y: Math.random()*H,
+  r: Math.random()*1.8+0.4, v: Math.random()*14+4, brillo: Math.random()*Math.PI*2
+}));
+
+function reiniciar(){
+  puntos = 0; nivel = 1; vidas = 3; combo = 1; comboTiempo = 0; nucleosNivel = 0;
+  jugador = { x:W/2, y:H-90, vx:0, vy:0, r:17, invulnerable:0, escudo:false,
+              impulso:0, enfriamiento:0, estela:[] };
+  nucleos = []; peligros = []; particulas = []; textos = [];
+  tiempo = 0; sacudida = 0;
+  temporizadorPeligro = 0.9; temporizadorNucleo = 0.2; temporizadorPremio = 14;
+  for(let i=0;i<3;i++) crearNucleo();
+  actualizarHud();
+}
+function actualizarHud(){
+  $('hud-puntos').textContent = puntos.toLocaleString('es-ES');
+  $('hud-nivel').textContent = nivel;
+  $('hud-vidas').textContent = '♥'.repeat(Math.max(0,vidas)) + '♡'.repeat(Math.max(0,3-vidas));
+  $('hud-combo').textContent = '×' + combo;
+  $('barra-combo').style.width = (combo > 1 ? Math.max(0, comboTiempo/3.2*100) : 0) + '%';
+  $('hud-record').textContent = Math.max(progreso.record, puntos).toLocaleString('es-ES');
+}
+
+/* ---------- Creación de objetos ---------- */
+function crearNucleo(){
+  nucleos.push({ x:50+Math.random()*(W-100), y:50+Math.random()*(H-100),
+                 r:12, pulso:Math.random()*Math.PI*2, tipo:'nucleo' });
+}
+function crearPremio(){
+  const tipo = (vidas < 3 && Math.random() < 0.45) ? 'vida' : 'escudo';
+  nucleos.push({ x:60+Math.random()*(W-120), y:60+Math.random()*(H-120),
+                 r:14, pulso:0, tipo:tipo, caduca:9 });
+}
+function crearPeligro(){
+  const lado = Math.floor(Math.random()*4);
+  const vel = 120 + nivel*22 + Math.random()*70;
+  let x, y;
+  if(lado===0){ x=Math.random()*W; y=-24; }
+  else if(lado===1){ x=Math.random()*W; y=H+24; }
+  else if(lado===2){ x=-24; y=Math.random()*H; }
+  else { x=W+24; y=Math.random()*H; }
+  // Apunta cerca del jugador, con algo de error para poder esquivar
+  const ang = Math.atan2(jugador.y - y + (Math.random()-0.5)*220,
+                         jugador.x - x + (Math.random()-0.5)*220);
+  const perseguidor = nivel >= 3 && Math.random() < 0.22;
+  peligros.push({ x:x, y:y, vx:Math.cos(ang)*vel*(perseguidor?0.72:1),
+                  vy:Math.sin(ang)*vel*(perseguidor?0.72:1),
+                  r:perseguidor?13:11+Math.random()*5,
+                  giro:Math.random()*Math.PI*2, perseguidor:perseguidor });
+}
+function explosion(x, y, color, n, velocidad){
+  if(sinMovimiento) n = Math.min(n, 6);
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = (Math.random()*0.8+0.2)*(velocidad||220);
+    particulas.push({ x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
+                      vida:0.55+Math.random()*0.4, max:0.95, color:color, r:2+Math.random()*3 });
+  }
+}
+function textoFlotante(x, y, texto, color){
+  textos.push({ x:x, y:y, texto:texto, color:color, vida:1 });
+}
+
+/* ---------- Flujo de pantallas ---------- */
+function mostrar(velo){
+  ['velo-inicio','velo-pausa','velo-fin'].forEach(id => $(id).classList.toggle('oculto', id !== velo));
+  document.body.classList.toggle('jugando', estado === 'jugando');
+}
+function jugar(){
+  reiniciar();
+  estado = 'jugando';
+  mostrar(null);
+  pitido(660, .12, 'triangle', .14); setTimeout(()=>pitido(990,.16,'triangle',.14), 110);
+}
+function pausar(){
+  if(estado !== 'jugando') return;
+  estado = 'pausa'; mostrar('velo-pausa');
+}
+function seguir(){
+  if(estado !== 'pausa') return;
+  estado = 'jugando'; mostrar(null);
+}
+function terminar(){
+  estado = 'fin';
+  const esRecord = puntos > progreso.record;
+  progreso = {
+    record: Math.max(progreso.record, puntos),
+    nivelMax: Math.max(progreso.nivelMax || 1, nivel),
+    partidas: (progreso.partidas || 0) + 1,
+    ultimaPuntuacion: puntos
+  };
+  guardarProgreso(progreso);
+  $('resumen-fin').innerHTML =
+    'Has conseguido <b style="color:#ffda00">' + puntos.toLocaleString('es-ES') + ' puntos</b> y has llegado al <b>nivel ' + nivel + '</b>.<br>Récord: <b style="color:#ffda00">' + progreso.record.toLocaleString('es-ES') + ' puntos</b>';
+  $('nuevo-record').style.display = esRecord ? 'block' : 'none';
+  mostrar('velo-fin');
+  actualizarHud();
+  pitido(220,.35,'sawtooth',.12); setTimeout(()=>pitido(147,.5,'sawtooth',.12),220);
+}
+
+/* ---------- Impulso ---------- */
+function impulsar(){
+  if(estado !== 'jugando' || jugador.enfriamiento > 0) return;
+  let dx = jugador.vx, dy = jugador.vy;
+  const m = Math.hypot(dx,dy);
+  if(m < 10){ dx = 0; dy = -1; } else { dx/=m; dy/=m; }
+  jugador.vx = dx*760; jugador.vy = dy*760;
+  jugador.impulso = 0.22; jugador.enfriamiento = 1.6;
+  jugador.invulnerable = Math.max(jugador.invulnerable, 0.3);
+  explosion(jugador.x, jugador.y, '#5ff2ff', 14, 160);
+  pitido(340,.18,'square',.07);
+}
+
+/* ---------- Actualización ---------- */
+function actualizar(dt){
+  tiempo += dt;
+  // Estrellas de fondo
+  for(const e of estrellas){
+    e.y += e.v*dt; e.brillo += dt*2;
+    if(e.y > H+3){ e.y = -3; e.x = Math.random()*W; }
+  }
+  if(estado !== 'jugando') return;
+
+  // --- Movimiento del jugador ---
+  let ax = 0, ay = 0;
+  if(teclas.izquierda) ax -= 1;
+  if(teclas.derecha)   ax += 1;
+  if(teclas.arriba)    ay -= 1;
+  if(teclas.abajo)     ay += 1;
+  const ACEL = 2400, VEL_MAX = 400;
+  if(ax || ay){
+    const m = Math.hypot(ax,ay);
+    jugador.vx += ax/m*ACEL*dt; jugador.vy += ay/m*ACEL*dt;
+    puntero = null;
+  } else if(puntero){
+    const dx = puntero.x - jugador.x, dy = puntero.y - jugador.y;
+    const d = Math.hypot(dx,dy);
+    if(d > 6){
+      const v = Math.min(VEL_MAX*1.25, d*7);
+      jugador.vx += (dx/d*v - jugador.vx) * Math.min(1, dt*10);
+      jugador.vy += (dy/d*v - jugador.vy) * Math.min(1, dt*10);
     }
+  }
+  // Rozamiento (menos durante el impulso)
+  const roz = jugador.impulso > 0 ? 0.4 : 3.2;
+  jugador.vx -= jugador.vx*roz*dt; jugador.vy -= jugador.vy*roz*dt;
+  if(jugador.impulso <= 0){
+    const v = Math.hypot(jugador.vx, jugador.vy);
+    if(v > VEL_MAX){ jugador.vx *= VEL_MAX/v; jugador.vy *= VEL_MAX/v; }
+  }
+  jugador.x = Math.max(jugador.r, Math.min(W-jugador.r, jugador.x + jugador.vx*dt));
+  jugador.y = Math.max(jugador.r, Math.min(H-jugador.r, jugador.y + jugador.vy*dt));
+  jugador.invulnerable = Math.max(0, jugador.invulnerable - dt);
+  jugador.impulso = Math.max(0, jugador.impulso - dt);
+  jugador.enfriamiento = Math.max(0, jugador.enfriamiento - dt);
+  $('btn-impulso').classList.toggle('enfriando', jugador.enfriamiento > 0);
 
-    window.addEventListener('keydown', e => {
-      if (!active) return;
-      if (e.key === 'ArrowLeft' || e.key === 'a') p.vx = -5;
-      if (e.key === 'ArrowRight' || e.key === 'd') p.vx = 5;
-      if (e.key === 'ArrowUp' || e.key === 'w') p.vy = -5;
-      if (e.key === 'ArrowDown' || e.key === 's') p.vy = 5;
-    });
+  // Estela
+  jugador.estela.push({x:jugador.x, y:jugador.y});
+  if(jugador.estela.length > 14) jugador.estela.shift();
 
-    window.addEventListener('keyup', e => {
-      if (['ArrowLeft','a','ArrowRight','d'].includes(e.key)) p.vx = 0;
-      if (['ArrowUp','w','ArrowDown','s'].includes(e.key)) p.vy = 0;
-    });
+  // Combo que se enfría
+  if(combo > 1){
+    comboTiempo -= dt;
+    if(comboTiempo <= 0){ combo = 1; comboTiempo = 0; }
+  }
 
-    canvas.addEventListener('mousemove', e => {
-      if (!active) return;
-      const rect = canvas.getBoundingClientRect();
-      p.x = e.clientX - rect.left;
-      p.y = e.clientY - rect.top;
-    });
+  // --- Apariciones según el nivel ---
+  temporizadorNucleo -= dt;
+  if(temporizadorNucleo <= 0 && nucleos.filter(n=>n.tipo==='nucleo').length < 4){
+    crearNucleo(); temporizadorNucleo = 1.1;
+  }
+  temporizadorPeligro -= dt;
+  if(temporizadorPeligro <= 0){
+    crearPeligro();
+    temporizadorPeligro = Math.max(0.34, 1.05 - nivel*0.085);
+  }
+  temporizadorPremio -= dt;
+  if(temporizadorPremio <= 0){ crearPremio(); temporizadorPremio = 13 + Math.random()*7; }
 
-    canvas.addEventListener('touchmove', e => {
-      if (!active) return;
-      e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      p.x = e.touches[0].clientX - rect.left;
-      p.y = e.touches[0].clientY - rect.top;
-    }, { passive: false });
-
-    function loop() {
-      if (!active) return;
-      frame++;
-
-      p.x += p.vx;
-      p.y += p.vy;
-      p.x = Math.max(p.r, Math.min(canvas.width - p.r, p.x));
-      p.y = Math.max(p.r, Math.min(canvas.height - p.r, p.y));
-
-      if (frame % 40 === 0) {
-        targets.push({
-          x: Math.random() * (canvas.width - 40) + 20,
-          y: Math.random() * (canvas.height - 40) + 20,
-          r: 12,
-          pulse: 0
-        });
-      }
-
-      if (frame % 30 === 0) {
-        let side = Math.floor(Math.random() * 4);
-        let hx, hy, vx, vy;
-        if (side === 0) { hx = Math.random() * canvas.width; hy = -10; vx = (Math.random() - 0.5) * 3; vy = Math.random() * 3 + 2; }
-        else if (side === 1) { hx = Math.random() * canvas.width; hy = canvas.height + 10; vx = (Math.random() - 0.5) * 3; vy = -(Math.random() * 3 + 2); }
-        else if (side === 2) { hx = -10; hy = Math.random() * canvas.height; vx = Math.random() * 3 + 2; vy = (Math.random() - 0.5) * 3; }
-        else { hx = canvas.width + 10; hy = Math.random() * canvas.height; vx = -(Math.random() * 3 + 2); vy = (Math.random() - 0.5) * 3; }
-
-        hazards.push({ x: hx, y: hy, vx: vx, vy: vy, r: 10 });
-      }
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.shadowBlur = 15;
-      ctx.shadowColor = '#00e5ff';
-      ctx.fillStyle = '#00e5ff';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      for (let i = targets.length - 1; i >= 0; i--) {
-        let t = targets[i];
-        t.pulse += 0.05;
-        let pr = t.r + Math.sin(t.pulse) * 2;
-
-        ctx.shadowColor = '#ffda00';
-        ctx.fillStyle = '#ffda00';
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, pr, 0, Math.PI * 2);
-        ctx.fill();
-
-        let dist = Math.hypot(p.x - t.x, p.y - t.y);
-        if (dist < p.r + pr) {
-          targets.splice(i, 1);
-          score += 50;
-          scoreEl.textContent = `Puntuación: ${score}`;
+  // --- Núcleos y premios ---
+  for(let i=nucleos.length-1;i>=0;i--){
+    const n = nucleos[i];
+    n.pulso += dt*4;
+    if(n.caduca !== undefined){ n.caduca -= dt; if(n.caduca <= 0){ nucleos.splice(i,1); continue; } }
+    if(Math.hypot(jugador.x-n.x, jugador.y-n.y) < jugador.r + n.r + 4){
+      nucleos.splice(i,1);
+      if(n.tipo === 'nucleo'){
+        const ganados = 50 * combo;
+        puntos += ganados;
+        textoFlotante(n.x, n.y-16, '+' + ganados, '#ffda00');
+        explosion(n.x, n.y, '#ffda00', 16, 200);
+        pitido(760 + combo*60, .1, 'sine', .13);
+        combo = Math.min(8, combo + 1); comboTiempo = 3.2;
+        nucleosNivel++;
+        if(nucleosNivel >= 8){
+          nucleosNivel = 0; nivel++;
+          textoFlotante(W/2, 90, '¡NIVEL ' + nivel + '!', '#00e5ff');
+          pitido(523,.14,'triangle',.15);
+          setTimeout(()=>pitido(784,.14,'triangle',.15),130);
+          setTimeout(()=>pitido(1046,.22,'triangle',.15),260);
         }
+      } else if(n.tipo === 'escudo'){
+        jugador.escudo = true;
+        textoFlotante(n.x, n.y-16, '¡ESCUDO!', '#5ff2ff');
+        explosion(n.x, n.y, '#5ff2ff', 20, 220);
+        pitido(440,.2,'triangle',.14);
+      } else if(n.tipo === 'vida'){
+        vidas = Math.min(3, vidas + 1);
+        textoFlotante(n.x, n.y-16, '+1 VIDA', '#ff8fa3');
+        explosion(n.x, n.y, '#ff8fa3', 20, 220);
+        pitido(587,.2,'triangle',.14);
       }
-
-      for (let i = hazards.length - 1; i >= 0; i--) {
-        let h = hazards[i];
-        h.x += h.vx;
-        h.y += h.vy;
-
-        ctx.shadowColor = '#ff4757';
-        ctx.fillStyle = '#ff4757';
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        let dist = Math.hypot(p.x - h.x, p.y - h.y);
-        if (dist < p.r + h.r) {
-          active = false;
-          ctx.shadowBlur = 0;
-          statusEl.style.color = '#ff4757';
-          statusEl.textContent = "¡GAME OVER!";
-          setTimeout(() => {
-            startScreen.style.display = 'flex';
-            gameContainer.style.display = 'none';
-          }, 1800);
-          return;
-        }
-
-        if (h.x < -20 || h.x > canvas.width + 20 || h.y < -20 || h.y > canvas.height + 20) {
-          hazards.splice(i, 1);
-        }
-      }
-
-      ctx.shadowBlur = 0;
-      requestAnimationFrame(loop);
+      actualizarHud();
     }
-  </script>
+  }
+
+  // --- Peligros ---
+  for(let i=peligros.length-1;i>=0;i--){
+    const p = peligros[i];
+    if(p.perseguidor){
+      const ang = Math.atan2(jugador.y-p.y, jugador.x-p.x);
+      const v = Math.hypot(p.vx,p.vy);
+      const actual = Math.atan2(p.vy,p.vx);
+      let dif = ang - actual;
+      while(dif > Math.PI) dif -= Math.PI*2;
+      while(dif < -Math.PI) dif += Math.PI*2;
+      const nuevo = actual + Math.max(-1.5*dt, Math.min(1.5*dt, dif));
+      p.vx = Math.cos(nuevo)*v; p.vy = Math.sin(nuevo)*v;
+    }
+    p.x += p.vx*dt; p.y += p.vy*dt; p.giro += dt*5;
+    if(p.x < -60 || p.x > W+60 || p.y < -60 || p.y > H+60){ peligros.splice(i,1); continue; }
+    if(jugador.invulnerable <= 0 &&
+       Math.hypot(jugador.x-p.x, jugador.y-p.y) < jugador.r + p.r - 3){
+      peligros.splice(i,1);
+      if(jugador.escudo){
+        jugador.escudo = false;
+        jugador.invulnerable = 1.4;
+        textoFlotante(jugador.x, jugador.y-30, '¡ESCUDO ROTO!', '#5ff2ff');
+        explosion(jugador.x, jugador.y, '#5ff2ff', 26, 300);
+        pitido(300,.22,'square',.1);
+      } else {
+        vidas--; combo = 1; comboTiempo = 0;
+        jugador.invulnerable = 1.6;
+        sacudida = sinMovimiento ? 0 : 14;
+        explosion(jugador.x, jugador.y, '#ff4757', 30, 320);
+        pitido(160,.3,'sawtooth',.14);
+        if(vidas <= 0){ actualizarHud(); terminar(); return; }
+        textoFlotante(jugador.x, jugador.y-30, '¡AU! Quedan ' + vidas, '#ff8fa3');
+      }
+      actualizarHud();
+    }
+  }
+
+  // Partículas y textos
+  for(let i=particulas.length-1;i>=0;i--){
+    const p = particulas[i];
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= 0.94; p.vy *= 0.94; p.vida -= dt;
+    if(p.vida <= 0) particulas.splice(i,1);
+  }
+  for(let i=textos.length-1;i>=0;i--){
+    textos[i].y -= 46*dt; textos[i].vida -= dt*0.85;
+    if(textos[i].vida <= 0) textos.splice(i,1);
+  }
+  sacudida = Math.max(0, sacudida - dt*46);
+  actualizarHud();
+}
+
+/* ---------- Dibujo ---------- */
+function dibujar(){
+  ctx.save();
+  if(sacudida > 0) ctx.translate((Math.random()-0.5)*sacudida, (Math.random()-0.5)*sacudida);
+
+  // Fondo: rejilla cibernética + estrellas
+  const fondo = ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,720);
+  fondo.addColorStop(0,'#0a1730'); fondo.addColorStop(1,'#030712');
+  ctx.fillStyle = fondo; ctx.fillRect(-20,-20,W+40,H+40);
+  ctx.strokeStyle = 'rgba(0,229,255,0.07)'; ctx.lineWidth = 1;
+  for(let x=0;x<=W;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<=H;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  for(const e of estrellas){
+    ctx.globalAlpha = 0.35 + Math.abs(Math.sin(e.brillo))*0.6;
+    ctx.fillStyle = '#bfe9ff';
+    ctx.beginPath(); ctx.arc(e.x,e.y,e.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if(estado === 'inicio'){ ctx.restore(); return; }
+
+  // Núcleos y premios
+  for(const n of nucleos){
+    const pr = n.r + Math.sin(n.pulso)*2.4;
+    const color = n.tipo==='nucleo' ? '#ffda00' : (n.tipo==='escudo' ? '#5ff2ff' : '#ff8fa3');
+    ctx.shadowBlur = 20; ctx.shadowColor = color;
+    const g = ctx.createRadialGradient(n.x-pr*0.35,n.y-pr*0.35,2,n.x,n.y,pr);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(0.45,color); g.addColorStop(1,'rgba(0,0,0,0.25)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(n.x,n.y,pr,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.55; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(n.x,n.y,pr+5+Math.sin(n.pulso)*2,0,Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    if(n.tipo !== 'nucleo'){
+      ctx.fillStyle = '#03202e'; ctx.font = '900 15px Arial';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(n.tipo==='escudo' ? 'S' : '♥', n.x, n.y+1);
+    }
+  }
+
+  // Peligros: bolas de pinchos
+  for(const p of peligros){
+    const color = p.perseguidor ? '#b45cff' : '#ff4757';
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.giro);
+    ctx.shadowBlur = 18; ctx.shadowColor = color;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for(let k=0;k<16;k++){
+      const a = k/16*Math.PI*2;
+      const rr = k%2===0 ? p.r+7 : p.r-2;
+      const px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+      if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    const g = ctx.createRadialGradient(-p.r*0.3,-p.r*0.3,2,0,0,p.r);
+    g.addColorStop(0,'rgba(255,255,255,.85)'); g.addColorStop(0.5,'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Estela del jugador
+  jugador.estela.forEach((e,i) => {
+    ctx.globalAlpha = i/jugador.estela.length*0.3;
+    ctx.fillStyle = '#00e5ff';
+    ctx.beginPath(); ctx.arc(e.x,e.y,jugador.r*(i/jugador.estela.length)*0.85,0,Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Jugador: la esfera misteriosa
+  const parpadea = jugador.invulnerable > 0 && Math.floor(tiempo*14)%2===0 && estado==='jugando';
+  if(!parpadea){
+    ctx.shadowBlur = 26; ctx.shadowColor = '#00e5ff';
+    const g = ctx.createRadialGradient(jugador.x-6,jugador.y-7,3,jugador.x,jugador.y,jugador.r+3);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(0.4,'#5ff2ff'); g.addColorStop(1,'#0077b6');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(jugador.x,jugador.y,jugador.r,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    // El signo de interrogación del Proyecto X
+    ctx.fillStyle = 'rgba(3,32,46,.85)';
+    ctx.font = '900 20px "Courier New",monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', jugador.x, jugador.y+1);
+    // Anillo giratorio
+    ctx.strokeStyle = 'rgba(0,229,255,.75)'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(jugador.x,jugador.y,jugador.r+6,tiempo*2.6,tiempo*2.6+Math.PI*1.35);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(jugador.x,jugador.y,jugador.r+6,tiempo*2.6+Math.PI,tiempo*2.6+Math.PI*2.35);
+    ctx.stroke();
+  }
+  if(jugador.escudo){
+    ctx.strokeStyle = 'rgba(95,242,255,.9)'; ctx.lineWidth = 3;
+    ctx.shadowBlur = 16; ctx.shadowColor = '#5ff2ff';
+    ctx.beginPath(); ctx.arc(jugador.x,jugador.y,jugador.r+13+Math.sin(tiempo*5)*2,0,Math.PI*2); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  // Partículas
+  for(const p of particulas){
+    ctx.globalAlpha = Math.max(0, p.vida/p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Textos flotantes
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(const t of textos){
+    ctx.globalAlpha = Math.max(0, Math.min(1, t.vida));
+    ctx.font = '900 21px "Courier New",monospace';
+    ctx.shadowBlur = 10; ctx.shadowColor = t.color;
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.texto, t.x, t.y);
+  }
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+/* ---------- Bucle principal ---------- */
+function bucle(instante){
+  const dt = Math.min(0.033, (instante - (ultimoInstante || instante))/1000);
+  ultimoInstante = instante;
+  actualizar(dt);
+  dibujar();
+  requestAnimationFrame(bucle);
+}
+
+/* ---------- Controles ---------- */
+const MAPA_TECLAS = {
+  ArrowLeft:'izquierda', a:'izquierda', A:'izquierda',
+  ArrowRight:'derecha', d:'derecha', D:'derecha',
+  ArrowUp:'arriba', w:'arriba', W:'arriba',
+  ArrowDown:'abajo', s:'abajo', S:'abajo'
+};
+window.addEventListener('keydown', e => {
+  if(MAPA_TECLAS[e.key]){ teclas[MAPA_TECLAS[e.key]] = true; e.preventDefault(); }
+  if(e.key === ' '){ e.preventDefault(); if(estado==='jugando') impulsar(); }
+  if(e.key === 'p' || e.key === 'P' || e.key === 'Escape'){
+    if(estado === 'jugando') pausar(); else if(estado === 'pausa') seguir();
+  }
+  if(e.key === 'Enter'){
+    if(estado === 'inicio' || estado === 'fin') jugar();
+    else if(estado === 'pausa') seguir();
+  }
+});
+window.addEventListener('keyup', e => {
+  if(MAPA_TECLAS[e.key]) teclas[MAPA_TECLAS[e.key]] = false;
+});
+function posicionEnLienzo(e){
+  const r = lienzo.getBoundingClientRect();
+  return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H };
+}
+lienzo.addEventListener('pointermove', e => {
+  if(estado !== 'jugando') return;
+  if(e.pointerType === 'touch' && e.buttons === 0) return;
+  const pos = posicionEnLienzo(e);
+  // En táctil el destino va un poco por encima del dedo para ver la esfera
+  if(e.pointerType === 'touch') pos.y -= 55;
+  puntero = pos;
+});
+lienzo.addEventListener('pointerdown', e => {
+  if(e.pointerType === 'touch') document.body.classList.add('tactil');
+  if(estado !== 'jugando') return;
+  const pos = posicionEnLienzo(e);
+  if(e.pointerType === 'touch') pos.y -= 55;
+  puntero = pos;
+});
+window.addEventListener('pointerup', e => { if(e.pointerType === 'touch') puntero = null; });
+if(window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('tactil');
+
+$('btn-jugar').addEventListener('click', jugar);
+$('btn-otra-vez').addEventListener('click', jugar);
+$('btn-seguir').addEventListener('click', seguir);
+$('btn-reiniciar-pausa').addEventListener('click', jugar);
+$('btn-pausa').addEventListener('click', () => { if(estado==='jugando') pausar(); else if(estado==='pausa') seguir(); });
+$('btn-impulso').addEventListener('pointerdown', e => { e.preventDefault(); impulsar(); });
+$('btn-sonido').addEventListener('click', () => {
+  sonido = !sonido;
+  $('btn-sonido').textContent = sonido ? 'Sonido: sí' : 'Sonido: no';
+  if(sonido) pitido(880,.1,'sine',.12);
+});
+$('btn-pantalla').addEventListener('click', () => {
+  const esc = $('escenario');
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else if(esc.requestFullscreen) esc.requestFullscreen();
+  }catch(e){}
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden) pausar(); });
+
+/* ---------- Arranque ---------- */
+reiniciar();
+estado = 'inicio';
+$('record-inicio').textContent = progreso.record > 0
+  ? '★ Tu récord: ' + progreso.record.toLocaleString('es-ES') + ' puntos · Nivel máximo: ' + (progreso.nivelMax || 1)
+  : '';
+actualizarHud();
+mostrar('velo-inicio');
+requestAnimationFrame(bucle);
+</script>
 </body>
 </html>
