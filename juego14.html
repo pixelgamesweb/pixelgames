@@ -1,268 +1,1223 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PIXEL GAMES - Pixel Critic</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Pixel Critic Mejorado · #014 · Pixel Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Archivo+Black&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --fondo:#080b16;--panel:#101830;--panel2:#0c1226;--borde:#2a3560;
+    --oro:#ffd700;--oro2:#ffb300;--cian:#00e5ff;--verde:#2ecc71;--rojo:#ff5252;
+    --texto:#f4f6ff;--suave:#9aa7c7;--papel:#fff6df;--tinta:#1c2138;
+  }
+  html{scrollbar-color:#2a3560 #080b16}
+  body{
+    font-family:'Archivo',system-ui,sans-serif;color:var(--texto);min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 85% -10%,rgba(255,183,0,.16),transparent 60%),
+      radial-gradient(800px 500px at -10% 10%,rgba(0,229,255,.12),transparent 60%),
+      radial-gradient(circle at center,#1a1f35 0%,var(--fondo) 75%);
+    padding:14px 14px max(28px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cian);outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto}
 
-    body {
-      background: radial-gradient(circle at center, #1a1f35 0%, #080b12 100%);
-      color: white;
-      font-family: 'Courier New', Courier, monospace;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+  /* ---------- Barra superior ---------- */
+  .barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .barra .espacio{flex:1}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;background:rgba(16,24,48,.85);
+    border:1px solid var(--borde);border-radius:999px;padding:8px 14px;
+    font-weight:700;font-size:14px;color:var(--texto);text-decoration:none;min-height:44px;
+  }
+  .chip.oro{color:var(--oro);border-color:rgba(255,215,0,.55)}
+  button.chip:hover,a.chip:hover{border-color:var(--oro);color:var(--oro)}
+  .chip .num{font-family:'Space Mono',monospace}
 
-    .game-card {
-      background: #0f172a;
-      border: 2px solid #ffd700;
-      border-radius: 20px;
-      padding: 30px;
-      width: 100%;
-      max-width: 550px;
-      text-align: center;
-      box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
-      position: relative;
-    }
+  /* ---------- Pantallas ---------- */
+  .pantalla{display:none}
+  .pantalla.activa{display:block;animation:entra .35s ease}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-    h1 {
-      font-size: 32px;
-      color: #ffd700;
-      text-shadow: 0 0 10px #ffd700;
-      margin-bottom: 5px;
-    }
+  /* ---------- Inicio ---------- */
+  .hero{
+    background:linear-gradient(160deg,#141c3d,#0c1226 70%);
+    border:2px solid rgba(255,215,0,.6);border-radius:24px;padding:26px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(255,215,0,.12);
+    display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;
+  }
+  .sello{
+    display:inline-block;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;
+    color:#0c1226;background:var(--oro);border-radius:6px;padding:4px 10px;transform:rotate(-2deg);
+    font-weight:700;margin-bottom:12px;
+  }
+  h1{font-family:'Archivo Black',sans-serif;font-size:clamp(38px,7vw,64px);line-height:.98;letter-spacing:.5px}
+  h1 .critic{color:var(--oro);text-shadow:0 0 22px rgba(255,215,0,.45)}
+  .hero p.lema{color:var(--suave);font-size:clamp(15px,2.4vw,18px);margin-top:12px;max-width:560px;line-height:1.5}
+  .hero p.lema b{color:var(--texto)}
+  .mascota{width:min(210px,38vw);height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+  .datos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .dato{background:rgba(255,255,255,.06);border:1px solid var(--borde);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--suave)}
+  .dato b{color:var(--oro);font-family:'Space Mono',monospace}
 
-    .subtitle {
-      color: #8191aa;
-      font-size: 13px;
-      margin-bottom: 20px;
-    }
+  .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .paso{background:var(--panel);border:1px solid var(--borde);border-radius:18px;padding:16px}
+  .paso .n{
+    width:34px;height:34px;border-radius:50%;background:var(--oro);color:#0c1226;
+    font-family:'Archivo Black',sans-serif;display:flex;align-items:center;justify-content:center;
+    font-size:17px;margin-bottom:10px;
+  }
+  .paso h3{font-size:16px;margin-bottom:6px}
+  .paso p{color:var(--suave);font-size:14px;line-height:1.5}
+  .paso p b{color:var(--texto)}
 
-    /* ESTRELLAS DE VALORACIÓN INTERACTIVAS */
-    .rating-stars {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin: 20px 0;
-    }
+  .acciones{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{
+    border:none;border-radius:16px;padding:16px 26px;font-size:17px;font-weight:900;
+    transition:transform .12s,filter .12s;letter-spacing:.3px;
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+  .btn-jugar{background:linear-gradient(180deg,#ffe14d,var(--oro2));color:#241a00;box-shadow:0 10px 26px rgba(255,183,0,.35);flex:1;min-width:230px}
+  .btn-verde{background:linear-gradient(180deg,#3ddc84,#1faa59);color:#04150a;box-shadow:0 10px 26px rgba(46,204,113,.3);flex:1;min-width:230px}
+  .btn-fantasma{background:transparent;color:var(--texto);border:2px solid var(--borde)}
+  .btn-fantasma:hover{border-color:var(--cian);color:var(--cian)}
+  .nota-pie{color:var(--suave);font-size:13px;margin-top:14px;line-height:1.55}
+  .nota-pie b{color:var(--oro)}
 
-    .star {
-      font-size: 45px;
-      color: #334155;
-      cursor: pointer;
-      transition: transform 0.2s, color 0.2s, text-shadow 0.2s;
-    }
+  /* ---------- Juego ---------- */
+  .progreso-fila{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .progreso-fila .etiqueta{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:1px;color:var(--suave)}
+  .progreso-fila .etiqueta b{color:var(--oro)}
+  .barra-progreso{flex:1;min-width:140px;height:12px;background:#0c1226;border:1px solid var(--borde);border-radius:999px;overflow:hidden}
+  .barra-progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--oro2),var(--oro));border-radius:999px;transition:width .5s ease}
+  .puntos-chip{font-family:'Space Mono',monospace;font-weight:700;color:var(--cian)}
+  .racha-chip{font-weight:900;color:#ff9f43}
 
-    .star:hover, .star.active {
-      color: #ffd700;
-      text-shadow: 0 0 15px #ffd700;
-      transform: scale(1.2);
-    }
+  .mesa{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
 
-    /* ETIQUETAS SELECCIONABLES */
-    .tags-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
+  /* Portada / ficha del juego (papel de revista) */
+  .ficha{
+    background:var(--papel);color:var(--tinta);border-radius:20px;overflow:hidden;
+    box-shadow:0 22px 50px rgba(0,0,0,.5);transform:rotate(-.4deg);
+  }
+  .portada{position:relative;aspect-ratio:16/9;background:#222}
+  .portada svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .portada .genero{
+    position:absolute;top:12px;left:12px;background:rgba(8,11,22,.82);color:#fff;
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;
+    padding:5px 10px;border-radius:6px;text-transform:uppercase;
+  }
+  .ficha-cuerpo{padding:18px 20px 20px}
+  .ficha h2{font-family:'Archivo Black',sans-serif;font-size:clamp(24px,4vw,34px);line-height:1.05}
+  .ficha .estudio{color:#6b7194;font-size:13px;font-weight:700;margin:4px 0 10px}
+  .ficha .frase{font-size:16px;line-height:1.55}
+  .pistas{margin-top:16px;border-top:2px dashed #d8cfae;padding-top:14px;display:grid;gap:10px}
+  .pista{display:grid;grid-template-columns:118px 1fr 76px;gap:10px;align-items:center;font-size:13px;font-weight:700}
+  .pista .medidor{height:12px;background:#e7ddc2;border-radius:999px;overflow:hidden}
+  .pista .medidor i{display:block;height:100%;border-radius:999px;transition:width .7s ease}
+  .pista .nivel{text-align:right;font-family:'Space Mono',monospace;font-size:12px;color:#6b7194}
+  .pista .nivel b{color:var(--tinta);font-size:14px}
 
-    .tag-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #aaa;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s;
-    }
+  /* Panel de puntuación */
+  .panel{
+    background:linear-gradient(165deg,#141c3d,#0c1226 75%);
+    border:1px solid var(--borde);border-radius:20px;padding:20px;
+    box-shadow:0 22px 50px rgba(0,0,0,.45);
+  }
+  .panel h3{font-size:15px;letter-spacing:.4px;margin-bottom:4px}
+  .panel h3 .paso-num{color:var(--oro);font-family:'Space Mono',monospace}
+  .panel .ayuda{color:var(--suave);font-size:13px;line-height:1.5;margin-bottom:12px}
+  .seccion{margin-bottom:20px}
+  .seccion:last-child{margin-bottom:0}
 
-    .tag-btn.selected {
-      background: #00e5ff;
-      color: #000;
-      border-color: #00e5ff;
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
-    }
+  .estrellas{display:flex;align-items:center;gap:2px}
+  .estrella{
+    background:none;border:none;font-size:52px;line-height:1;padding:2px 3px;min-height:56px;
+    color:#33406e;position:relative;transition:transform .15s;
+  }
+  .estrella .relleno{
+    position:absolute;left:3px;top:2px;overflow:hidden;color:var(--oro);
+    text-shadow:0 0 16px rgba(255,215,0,.65);white-space:nowrap;width:0;
+  }
+  .estrella:hover{transform:scale(1.12) rotate(-4deg)}
+  .nota-grande{font-family:'Archivo Black',sans-serif;font-size:34px;color:var(--oro);margin-left:12px;min-width:86px}
+  .nota-grande small{font-size:15px;color:var(--suave);font-family:'Archivo',sans-serif;font-weight:700}
+  .control-nota{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .btn-nota{
+    width:48px;height:48px;border-radius:14px;border:2px solid var(--borde);
+    background:rgba(255,255,255,.05);color:var(--texto);font-size:24px;font-weight:900;flex:none;
+  }
+  .btn-nota:hover{border-color:var(--oro);color:var(--oro)}
+  input[type=range]{flex:1;accent-color:var(--oro);height:44px;cursor:pointer}
+  .veredicto{font-weight:900;font-size:15px;color:var(--cian);min-height:22px;margin-top:2px}
 
-    /* CAMPO DE TEXTO PARA RESEÑA */
-    textarea {
-      width: 100%;
-      height: 80px;
-      background: #02050f;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 12px;
-      color: white;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      resize: none;
-      outline: none;
-      margin-bottom: 20px;
-    }
+  .etiquetas{display:flex;flex-wrap:wrap;gap:8px}
+  .etiqueta-btn{
+    background:rgba(255,255,255,.06);border:2px solid var(--borde);color:var(--suave);
+    border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;transition:all .15s;
+  }
+  .etiqueta-btn:hover{border-color:var(--cian);color:var(--texto)}
+  .etiqueta-btn.elegida{background:var(--cian);border-color:var(--cian);color:#00222a;box-shadow:0 6px 18px rgba(0,229,255,.35)}
+  .etiqueta-btn:disabled{opacity:.4;cursor:not-allowed}
 
-    textarea:focus {
-      border-color: #ffd700;
-      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-    }
+  .titulares{display:grid;gap:8px}
+  .titular-btn{
+    text-align:left;background:rgba(255,255,255,.05);border:2px solid var(--borde);color:var(--texto);
+    border-radius:14px;padding:13px 16px;font-size:15px;font-weight:700;line-height:1.4;transition:all .15s;
+  }
+  .titular-btn:hover{border-color:var(--oro)}
+  .titular-btn.elegido{border-color:var(--oro);background:rgba(255,215,0,.12);box-shadow:0 6px 18px rgba(255,215,0,.2)}
 
-    /* BOTONES */
-    .btn-submit {
-      background: linear-gradient(180deg, #2ecc71, #27ae60);
-      color: white;
-      border: none;
-      padding: 14px 28px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      font-family: inherit;
-      box-shadow: 0 0 15px rgba(46, 204, 113, 0.4);
-      transition: transform 0.1s, filter 0.2s;
-      width: 100%;
-    }
+  .btn-publicar{width:100%;background:linear-gradient(180deg,#3ddc84,#1faa59);color:#04150a;font-size:18px;box-shadow:0 12px 28px rgba(46,204,113,.3)}
+  .aviso{color:#ffb3b3;font-size:13px;font-weight:700;min-height:18px;margin-top:8px;text-align:center}
 
-    .btn-submit:hover {
-      transform: scale(1.02);
-      filter: brightness(1.2);
-    }
+  /* ---------- Resultado de la reseña ---------- */
+  .resultado{
+    background:linear-gradient(165deg,#171f45,#0c1226 75%);border:2px solid rgba(255,215,0,.55);
+    border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;overflow:hidden;
+  }
+  .resultado h2{font-family:'Archivo Black',sans-serif;font-size:clamp(24px,4.5vw,36px);line-height:1.1}
+  .resultado .titular-publicado{font-style:italic;color:var(--suave);margin-top:8px;font-size:16px;line-height:1.5}
+  .comparativa{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:20px 0}
+  .nota-caja{background:rgba(255,255,255,.05);border:1px solid var(--borde);border-radius:16px;padding:16px;text-align:center}
+  .nota-caja .quien{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--suave);text-transform:uppercase}
+  .nota-caja .valor{font-family:'Archivo Black',sans-serif;font-size:44px;color:var(--oro);line-height:1.1}
+  .nota-caja .estrellitas{color:var(--oro);font-size:18px;letter-spacing:2px}
+  .vs{font-family:'Archivo Black',sans-serif;color:var(--suave);font-size:18px}
+  .desglose{display:grid;gap:8px;margin:6px 0 16px}
+  .desglose .pista{grid-template-columns:118px 1fr 76px;color:var(--texto)}
+  .desglose .medidor{background:#1b2447}
+  .desglose .nivel{color:var(--suave)}
+  .desglose .nivel b{color:var(--oro)}
+  .sorpresa{
+    background:rgba(0,229,255,.1);border:1px dashed var(--cian);color:#bdf3ff;
+    border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.55;margin-bottom:16px;display:none;
+  }
+  .editor{
+    display:flex;gap:14px;align-items:center;background:rgba(255,215,0,.09);
+    border:1px solid rgba(255,215,0,.4);border-radius:16px;padding:14px 16px;margin-bottom:18px;
+  }
+  .editor svg{width:64px;height:64px;flex:none}
+  .editor p{font-size:15px;line-height:1.55}
+  .editor p b{color:var(--oro)}
+  .suma-puntos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .suma{background:rgba(255,255,255,.06);border:1px solid var(--borde);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:700}
+  .suma b{color:var(--verde);font-family:'Space Mono',monospace}
+  .suma.total{border-color:var(--oro);color:var(--oro)}
+  .suma.total b{color:var(--oro);font-size:17px}
+  .confeti{position:absolute;width:9px;height:14px;top:-20px;border-radius:2px;pointer-events:none;animation:cae 1.6s ease-in forwards}
+  @keyframes cae{to{transform:translateY(560px) rotate(720deg);opacity:0}}
 
-    .btn-back {
-      background: transparent;
-      border: 1px solid #8191aa;
-      color: #8191aa;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 12px;
-      cursor: pointer;
-      font-family: inherit;
-      margin-top: 15px;
-      transition: all 0.2s;
-    }
+  /* ---------- Final ---------- */
+  .final{text-align:center;background:linear-gradient(165deg,#171f45,#0c1226 75%);border:2px solid rgba(255,215,0,.55);border-radius:24px;padding:30px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .final .trofeo{font-size:64px;line-height:1}
+  .final h2{font-family:'Archivo Black',sans-serif;font-size:clamp(28px,5.5vw,44px);margin:10px 0 4px}
+  .final .rango{color:var(--oro);font-weight:900;font-size:19px}
+  .final .resumen{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}
+  .final .resumen .dato{font-size:14px;padding:12px 18px}
+  .premio{
+    display:none;background:rgba(255,215,0,.14);border:2px dashed var(--oro);color:var(--oro);
+    border-radius:16px;padding:14px 18px;font-weight:900;font-size:16px;margin:0 auto 18px;max-width:560px;line-height:1.5;
+  }
+  .historial{text-align:left;max-width:640px;margin:0 auto 20px;display:grid;gap:8px}
+  .historial .fila{
+    display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);
+    border:1px solid var(--borde);border-radius:12px;padding:10px 14px;font-size:14px;
+  }
+  .historial .fila .tit{flex:1;font-weight:700}
+  .historial .fila .pts{font-family:'Space Mono',monospace;color:var(--cian);font-weight:700}
+  .historial .fila .dif{font-family:'Space Mono',monospace;color:var(--suave)}
 
-    .btn-back:hover {
-      border-color: white;
-      color: white;
-    }
+  /* ---------- Valorar Pixel Games ---------- */
+  .valorar{background:linear-gradient(165deg,#141c3d,#0c1226 75%);border:2px solid rgba(255,215,0,.6);border-radius:24px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .valorar h2{font-family:'Archivo Black',sans-serif;font-size:clamp(26px,5vw,38px)}
+  .valorar .sub{color:var(--suave);margin:8px 0 20px;line-height:1.55}
+  .valorar .sub b{color:var(--oro)}
+  textarea{
+    width:100%;min-height:96px;background:#070b18;border:2px solid var(--borde);border-radius:14px;
+    color:var(--texto);padding:14px;font-family:inherit;font-size:15px;resize:vertical;line-height:1.5;
+  }
+  textarea:focus{border-color:var(--oro);outline:none}
+  .contador{color:var(--suave);font-size:12px;text-align:right;margin-top:6px;font-family:'Space Mono',monospace}
+  .recompensa{
+    display:none;background:rgba(255,215,0,.14);border:2px dashed var(--oro);color:var(--oro);
+    border-radius:16px;padding:14px 18px;font-weight:900;font-size:16px;margin-bottom:18px;line-height:1.5;text-align:center;
+  }
 
-    /* ANIMACIÓN Y PREMIO */
-    .reward-badge {
-      display: none;
-      background: rgba(255, 215, 0, 0.2);
-      border: 1px dashed #ffd700;
-      color: #ffd700;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 15px;
-      animation: pulse 1.5s infinite;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
-  </style>
+  @media (max-width:820px){
+    .mesa{grid-template-columns:1fr}
+    .pasos{grid-template-columns:1fr}
+    .hero{grid-template-columns:1fr;text-align:left}
+    .mascota{width:150px}
+    .estrella{font-size:44px;min-height:50px}
+    .nota-grande{font-size:28px;min-width:72px}
+    .pista{grid-template-columns:96px 1fr 64px;font-size:12px}
+    .comparativa{grid-template-columns:1fr;gap:8px}
+    .vs{text-align:center}
+    .ficha{transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
 </head>
 <body>
+<div class="wrap">
 
-  <div class="game-card">
-    <h1>📝 PIXEL CRITIC</h1>
-    <div class="subtitle">Evalúa la plataforma y gana recompensa</div>
-
-    <div class="reward-badge" id="reward-box">
-      🎉 ¡Reseña enviada! Has recibido +2.000 🪙 Pixelmonedas
-    </div>
-
-    <p style="font-size: 13px; color: #aaa;">¿Cuántas estrellas le das a PIXEL GAMES?</p>
-
-    <div class="rating-stars">
-      <span class="star" onclick="rate(1)">★</span>
-      <span class="star" onclick="rate(2)">★</span>
-      <span class="star" onclick="rate(3)">★</span>
-      <span class="star" onclick="rate(4)">★</span>
-      <span class="star" onclick="rate(5)">★</span>
-    </div>
-
-    <div class="tags-container">
-      <button class="tag-btn" onclick="toggleTag(this)">🎨 Buenos Gráficos</button>
-      <button class="tag-btn" onclick="toggleTag(this)">🔥 Súper Adictivo</button>
-      <button class="tag-btn" onclick="toggleTag(this)">🚀 Carga Rápido</button>
-      <button class="tag-btn" onclick="toggleTag(this)">👻 Gran Mercado</button>
-      <button class="tag-btn" onclick="toggleTag(this)">🎡 Ruleta Divertida</button>
-    </div>
-
-    <textarea id="review-text" placeholder="Escribe un comentario corto de tu experiencia (Opcional)..."></textarea>
-
-    <button class="btn-submit" id="btn-send" onclick="enviarValoracion()">🚀 ENVIAR VALORACIÓN Y COBRAR RECOMPENSA</button>
-
-    <br>
-    <button class="btn-back" onclick="volverMenu()">🎮 Volver al Menú de Juegos</button>
+  <!-- Barra superior -->
+  <div class="barra">
+    <a class="chip" id="btn-menu" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">← Menú de juegos</a>
+    <span class="chip">#014 · Pixel Critic</span>
+    <span class="espacio"></span>
+    <span class="chip oro" title="Tus Pixelmonedas">🪙 <span class="num" id="monedas">0</span></span>
+    <span class="chip" title="Tu usuario">👤 <span id="usuario">Invitado</span></span>
+    <button class="chip" id="btn-sonido" type="button" aria-label="Activar o quitar el sonido">🔊</button>
+    <button class="chip" id="btn-pantalla" type="button">⛶ Pantalla grande</button>
   </div>
 
-  <script>
-    const activeUser = localStorage.getItem('pixelgames_session') || 'Invitado';
-    let currentRating = 0;
+  <!-- ============ INICIO ============ -->
+  <section class="pantalla activa" id="pantalla-inicio">
+    <div class="hero">
+      <div>
+        <span class="sello">REVISTA PIXEL · Nº 14</span>
+        <h1>PIXEL<br><span class="critic">CRITIC</span> ⭐</h1>
+        <p class="lema">Eres el crítico estrella de la revista. Te llegan <b>10 juegos nuevos</b> y tienes que
+          <b>adivinar la nota</b> que les dará la comunidad. Cuanto más te acerques, más puntos… ¡y más Pixelmonedas!</p>
+        <div class="datos">
+          <span class="dato">🏆 Récord: <b id="dato-record">0</b> puntos</span>
+          <span class="dato">🎖️ Tu rango: <b id="dato-rango">Aprendiz</b></span>
+          <span class="dato">📰 Reseñas publicadas: <b id="dato-resenas">0</b></span>
+        </div>
+      </div>
+      <div id="mascota-hero"></div>
+    </div>
 
-    function rate(stars) {
-      currentRating = stars;
-      const allStars = document.querySelectorAll('.star');
-      allStars.forEach((star, index) => {
-        if (index < stars) {
-          star.classList.add('active');
-        } else {
-          star.classList.remove('active');
+    <div class="pasos">
+      <div class="paso">
+        <div class="n">1</div>
+        <h3>Lee las pistas 👀</h3>
+        <p>Cada juego trae medidores de <b>gráficos, jugabilidad, historia, sonido y rendimiento</b>. La jugabilidad es lo que más cuenta para la nota final.</p>
+      </div>
+      <div class="paso">
+        <div class="n">2</div>
+        <h3>Pon tu nota ⭐</h3>
+        <p>Elige de <b>media estrella a 5 estrellas</b>, marca <b>2 etiquetas</b> que peguen con el juego y escoge el <b>titular</b> de tu reseña.</p>
+      </div>
+      <div class="paso">
+        <div class="n">3</div>
+        <h3>Publica y cobra 🪙</h3>
+        <p>Se revela la nota de la comunidad. Acertar de pleno da <b>100 puntos</b>, y subir de rango paga <b>Pixelmonedas</b>. Ojo: a veces hay una sorpresa de última hora…</p>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button class="btn btn-jugar" id="btn-jugar" type="button">📰 ¡A escribir reseñas!</button>
+      <button class="btn btn-verde" id="btn-ir-valorar" type="button">⭐ Valorar Pixel Games · +2.000 🪙</button>
+    </div>
+    <p class="nota-pie">💡 <b>Premios por rango</b> (una sola vez cada uno): Redactor 200 🪙 · Crítico 400 🪙 ·
+      Crítico estrella 700 🪙 · Leyenda de la crítica 1.200 🪙. Y valorar Pixel Games paga <b>2.000 🪙</b> la primera vez.</p>
+  </section>
+
+  <!-- ============ JUEGO ============ -->
+  <section class="pantalla" id="pantalla-juego">
+    <div class="progreso-fila">
+      <span class="etiqueta">RESEÑA <b id="num-resena">1</b>/10</span>
+      <div class="barra-progreso"><i id="barra-progreso"></i></div>
+      <span class="racha-chip" id="racha"></span>
+      <span class="puntos-chip" id="puntos">0 pts</span>
+    </div>
+
+    <div class="mesa">
+      <!-- Ficha del juego -->
+      <article class="ficha">
+        <div class="portada" id="portada"></div>
+        <div class="ficha-cuerpo">
+          <h2 id="juego-titulo">—</h2>
+          <div class="estudio" id="juego-estudio">—</div>
+          <p class="frase" id="juego-frase">—</p>
+          <div class="pistas" id="pistas"></div>
+        </div>
+      </article>
+
+      <!-- Panel del crítico -->
+      <div class="panel">
+        <div class="seccion">
+          <h3><span class="paso-num">1.</span> Tu nota</h3>
+          <p class="ayuda">Toca las estrellas o mueve la barra. Puedes poner medias estrellas.</p>
+          <div class="estrellas" id="estrellas" role="group" aria-label="Elige tu nota de media estrella a cinco estrellas"></div>
+          <div class="control-nota">
+            <button class="btn-nota" id="nota-menos" type="button" aria-label="Bajar media estrella">−</button>
+            <input type="range" id="nota-rango" min="0.5" max="5" step="0.5" value="2.5" aria-label="Nota en estrellas">
+            <button class="btn-nota" id="nota-mas" type="button" aria-label="Subir media estrella">+</button>
+          </div>
+          <div class="veredicto" id="veredicto"></div>
+        </div>
+
+        <div class="seccion">
+          <h3><span class="paso-num">2.</span> Etiquetas <span style="color:var(--suave);font-weight:700">(elige 2)</span></h3>
+          <p class="ayuda">Cada etiqueta que pegue de verdad con el juego suma <b style="color:var(--verde)">+15 puntos</b>.</p>
+          <div class="etiquetas" id="etiquetas"></div>
+        </div>
+
+        <div class="seccion">
+          <h3><span class="paso-num">3.</span> Titular de tu reseña</h3>
+          <p class="ayuda">Si el tono del titular acierta con la nota, <b style="color:var(--verde)">+20 puntos</b>.</p>
+          <div class="titulares" id="titulares"></div>
+        </div>
+
+        <div class="seccion">
+          <button class="btn btn-publicar" id="btn-publicar" type="button">🚀 Publicar reseña</button>
+          <div class="aviso" id="aviso"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADO RESEÑA ============ -->
+  <section class="pantalla" id="pantalla-resultado">
+    <div class="resultado" id="caja-resultado">
+      <span class="sello">RESEÑA PUBLICADA</span>
+      <h2 id="res-titulo">—</h2>
+      <p class="titular-publicado" id="res-titular">—</p>
+
+      <div class="comparativa">
+        <div class="nota-caja">
+          <div class="quien">Tu nota</div>
+          <div class="valor" id="res-tu-nota">—</div>
+          <div class="estrellitas" id="res-tu-estrellas">—</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="nota-caja">
+          <div class="quien">Nota de la comunidad</div>
+          <div class="valor" id="res-nota-real">—</div>
+          <div class="estrellitas" id="res-estrellas-reales">—</div>
+        </div>
+      </div>
+
+      <div class="sorpresa" id="res-sorpresa"></div>
+
+      <h3 style="margin-bottom:10px">🔍 Así era el juego por dentro</h3>
+      <div class="desglose" id="res-desglose"></div>
+
+      <div class="editor">
+        <div id="mascota-editor"></div>
+        <p id="res-editor">—</p>
+      </div>
+
+      <div class="suma-puntos" id="res-suma"></div>
+
+      <button class="btn btn-jugar" id="btn-siguiente" type="button" style="width:100%">Siguiente reseña →</button>
+    </div>
+  </section>
+
+  <!-- ============ FINAL ============ -->
+  <section class="pantalla" id="pantalla-final">
+    <div class="final">
+      <div class="trofeo" id="final-trofeo">🏆</div>
+      <h2>¡Número de la revista cerrado!</h2>
+      <div class="rango" id="final-rango">—</div>
+      <div class="resumen">
+        <span class="dato">⭐ Puntos: <b id="final-puntos">0</b></span>
+        <span class="dato">🎯 Plenos: <b id="final-plenos">0</b>/10</span>
+        <span class="dato">🏆 Récord: <b id="final-record">0</b></span>
+      </div>
+      <div class="premio" id="final-premio"></div>
+      <div class="historial" id="final-historial"></div>
+      <div class="acciones" style="justify-content:center">
+        <button class="btn btn-jugar" id="btn-otra" type="button">📰 Otro número de la revista</button>
+        <button class="btn btn-fantasma" id="btn-final-inicio" type="button">Volver al inicio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VALORAR PIXEL GAMES ============ -->
+  <section class="pantalla" id="pantalla-valorar">
+    <div class="valorar">
+      <span class="sello">LA RESEÑA MÁS IMPORTANTE</span>
+      <h2>⭐ Valora PIXEL GAMES</h2>
+      <p class="sub">Cuéntanos qué te parece la plataforma. La primera vez que envíes tu valoración
+        recibes <b>+2.000 🪙 Pixelmonedas</b> de recompensa. Puedes cambiarla cuando quieras.</p>
+
+      <div class="recompensa" id="recompensa"></div>
+
+      <div class="seccion">
+        <h3 style="margin-bottom:8px">¿Cuántas estrellas le das a Pixel Games?</h3>
+        <div class="estrellas" id="estrellas-pg" role="group" aria-label="Estrellas para Pixel Games"></div>
+        <div class="veredicto" id="veredicto-pg"></div>
+      </div>
+
+      <div class="seccion">
+        <h3 style="margin-bottom:10px">¿Qué es lo que más te gusta?</h3>
+        <div class="etiquetas" id="etiquetas-pg"></div>
+      </div>
+
+      <div class="seccion">
+        <h3 style="margin-bottom:10px">Tu comentario <span style="color:var(--suave);font-weight:700">(opcional)</span></h3>
+        <textarea id="comentario-pg" maxlength="280" placeholder="Escribe un comentario corto de tu experiencia…"></textarea>
+        <div class="contador"><span id="contador-pg">0</span>/280</div>
+      </div>
+
+      <div class="acciones">
+        <button class="btn btn-verde" id="btn-enviar-pg" type="button">🚀 Enviar valoración y cobrar recompensa</button>
+        <button class="btn btn-fantasma" id="btn-valorar-inicio" type="button">← Volver</button>
+      </div>
+      <div class="aviso" id="aviso-pg"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+'use strict';
+/* ================================================================
+   PIXEL CRITIC MEJORADO · Módulo #014 de Pixel Games (juego14.html)
+   ================================================================
+   ZONA EDITABLE: aquí puedes cambiar los juegos de las reseñas,
+   los premios por rango y la recompensa por valorar Pixel Games.
+   Cada juego: [título, género, estudio, [gráficos, jugabilidad,
+   historia, sonido, rendimiento] del 1 al 10, frase de la ficha]
+   ================================================================ */
+var RECOMPENSA_VALORAR_PG = 2000;          // monedas por valorar Pixel Games (1ª vez)
+var RANGOS = [                              // [puntos mínimos, nombre, premio en monedas]
+  [1250, '👑 Leyenda de la crítica', 1200],
+  [1050, '🌟 Crítico estrella',        700],
+  [ 800, '⭐ Crítico',                 400],
+  [ 500, '📰 Redactor',               200],
+  [   0, '✏️ Aprendiz',                 0]
+];
+var JUEGOS = [
+  ['Saltos de Neón','plataformas','Estudio Brillo',[9,9,5,8,9],'Un perrito de neón salta entre tejados que brillan. Cada nivel es corto, rápido y dan ganas de repetirlo para hacerlo perfecto.'],
+  ['Turbo Tortuga','carreras','Caparazón Games',[7,8,3,7,6],'Carreras de tortugas con turbo. Se maneja de maravilla, aunque a veces la pantalla va a tirones en las curvas con mucha gente.'],
+  ['Galaxia Perdida','espacio','Órbita 9',[10,8,9,9,8],'Exploras planetas preciosos con una historia que te deja pensando. La música espacial es de las que se te quedan en la cabeza.'],
+  ['La Casa que Susurra','terror','Sótano Oscuro',[6,5,9,10,4],'Una casa vieja, ruidos raros y un misterio buenísimo. Eso sí: se queda pillado en las puertas y los controles responden tarde.'],
+  ['Fútbol de Barrio','deportes','Patio FC',[5,9,2,6,8],'Gráficos sencillos como dibujados a mano, pero los partidos son divertidísimos y nunca se cuelga. Ideal para jugar con amigos.'],
+  ['Cubos que Piensan','puzles','Mente Cuadrada',[6,9,4,5,10],'Puzles de cubos que al principio parecen imposibles y luego hacen clic. Funciona perfecto en cualquier pantalla.'],
+  ['El Reino de Papel','aventura','Tinta y Cartón',[9,7,10,8,7],'Un reino entero hecho de papel con una historia preciosa de principio a fin. Algunos puzles se hacen un poco largos.'],
+  ['Puños de Robot','lucha','Chatarra Soft',[8,6,3,7,5],'Robots dándose tortazos con efectos espectaculares. Los combos cuestan de aprender y a veces un golpe atraviesa al rival.'],
+  ['Granja Feliz','granja','Sol y Surco',[7,7,6,8,9],'Plantas, cosechas y cuidas animalitos sin prisas. Todo va suave y la musiquita de fondo relaja un montón.'],
+  ['Piratas del Viento','aventura','Vela Mayor',[8,8,8,7,6],'Barcos voladores, mapas del tesoro y batallas en las nubes. Muy completo, aunque carga un poco lento al cambiar de isla.'],
+  ['Cocina Loca','cocina','Sartén Voladora',[6,9,3,9,8],'Preparas platos a toda velocidad con una música que te pone las pilas. Caos del bueno, sobre todo a dos jugadores.'],
+  ['Robots Bebés','plataformas','Tornillo Feliz',[8,8,7,8,9],'Robots chiquititos que se ayudan entre ellos para llegar a la salida. Bonito, suave y con niveles muy bien pensados.'],
+  ['Carrera de Caracoles','carreras','Baba Veloz',[4,4,2,3,5],'Caracoles compitiendo a cámara lenta. La idea tiene gracia cinco minutos, pero los controles fallan y casi no hay música.'],
+  ['El Faro Apagado','terror','Niebla Games',[9,6,10,9,7],'Un faro, niebla y una historia que da miedo de verdad. Se ve increíble; caminar se hace un pelín lento.'],
+  ['Tenis de Mesa Turbo','deportes','Ping Pong Pro',[5,8,1,4,9],'Partidos rapidísimos de ping pong que responden al instante. No hay historia ni falta que hace: a jugar y ya.'],
+  ['Laberinto de Cristal','puzles','Prisma Studio',[10,7,5,8,8],'Laberintos de cristal que reflejan la luz de mil colores. Precioso de ver y con puzles que te hacen pensar bien.'],
+  ['Dragones de Bolsillo','aventura','Escama Mini',[7,9,8,7,8],'Crías dragones diminutos, los entrenas y exploras cuevas con ellos. Engancha muchísimo y casi nunca da problemas.'],
+  ['Boxeo de Gelatina','lucha','Blando Soft',[6,7,2,6,4],'Muñecos de gelatina boxeando, muy gracioso de ver. Lástima que a veces se atraviesan el suelo y hay que reiniciar.'],
+  ['Huerto Espacial','granja','Luna Verde',[8,6,7,9,7],'Cultivas plantas raras en la Luna con una banda sonora preciosa. Regar y esperar se hace un poco repetitivo.'],
+  ['Tesoro Hundido','aventura','Ancla y Coral',[9,8,7,8,9],'Buceas entre barcos hundidos buscando tesoros. Se ve de lujo, se mueve suave y siempre hay algo nuevo que encontrar.'],
+  ['Sopa de Letras Viva','puzles','Diccionario Loco',[3,6,2,2,8],'Buscar palabras escondidas sin más. Funciona bien, pero se ve muy pobre y el sonido es un pitido que cansa.'],
+  ['Moto Fantasma','carreras','Asfalto 13',[9,9,6,10,8],'Una moto que atraviesa la ciudad de noche con la mejor música del año. Velocidad pura y controles perfectos.'],
+  ['El Último Caballero','aventura','Espada Rota',[8,7,10,9,5],'Una historia de caballeros que te hace llorar al final. Las batallas están bien, aunque el juego se cierra solo alguna vez.'],
+  ['Saltitos en la Luna','plataformas','Gravedad Cero',[7,10,4,7,10],'Saltar en la Luna con gravedad floja es divertidísimo. Controles perfectos y ni un solo fallo en horas de juego.']
+];
+/* ================================================================ */
+
+var ATRIBUTOS = [
+  {clave:'graficos',    nombre:'🎨 Gráficos',    peso:20, buena:'🎨 Gráficos brutales',    mala:'🎨 Gráficos flojos'},
+  {clave:'jugabilidad', nombre:'🎮 Jugabilidad', peso:35, buena:'🎮 Se juega de lujo',     mala:'🎮 Controles torpes'},
+  {clave:'historia',    nombre:'📖 Historia',    peso:20, buena:'📖 Historia que engancha',mala:'📖 Historia aburrida'},
+  {clave:'sonido',      nombre:'🎵 Sonido',      peso:10, buena:'🎵 Música pegadiza',      mala:'🎵 Sonido flojo'},
+  {clave:'rendimiento', nombre:'⚡ Rendimiento', peso:15, buena:'⚡ Va como un tiro',      mala:'🐛 Muchos bugs'}
+];
+var VEREDICTOS = {0.5:'😖 Un desastre',1:'😖 Muy flojo',1.5:'😐 Flojo',2:'😐 Regular',2.5:'🙂 Normalito',
+  3:'🙂 Está bien',3.5:'😀 Muy bueno',4:'😀 Genial',4.5:'🤩 Casi perfecto',5:'👑 Obra maestra'};
+var TITULARES = {
+  positivo:['¡{t} es una joya que no te puedes perder!','{t} nos ha dejado con la boca abierta','Todo el mundo debería probar {t}'],
+  mixto:['{t}: tiene cosas buenas y cosas flojas','{t} cumple, pero no enamora','Luces y sombras en {t}'],
+  negativo:['{t} decepciona más de lo que divierte','Ni con un palo: {t} no convence','{t} necesita mejorar mucho']
+};
+var ETIQUETAS_PG = ['🎨 Buenos gráficos','🔥 Súper adictivo','🚀 Carga rápido','👻 Gran mercado de espíritus','🎡 Ruleta divertida','🎮 Juegos para todos'];
+var PALETAS = {
+  plataformas:['#2b1055','#7597de','#ffd700'], carreras:['#0f2027','#2c5364','#ff9f43'],
+  espacio:['#0b0033','#3a1c71','#00e5ff'],     terror:['#0d0d12','#2d3436','#a3e635'],
+  deportes:['#14532d','#22c55e','#ffffff'],    puzles:['#312e81','#818cf8','#f472b6'],
+  aventura:['#7c2d12','#f59e0b','#fef3c7'],    lucha:['#450a0a','#dc2626','#fbbf24'],
+  granja:['#365314','#84cc16','#fef08a'],      cocina:['#7f1d1d','#f97316','#fde68a']
+};
+
+/* ---------- Usuario y guardado (sistema de Pixel Games) ---------- */
+function leerUsuarios(){
+  try{ return JSON.parse(localStorage.getItem('pixelgames_users') || '{}'); }
+  catch(e){ return {}; }
+}
+var parametros = new URLSearchParams(location.search);
+var usuario = (parametros.get('user') || '').trim()
+  || localStorage.getItem('pixelgames_session') || 'Invitado';
+var usuarios = leerUsuarios();
+if(!usuarios[usuario]) usuarios[usuario] = { coins:5000, monedas:5000, progreso:{} };
+var yo = usuarios[usuario];
+if(typeof yo.coins !== 'number' || isNaN(yo.coins)) yo.coins = 0;
+yo.monedas = yo.coins;
+if(!yo.progreso || typeof yo.progreso !== 'object') yo.progreso = {};
+if(!yo.progreso['juego14.html']) yo.progreso['juego14.html'] = {};
+var progreso = yo.progreso['juego14.html'];
+if(typeof progreso.record !== 'number') progreso.record = 0;
+if(typeof progreso.partidas !== 'number') progreso.partidas = 0;
+if(typeof progreso.resenas !== 'number') progreso.resenas = 0;
+if(!Array.isArray(progreso.hitos)) progreso.hitos = [];
+
+function guardar(){
+  yo.monedas = yo.coins;
+  try{ localStorage.setItem('pixelgames_users', JSON.stringify(usuarios)); }catch(e){}
+  pintarMonedas();
+}
+function pintarMonedas(){
+  document.getElementById('monedas').textContent = yo.coins.toLocaleString('es-ES');
+}
+function sumarMonedas(cantidad){
+  yo.coins += cantidad;
+  guardar();
+}
+if(location.hostname.indexOf('github.io') !== -1){
+  document.getElementById('btn-menu').href = 'juegos.html';
+}
+document.getElementById('usuario').textContent = usuario;
+
+/* ---------- Sonido (WebAudio, sin archivos) ---------- */
+var sonidoActivo = true, audioCtx = null;
+function tono(frecuencia, duracion, retraso){
+  if(!sonidoActivo) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    var t = audioCtx.currentTime + (retraso || 0);
+    var osc = audioCtx.createOscillator(), gan = audioCtx.createGain();
+    osc.type = 'triangle'; osc.frequency.value = frecuencia;
+    gan.gain.setValueAtTime(0.14, t);
+    gan.gain.exponentialRampToValueAtTime(0.001, t + duracion);
+    osc.connect(gan); gan.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + duracion);
+  }catch(e){}
+}
+function sonidoEstrella(nota){ tono(440 + nota * 110, 0.16); }
+function sonidoPublicar(bueno){
+  if(bueno){ [523,659,784,1047].forEach(function(f,i){ tono(f,0.22,i*0.09); }); }
+  else{ [392,330,262].forEach(function(f,i){ tono(f,0.22,i*0.11); }); }
+}
+document.getElementById('btn-sonido').addEventListener('click', function(){
+  sonidoActivo = !sonidoActivo;
+  this.textContent = sonidoActivo ? '🔊' : '🔇';
+  if(sonidoActivo) tono(660, 0.15);
+});
+document.getElementById('btn-pantalla').addEventListener('click', function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+
+/* ---------- Mascota: pixel dog crítico (SVG) ---------- */
+function mascotaSVG(){
+  return '<svg class="mascota" viewBox="0 0 220 220" role="img" aria-label="Pixel dog, el crítico de la revista">'
+    + '<ellipse cx="110" cy="202" rx="62" ry="10" fill="rgba(0,0,0,.35)"/>'
+    + '<path d="M48 78 Q22 30 52 18 Q78 30 74 76 Z" fill="#1f9d55"/>'
+    + '<path d="M172 78 Q198 30 168 18 Q142 30 146 76 Z" fill="#1f9d55"/>'
+    + '<path d="M52 70 Q38 38 54 30 Q68 40 66 68 Z" fill="#57d977"/>'
+    + '<path d="M168 70 Q182 38 166 30 Q152 40 154 68 Z" fill="#57d977"/>'
+    + '<circle cx="110" cy="104" r="66" fill="#2ecc71"/>'
+    + '<ellipse cx="110" cy="132" rx="34" ry="26" fill="#d9f99d"/>'
+    + '<ellipse cx="110" cy="120" rx="13" ry="9" fill="#14532d"/>'
+    + '<path d="M110 129 Q110 140 96 142 M110 129 Q110 140 124 142" stroke="#14532d" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="84" cy="92" r="7" fill="#0c1226"/><circle cx="136" cy="92" r="7" fill="#0c1226"/>'
+    + '<circle cx="86.5" cy="89.5" r="2.4" fill="#fff"/><circle cx="138.5" cy="89.5" r="2.4" fill="#fff"/>'
+    + '<circle cx="84" cy="92" r="21" fill="none" stroke="#ffd700" stroke-width="5"/>'
+    + '<circle cx="136" cy="92" r="21" fill="none" stroke="#ffd700" stroke-width="5"/>'
+    + '<path d="M105 92 L115 92 M63 88 L46 80 M157 88 L174 80" stroke="#ffd700" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M110 168 L84 156 L84 182 Z M110 168 L136 156 L136 182 Z" fill="#dc2626"/>'
+    + '<circle cx="110" cy="169" r="8" fill="#991b1b"/>'
+    + '<g transform="rotate(28 178 160)"><rect x="170" y="118" width="15" height="62" rx="4" fill="#ffd700"/>'
+    + '<path d="M170 180 L185 180 L177.5 198 Z" fill="#fde68a"/><path d="M174.5 190 L180.5 190 L177.5 198 Z" fill="#1c2138"/>'
+    + '<rect x="170" y="118" width="15" height="12" rx="4" fill="#f472b6"/></g>'
+    + '</svg>';
+}
+document.getElementById('mascota-hero').innerHTML = mascotaSVG();
+document.getElementById('mascota-editor').innerHTML = mascotaSVG();
+
+/* ---------- Portada procedural de cada juego ficticio ---------- */
+function portadaSVG(juego, semilla){
+  var paleta = PALETAS[juego[1]] || PALETAS.aventura;
+  var id = 'g' + semilla;
+  var formas = '';
+  var i, x, y;
+  // estrellas / puntos de fondo
+  for(i = 0; i < 26; i++){
+    x = (semilla * 37 + i * 61) % 640; y = (semilla * 53 + i * 29) % 200;
+    formas += '<circle cx="' + x + '" cy="' + y + '" r="' + (1.5 + (i % 3)) + '" fill="#ffffff" opacity="' + (0.25 + (i % 4) * 0.16) + '"/>';
+  }
+  var genero = juego[1];
+  if(genero === 'carreras'){
+    formas += '<path d="M0 360 L250 210 L390 210 L640 360 Z" fill="#111827"/>'
+      + '<path d="M312 360 L318 215 L322 215 L328 360 Z" fill="' + paleta[2] + '"/>'
+      + '<circle cx="520" cy="80" r="42" fill="' + paleta[2] + '" opacity=".9"/>';
+  } else if(genero === 'terror'){
+    formas += '<circle cx="520" cy="76" r="40" fill="#e5e7eb"/>'
+      + '<path d="M210 360 L210 190 L320 120 L430 190 L430 360 Z" fill="#111827"/>'
+      + '<rect x="296" y="262" width="48" height="98" fill="#000"/>'
+      + '<rect x="242" y="216" width="34" height="42" fill="' + paleta[2] + '" opacity=".85"/>'
+      + '<rect x="364" y="216" width="34" height="42" fill="#000"/>';
+  } else if(genero === 'espacio'){
+    formas += '<circle cx="470" cy="180" r="86" fill="' + paleta[2] + '" opacity=".85"/>'
+      + '<ellipse cx="470" cy="180" rx="150" ry="30" fill="none" stroke="#ffffff" stroke-width="7" opacity=".7" transform="rotate(-14 470 180)"/>'
+      + '<path d="M120 300 Q150 190 210 150 Q196 240 220 300 Z" fill="#e5e7eb"/>'
+      + '<circle cx="196" cy="205" r="17" fill="' + paleta[1] + '"/>';
+  } else if(genero === 'deportes'){
+    formas += '<path d="M0 250 L640 250 L640 360 L0 360 Z" fill="rgba(0,0,0,.28)"/>'
+      + '<ellipse cx="320" cy="305" rx="120" ry="34" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>'
+      + '<circle cx="320" cy="238" r="52" fill="#ffffff"/><path d="M320 205 l26 19 -10 31 h-32 l-10 -31 Z" fill="#111827"/>';
+  } else if(genero === 'puzles'){
+    var colores = [paleta[2], '#00e5ff', '#ffd700', '#2ecc71'];
+    for(i = 0; i < 12; i++){
+      x = 90 + (i % 4) * 118; y = 60 + Math.floor(i / 4) * 96;
+      formas += '<rect x="' + x + '" y="' + y + '" width="82" height="82" rx="16" fill="' + colores[i % 4] + '" opacity="' + (0.55 + (i % 3) * 0.2) + '" transform="rotate(' + ((i % 5) - 2) * 4 + ' ' + (x + 41) + ' ' + (y + 41) + ')"/>';
+    }
+  } else if(genero === 'lucha'){
+    formas += '<circle cx="320" cy="165" r="105" fill="' + paleta[2] + '" opacity=".28"/>'
+      + '<path d="M205 300 Q215 180 300 165 L320 250 L345 165 Q430 180 438 300 L380 330 L320 285 L262 330 Z" fill="#111827"/>'
+      + '<circle cx="285" cy="140" r="34" fill="#e5e7eb"/><circle cx="362" cy="140" r="34" fill="#e5e7eb"/>';
+  } else if(genero === 'granja' || genero === 'cocina'){
+    formas += '<circle cx="110" cy="80" r="44" fill="' + paleta[2] + '"/>'
+      + '<path d="M0 300 Q160 230 330 290 T640 280 L640 360 L0 360 Z" fill="rgba(0,0,0,.3)"/>'
+      + '<path d="M250 300 L250 200 L320 150 L390 200 L390 300 Z" fill="#7f1d1d"/>'
+      + '<path d="M235 205 L320 140 L405 205 L385 205 L320 158 L255 205 Z" fill="#450a0a"/>'
+      + '<rect x="298" y="242" width="44" height="58" fill="#fde68a"/>';
+  } else { // plataformas y aventura
+    formas += '<circle cx="525" cy="82" r="44" fill="' + paleta[2] + '"/>'
+      + '<path d="M0 360 L170 190 L300 360 Z" fill="rgba(0,0,0,.35)"/>'
+      + '<path d="M210 360 L400 150 L580 360 Z" fill="rgba(0,0,0,.5)"/>'
+      + '<path d="M368 186 L400 150 L434 188 L416 178 L400 194 L384 178 Z" fill="#ffffff"/>'
+      + '<rect x="70" y="286" width="130" height="20" rx="9" fill="' + paleta[2] + '"/>'
+      + '<rect x="440" y="252" width="130" height="20" rx="9" fill="' + paleta[2] + '"/>';
+  }
+  return '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="' + paleta[0] + '"/><stop offset="1" stop-color="' + paleta[1] + '"/>'
+    + '</linearGradient></defs>'
+    + '<rect width="640" height="360" fill="url(#' + id + ')"/>' + formas + '</svg>'
+    + '<span class="genero">' + juego[1] + '</span>';
+}
+
+/* ---------- Utilidades ---------- */
+function mezclar(lista){
+  var copia = lista.slice();
+  for(var i = copia.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = copia[i]; copia[i] = copia[j]; copia[j] = tmp;
+  }
+  return copia;
+}
+function elegir(lista){ return lista[Math.floor(Math.random() * lista.length)]; }
+function redondearMedia(n){ return Math.round(n * 2) / 2; }
+function limitarNota(n){ return Math.max(0.5, Math.min(5, n)); }
+function notaBase(juego){
+  var suma = 0;
+  for(var i = 0; i < 5; i++) suma += juego[3][i] * ATRIBUTOS[i].peso;
+  return limitarNota(redondearMedia(suma / 100 / 2));
+}
+function estrellasTexto(nota){
+  var texto = '';
+  for(var i = 1; i <= 5; i++){
+    if(nota >= i) texto += '★';
+    else if(nota >= i - 0.5) texto += '⯨';
+    else texto += '☆';
+  }
+  return texto;
+}
+function formatoNota(nota){ return nota.toLocaleString('es-ES', {minimumFractionDigits: nota % 1 ? 1 : 0}); }
+function nivelTexto(valor){
+  if(valor >= 9) return 'Brutal';
+  if(valor >= 7) return 'Muy bueno';
+  if(valor >= 5) return 'Normal';
+  if(valor >= 3) return 'Flojo';
+  return 'Muy flojo';
+}
+function colorMedidor(valor){
+  if(valor >= 8) return '#2ecc71';
+  if(valor >= 6) return '#a3e635';
+  if(valor >= 4) return '#ffb300';
+  return '#ff5252';
+}
+function rangoDe(puntos){
+  for(var i = 0; i < RANGOS.length; i++){
+    if(puntos >= RANGOS[i][0]) return RANGOS[i];
+  }
+  return RANGOS[RANGOS.length - 1];
+}
+function mostrarPantalla(id){
+  var pantallas = document.querySelectorAll('.pantalla');
+  for(var i = 0; i < pantallas.length; i++) pantallas[i].classList.remove('activa');
+  document.getElementById(id).classList.add('activa');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function pintarInicio(){
+  document.getElementById('dato-record').textContent = progreso.record.toLocaleString('es-ES');
+  document.getElementById('dato-rango').textContent = rangoDe(progreso.record)[1];
+  document.getElementById('dato-resenas').textContent = progreso.resenas.toLocaleString('es-ES');
+  pintarMonedas();
+}
+
+/* ---------- Estrellas interactivas ---------- */
+function crearEstrellas(contenedorId, alElegir, conMedia){
+  var contenedor = document.getElementById(contenedorId);
+  contenedor.innerHTML = '';
+  var botones = [];
+  for(var i = 1; i <= 5; i++){
+    (function(n){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'estrella';
+      b.setAttribute('aria-label', n + (n === 1 ? ' estrella' : ' estrellas'));
+      b.innerHTML = '★<span class="relleno">★</span>';
+      b.addEventListener('click', function(ev){
+        var nota = n;
+        if(conMedia){
+          var rect = b.getBoundingClientRect();
+          if(ev.clientX - rect.left < rect.width / 2) nota = n - 0.5;
         }
+        alElegir(nota);
       });
+      contenedor.appendChild(b);
+      botones.push(b);
+    })(i);
+  }
+  var grande = document.createElement('span');
+  grande.className = 'nota-grande';
+  contenedor.appendChild(grande);
+  return {
+    pintar: function(nota){
+      botones.forEach(function(b, idx){
+        var relleno = b.querySelector('.relleno');
+        var parte = Math.max(0, Math.min(1, nota - idx));
+        relleno.style.width = (parte * 0.94) + 'em';
+      });
+      grande.innerHTML = nota ? formatoNota(nota) + ' <small>/ 5</small>' : '— <small>/ 5</small>';
     }
+  };
+}
 
-    function toggleTag(btn) {
-      btn.classList.toggle('selected');
-    }
+/* ---------- Estado de la partida ---------- */
+var partida = null;
+var estrellasJuego = crearEstrellas('estrellas', function(nota){ fijarNota(nota); }, true);
 
-    function enviarValoracion() {
-      if (currentRating === 0) {
-        alert('❌ Por favor selecciona al menos 1 estrella.');
+function fijarNota(nota){
+  if(!partida) return;
+  partida.nota = limitarNota(redondearMedia(nota));
+  document.getElementById('nota-rango').value = partida.nota;
+  estrellasJuego.pintar(partida.nota);
+  document.getElementById('veredicto').textContent = VEREDICTOS[partida.nota] || '';
+  document.getElementById('aviso').textContent = '';
+  sonidoEstrella(partida.nota);
+}
+document.getElementById('nota-rango').addEventListener('input', function(){
+  fijarNota(parseFloat(this.value));
+});
+document.getElementById('nota-menos').addEventListener('click', function(){
+  fijarNota((partida && partida.nota ? partida.nota : 3) - 0.5);
+});
+document.getElementById('nota-mas').addEventListener('click', function(){
+  fijarNota((partida && partida.nota ? partida.nota : 2.5) + 0.5);
+});
+
+function nuevaPartida(){
+  partida = {
+    juegos: mezclar(JUEGOS).slice(0, 10),
+    indice: 0, puntos: 0, racha: 0, plenos: 0,
+    nota: null, etiquetas: [], titular: null, historial: []
+  };
+  mostrarPantalla('pantalla-juego');
+  mostrarResena();
+}
+
+function etiquetasDe(juego){
+  var correctas = [], resto = [];
+  ATRIBUTOS.forEach(function(attr, i){
+    var valor = juego[3][i];
+    if(valor >= 8) correctas.push(attr.buena);
+    else if(valor <= 4) correctas.push(attr.mala);
+    else { resto.push(attr.buena); resto.push(attr.mala); }
+    if(valor >= 8) resto.push(attr.mala);
+    if(valor <= 4) resto.push(attr.buena);
+  });
+  var opciones = mezclar(correctas).slice(0, Math.min(3, correctas.length));
+  var relleno = mezclar(resto.filter(function(e){ return opciones.indexOf(e) === -1; }));
+  while(opciones.length < 6 && relleno.length) opciones.push(relleno.pop());
+  return { opciones: mezclar(opciones), correctas: correctas };
+}
+
+function mostrarResena(){
+  var juego = partida.juegos[partida.indice];
+  partida.nota = null; partida.etiquetas = []; partida.titular = null;
+
+  document.getElementById('num-resena').textContent = partida.indice + 1;
+  document.getElementById('barra-progreso').style.width = (partida.indice / 10 * 100) + '%';
+  document.getElementById('puntos').textContent = partida.puntos.toLocaleString('es-ES') + ' pts';
+  document.getElementById('racha').textContent = partida.racha >= 2 ? '🔥 Racha x' + partida.racha : '';
+  document.getElementById('aviso').textContent = '';
+
+  document.getElementById('portada').innerHTML = portadaSVG(juego, partida.indice + 1);
+  document.getElementById('juego-titulo').textContent = juego[0];
+  document.getElementById('juego-estudio').textContent = 'de ' + juego[2] + ' · ' + juego[1];
+  document.getElementById('juego-frase').textContent = juego[4];
+
+  var pistas = document.getElementById('pistas');
+  pistas.innerHTML = '';
+  ATRIBUTOS.forEach(function(attr, i){
+    var valor = juego[3][i];
+    var fila = document.createElement('div');
+    fila.className = 'pista';
+    fila.innerHTML = '<span></span><span class="medidor"><i></i></span><span class="nivel"></span>';
+    fila.children[0].textContent = attr.nombre;
+    var barra = fila.querySelector('.medidor i');
+    barra.style.background = colorMedidor(valor);
+    fila.querySelector('.nivel').textContent = nivelTexto(valor);
+    pistas.appendChild(fila);
+    requestAnimationFrame(function(){ barra.style.width = (valor * 10) + '%'; });
+  });
+
+  estrellasJuego.pintar(null);
+  document.getElementById('nota-rango').value = 2.5;
+  document.getElementById('veredicto').textContent = 'Toca las estrellas para poner tu nota';
+
+  var datosEtiquetas = etiquetasDe(juego);
+  partida.etiquetasCorrectas = datosEtiquetas.correctas;
+  var cajaEtiquetas = document.getElementById('etiquetas');
+  cajaEtiquetas.innerHTML = '';
+  datosEtiquetas.opciones.forEach(function(texto){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'etiqueta-btn'; b.textContent = texto;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function(){
+      var pos = partida.etiquetas.indexOf(texto);
+      if(pos !== -1){
+        partida.etiquetas.splice(pos, 1);
+        b.classList.remove('elegida'); b.setAttribute('aria-pressed', 'false');
+      } else if(partida.etiquetas.length < 2){
+        partida.etiquetas.push(texto);
+        b.classList.add('elegida'); b.setAttribute('aria-pressed', 'true');
+        tono(720, 0.12);
+      } else {
+        document.getElementById('aviso').textContent = 'Solo puedes elegir 2 etiquetas. Quita una para cambiarla.';
+        tono(220, 0.15);
         return;
       }
+      document.getElementById('aviso').textContent = '';
+      actualizarEtiquetas();
+    });
+    cajaEtiquetas.appendChild(b);
+  });
 
-      const allUsers = JSON.parse(localStorage.getItem('pixelgames_users') || '{}');
-      if (!allUsers[activeUser]) {
-        allUsers[activeUser] = { coins: 0 };
-      }
+  var base = notaBase(juego);
+  var tonoCorrecto = base >= 4 ? 'positivo' : (base >= 2.5 ? 'mixto' : 'negativo');
+  partida.tonoCorrecto = tonoCorrecto;
+  var opcionesTitular = mezclar(['positivo','mixto','negativo'].map(function(t){
+    return { tono:t, texto:elegir(TITULARES[t]).replace('{t}', juego[0]) };
+  }));
+  var cajaTitulares = document.getElementById('titulares');
+  cajaTitulares.innerHTML = '';
+  opcionesTitular.forEach(function(opcion){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'titular-btn'; b.textContent = '“' + opcion.texto + '”';
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function(){
+      partida.titular = opcion;
+      var todos = cajaTitulares.querySelectorAll('.titular-btn');
+      todos.forEach(function(otro){ otro.classList.remove('elegido'); otro.setAttribute('aria-pressed','false'); });
+      b.classList.add('elegido'); b.setAttribute('aria-pressed','true');
+      document.getElementById('aviso').textContent = '';
+      tono(620, 0.12);
+    });
+    cajaTitulares.appendChild(b);
+  });
+}
+function actualizarEtiquetas(){
+  var botones = document.querySelectorAll('#etiquetas .etiqueta-btn');
+  botones.forEach(function(b){
+    b.disabled = partida.etiquetas.length >= 2 && !b.classList.contains('elegida');
+  });
+}
 
-      // Evitar que reclame premio infinito si ya valoró
-      const yaValoro = localStorage.getItem('pixelgames_rated_' + activeUser);
+document.getElementById('btn-publicar').addEventListener('click', function(){
+  if(!partida) return;
+  if(!partida.nota){
+    document.getElementById('aviso').textContent = '⭐ Primero pon tu nota con las estrellas.';
+    tono(220, 0.15); return;
+  }
+  if(!partida.titular){
+    document.getElementById('aviso').textContent = '📰 Elige el titular de tu reseña antes de publicar.';
+    tono(220, 0.15); return;
+  }
+  publicar();
+});
 
-      if (!yaValoro) {
-        allUsers[activeUser].coins = (allUsers[activeUser].coins || 0) + 2000;
-        localStorage.setItem('pixelgames_users', JSON.stringify(allUsers));
-        localStorage.setItem('pixelgames_rated_' + activeUser, 'true');
-        
-        document.getElementById('reward-box').style.display = 'block';
-      } else {
-        alert('✅ ¡Gracias por actualizar tu valoración!');
-      }
+function publicar(){
+  var juego = partida.juegos[partida.indice];
+  var base = notaBase(juego);
+  var sorpresa = elegir([0, 0, 0, 0.5, -0.5]);
+  var notaReal = limitarNota(base + sorpresa);
+  var diferencia = Math.abs(partida.nota - notaReal);
 
-      document.getElementById('btn-send').disabled = true;
-      document.getElementById('btn-send').innerText = '✅ VALORACIÓN ENVIADA';
-      document.getElementById('btn-send').style.opacity = '0.6';
+  var puntosNota = diferencia === 0 ? 100 : diferencia === 0.5 ? 80 : diferencia === 1 ? 55
+    : diferencia === 1.5 ? 35 : diferencia === 2 ? 20 : 5;
+  var aciertosEtiquetas = partida.etiquetas.filter(function(e){
+    return partida.etiquetasCorrectas.indexOf(e) !== -1;
+  }).length;
+  var puntosEtiquetas = aciertosEtiquetas * 15;
+  var puntosTitular = partida.titular.tono === partida.tonoCorrecto ? 20 : 0;
+
+  if(diferencia <= 0.5) partida.racha++; else partida.racha = 0;
+  var puntosRacha = partida.racha >= 2 ? (partida.racha - 1) * 10 : 0;
+  if(diferencia === 0) partida.plenos++;
+
+  var total = puntosNota + puntosEtiquetas + puntosTitular + puntosRacha;
+  partida.puntos += total;
+  partida.historial.push({ titulo:juego[0], tuNota:partida.nota, notaReal:notaReal, puntos:total });
+  progreso.resenas++;
+  guardar();
+
+  /* Pintar resultado */
+  document.getElementById('res-titulo').textContent = juego[0];
+  document.getElementById('res-titular').textContent = 'Tu titular: “' + partida.titular.texto + '”';
+  document.getElementById('res-tu-nota').textContent = formatoNota(partida.nota);
+  document.getElementById('res-tu-estrellas').textContent = estrellasTexto(partida.nota);
+  document.getElementById('res-nota-real').textContent = formatoNota(notaReal);
+  document.getElementById('res-estrellas-reales').textContent = estrellasTexto(notaReal);
+
+  var cajaSorpresa = document.getElementById('res-sorpresa');
+  if(sorpresa > 0){
+    cajaSorpresa.style.display = 'block';
+    cajaSorpresa.textContent = '🎁 ¡Sorpresa de última hora! El estudio lanzó una actualización el día del estreno y la comunidad subió la nota media estrella.';
+  } else if(sorpresa < 0){
+    cajaSorpresa.style.display = 'block';
+    cajaSorpresa.textContent = '🐛 ¡Sorpresa de última hora! Apareció un bug el día del estreno y la comunidad bajó la nota media estrella.';
+  } else {
+    cajaSorpresa.style.display = 'none';
+  }
+
+  var desglose = document.getElementById('res-desglose');
+  desglose.innerHTML = '';
+  ATRIBUTOS.forEach(function(attr, i){
+    var valor = juego[3][i];
+    var fila = document.createElement('div');
+    fila.className = 'pista';
+    fila.innerHTML = '<span></span><span class="medidor"><i></i></span><span class="nivel"><b></b>/10</span>';
+    fila.children[0].textContent = attr.nombre;
+    var barra = fila.querySelector('.medidor i');
+    barra.style.background = colorMedidor(valor);
+    fila.querySelector('.nivel b').textContent = valor;
+    desglose.appendChild(fila);
+    requestAnimationFrame(function(){ barra.style.width = (valor * 10) + '%'; });
+  });
+
+  var fraseEditor;
+  if(diferencia === 0) fraseEditor = '<b>¡Pleno!</b> Has clavado la nota de la comunidad. Así se escribe una reseña, colega. 🐾';
+  else if(diferencia === 0.5) fraseEditor = '<b>Casi pleno.</b> Media estrella de diferencia: ojo de crítico de los buenos. 🐾';
+  else if(diferencia <= 1) fraseEditor = '<b>Buen ojo.</b> Te has quedado a una estrella. Fíjate más en la jugabilidad, es lo que más cuenta. 🐾';
+  else if(diferencia <= 2) fraseEditor = '<b>Regular.</b> La comunidad lo ve distinto. Revisa los medidores antes de poner la nota. 🐾';
+  else fraseEditor = '<b>¡Vaya patinazo!</b> Ni de cerca. La próxima, lee las pistas con calma antes de publicar. 🐾';
+  document.getElementById('res-editor').innerHTML = 'Pixel dog, tu editor, dice: ' + fraseEditor;
+
+  var suma = document.getElementById('res-suma');
+  suma.innerHTML = '';
+  function chipSuma(texto, puntos){
+    var c = document.createElement('span');
+    c.className = 'suma';
+    c.innerHTML = texto + ' <b>+' + puntos + '</b>';
+    suma.appendChild(c);
+  }
+  chipSuma('⭐ Nota', puntosNota);
+  chipSuma('🏷️ Etiquetas (' + aciertosEtiquetas + '/' + partida.etiquetas.length + ')', puntosEtiquetas);
+  chipSuma('📰 Titular', puntosTitular);
+  if(puntosRacha) chipSuma('🔥 Racha x' + partida.racha, puntosRacha);
+  var chipTotal = document.createElement('span');
+  chipTotal.className = 'suma total';
+  chipTotal.innerHTML = 'Total reseña <b>+' + total + ' pts</b>';
+  suma.appendChild(chipTotal);
+
+  document.getElementById('btn-siguiente').textContent =
+    partida.indice >= 9 ? '🏁 Cerrar el número de la revista' : 'Siguiente reseña →';
+
+  mostrarPantalla('pantalla-resultado');
+  sonidoPublicar(diferencia <= 0.5);
+  if(diferencia === 0) confeti();
+}
+
+function confeti(){
+  var caja = document.getElementById('caja-resultado');
+  var colores = ['#ffd700','#00e5ff','#2ecc71','#f472b6','#ff9f43'];
+  for(var i = 0; i < 36; i++){
+    var pieza = document.createElement('span');
+    pieza.className = 'confeti';
+    pieza.style.left = Math.random() * 100 + '%';
+    pieza.style.background = colores[i % colores.length];
+    pieza.style.animationDelay = (Math.random() * 0.4) + 's';
+    caja.appendChild(pieza);
+    (function(p){ setTimeout(function(){ p.remove(); }, 2400); })(pieza);
+  }
+}
+
+document.getElementById('btn-siguiente').addEventListener('click', function(){
+  partida.indice++;
+  if(partida.indice >= 10) terminarPartida();
+  else { mostrarPantalla('pantalla-juego'); mostrarResena(); }
+});
+
+function terminarPartida(){
+  progreso.partidas++;
+  var esRecord = partida.puntos > progreso.record;
+  if(esRecord) progreso.record = partida.puntos;
+
+  var premioTotal = 0, rangosPremiados = [];
+  RANGOS.forEach(function(rango){
+    if(rango[2] > 0 && partida.puntos >= rango[0] && progreso.hitos.indexOf(rango[0]) === -1){
+      progreso.hitos.push(rango[0]);
+      premioTotal += rango[2];
+      rangosPremiados.push(rango[1] + ' (+' + rango[2].toLocaleString('es-ES') + ' 🪙)');
     }
+  });
+  if(premioTotal > 0) sumarMonedas(premioTotal); else guardar();
 
-    function volverMenu() {
-      window.location.href = 'juegos.html';
-    }
-  </script>
+  var rango = rangoDe(partida.puntos);
+  document.getElementById('final-trofeo').textContent =
+    partida.puntos >= 1050 ? '👑' : partida.puntos >= 800 ? '🏆' : partida.puntos >= 500 ? '🎖️' : '📰';
+  document.getElementById('final-rango').textContent =
+    'Tu rango en este número: ' + rango[1] + (esRecord ? ' · ¡Nuevo récord! 🎉' : '');
+  document.getElementById('final-puntos').textContent = partida.puntos.toLocaleString('es-ES');
+  document.getElementById('final-plenos').textContent = partida.plenos;
+  document.getElementById('final-record').textContent = progreso.record.toLocaleString('es-ES');
+
+  var cajaPremio = document.getElementById('final-premio');
+  if(premioTotal > 0){
+    cajaPremio.style.display = 'block';
+    cajaPremio.textContent = '🎉 ¡Premio de rango! Has ganado ' + premioTotal.toLocaleString('es-ES')
+      + ' Pixelmonedas por: ' + rangosPremiados.join(' · ');
+  } else {
+    cajaPremio.style.display = 'none';
+  }
+
+  var historial = document.getElementById('final-historial');
+  historial.innerHTML = '';
+  partida.historial.forEach(function(fila){
+    var div = document.createElement('div');
+    div.className = 'fila';
+    var tit = document.createElement('span'); tit.className = 'tit'; tit.textContent = fila.titulo;
+    var dif = document.createElement('span'); dif.className = 'dif';
+    dif.textContent = 'tú ' + formatoNota(fila.tuNota) + '★ · comunidad ' + formatoNota(fila.notaReal) + '★';
+    var pts = document.createElement('span'); pts.className = 'pts';
+    pts.textContent = '+' + fila.puntos;
+    div.appendChild(tit); div.appendChild(dif); div.appendChild(pts);
+    historial.appendChild(div);
+  });
+
+  mostrarPantalla('pantalla-final');
+  sonidoPublicar(partida.puntos >= 800);
+}
+
+/* ---------- Valorar Pixel Games (función original, mejorada) ---------- */
+var notaPG = 0, etiquetasPG = [];
+var estrellasPG = crearEstrellas('estrellas-pg', function(nota){
+  notaPG = nota;
+  estrellasPG.pintar(notaPG);
+  document.getElementById('veredicto-pg').textContent = VEREDICTOS[notaPG] || '';
+  document.getElementById('aviso-pg').textContent = '';
+  sonidoEstrella(notaPG);
+}, false);
+
+var cajaEtiquetasPG = document.getElementById('etiquetas-pg');
+ETIQUETAS_PG.forEach(function(texto){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'etiqueta-btn'; b.textContent = texto;
+  b.setAttribute('aria-pressed', 'false');
+  b.dataset.texto = texto;
+  b.addEventListener('click', function(){
+    var pos = etiquetasPG.indexOf(texto);
+    if(pos !== -1){ etiquetasPG.splice(pos, 1); b.classList.remove('elegida'); b.setAttribute('aria-pressed','false'); }
+    else { etiquetasPG.push(texto); b.classList.add('elegida'); b.setAttribute('aria-pressed','true'); tono(720, 0.12); }
+  });
+  cajaEtiquetasPG.appendChild(b);
+});
+document.getElementById('comentario-pg').addEventListener('input', function(){
+  document.getElementById('contador-pg').textContent = this.value.length;
+});
+
+function abrirValorar(){
+  var guardada = progreso.valoracionPG;
+  var yaCobro = !!localStorage.getItem('pixelgames_rated_' + usuario);
+  if(guardada){
+    notaPG = guardada.estrellas || 0;
+    etiquetasPG = (guardada.etiquetas || []).slice();
+    document.getElementById('comentario-pg').value = guardada.comentario || '';
+    document.getElementById('contador-pg').textContent = (guardada.comentario || '').length;
+  }
+  estrellasPG.pintar(notaPG || null);
+  document.getElementById('veredicto-pg').textContent = notaPG ? (VEREDICTOS[notaPG] || '') : 'Toca las estrellas para valorar';
+  cajaEtiquetasPG.querySelectorAll('.etiqueta-btn').forEach(function(b){
+    var elegida = etiquetasPG.indexOf(b.dataset.texto) !== -1;
+    b.classList.toggle('elegida', elegida);
+    b.setAttribute('aria-pressed', elegida ? 'true' : 'false');
+  });
+  var caja = document.getElementById('recompensa');
+  if(yaCobro){
+    caja.style.display = 'block';
+    caja.textContent = '✅ Ya cobraste tus ' + RECOMPENSA_VALORAR_PG.toLocaleString('es-ES')
+      + ' 🪙 por valorar. Puedes actualizar tu valoración cuando quieras.';
+    document.getElementById('btn-enviar-pg').textContent = '✅ Actualizar mi valoración';
+  } else {
+    caja.style.display = 'none';
+    document.getElementById('btn-enviar-pg').textContent = '🚀 Enviar valoración y cobrar recompensa';
+  }
+  document.getElementById('aviso-pg').textContent = '';
+  mostrarPantalla('pantalla-valorar');
+}
+
+document.getElementById('btn-enviar-pg').addEventListener('click', function(){
+  if(!notaPG){
+    document.getElementById('aviso-pg').textContent = '⭐ Selecciona al menos 1 estrella antes de enviar.';
+    tono(220, 0.15); return;
+  }
+  progreso.valoracionPG = {
+    estrellas: notaPG,
+    etiquetas: etiquetasPG.slice(),
+    comentario: document.getElementById('comentario-pg').value.trim()
+  };
+  var yaCobro = !!localStorage.getItem('pixelgames_rated_' + usuario);
+  var caja = document.getElementById('recompensa');
+  caja.style.display = 'block';
+  if(!yaCobro){
+    try{ localStorage.setItem('pixelgames_rated_' + usuario, 'true'); }catch(e){}
+    sumarMonedas(RECOMPENSA_VALORAR_PG);
+    caja.textContent = '🎉 ¡Reseña enviada! Has recibido +' + RECOMPENSA_VALORAR_PG.toLocaleString('es-ES')
+      + ' 🪙 Pixelmonedas. ¡Gracias por valorar Pixel Games!';
+    this.textContent = '✅ Actualizar mi valoración';
+    sonidoPublicar(true);
+  } else {
+    guardar();
+    caja.textContent = '✅ ¡Gracias! Tu valoración se ha actualizado.';
+    sonidoPublicar(true);
+  }
+  document.getElementById('aviso-pg').textContent = '';
+});
+
+/* ---------- Navegación ---------- */
+document.getElementById('btn-jugar').addEventListener('click', nuevaPartida);
+document.getElementById('btn-otra').addEventListener('click', nuevaPartida);
+document.getElementById('btn-ir-valorar').addEventListener('click', abrirValorar);
+document.getElementById('btn-valorar-inicio').addEventListener('click', function(){
+  pintarInicio(); mostrarPantalla('pantalla-inicio');
+});
+document.getElementById('btn-final-inicio').addEventListener('click', function(){
+  pintarInicio(); mostrarPantalla('pantalla-inicio');
+});
+
+guardar();
+pintarInicio();
+</script>
 </body>
 </html>
