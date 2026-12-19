@@ -1,736 +1,1137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boss Slayer 2D</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap');
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    body {
-      background-color: #080711;
-      font-family: 'Rajdhani', sans-serif;
-      overflow: hidden;
-      color: #fff;
-    }
-
-    .retro-font {
-      font-family: 'Press Start 2P', cursive;
-    }
-
-    .neon-border-red {
-      box-shadow: 0 0 15px rgba(255, 42, 109, 0.4), inset 0 0 15px rgba(255, 42, 109, 0.2);
-    }
-
-    .neon-border-cyan {
-      box-shadow: 0 0 15px rgba(5, 217, 232, 0.4), inset 0 0 15px rgba(5, 217, 232, 0.2);
-    }
-
-    /* Custom Scrollbar for Menu */
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f1026;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2a2b5c;
-      border-radius: 4px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Boss Slayer D2 · Módulo #015 · Pixel Games</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#f4f0ff;
+    background:
+      radial-gradient(900px 500px at 15% -10%,rgba(124,58,237,.5),transparent 60%),
+      radial-gradient(800px 480px at 95% 0%,rgba(220,38,38,.32),transparent 60%),
+      linear-gradient(180deg,#12081f,#1b0b2e 55%,#0d0618);
+    padding:14px 14px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;min-height:44px;cursor:pointer}
+  .wrap{max-width:1240px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .badge{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font-weight:900;border-radius:12px;
+    padding:8px 11px;box-shadow:0 6px 18px rgba(220,38,38,.45);letter-spacing:.04em}
+  h1{font-size:clamp(24px,4vw,40px);margin:0;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  h1 span{color:#fbbf24}
+  .sub{margin:4px 0 0;color:#cdbcf5;font-size:14px}
+  .topbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff;border-radius:14px;
+    padding:9px 15px;font-weight:800;transition:transform .12s,background .12s}
+  .btn:hover{background:rgba(255,255,255,.18)} .btn:active{transform:scale(.96)}
+  .btn.primary{background:linear-gradient(135deg,#16a34a,#15803d);border-color:#86efac;box-shadow:0 8px 20px rgba(22,163,74,.4)}
+  .btn.gold{background:linear-gradient(135deg,#f59e0b,#b45309);border-color:#fde68a;color:#fff7e0}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  .stageCard{background:rgba(10,4,22,.72);border:2px solid rgba(167,139,250,.45);border-radius:22px;padding:10px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:2px 2px 10px}
+  .barBox{min-width:0;overflow:hidden}
+  .barLabel{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:900;margin-bottom:4px;white-space:nowrap;min-width:0}
+  .barLabel span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .barLabel span:last-child{flex:none}
+  .bar{height:16px;background:#2a173f;border:2px solid rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:100%;border-radius:99px;transition:width .18s}
+  #playerFill{background:linear-gradient(90deg,#22c55e,#a3e635)}
+  #bossFill{background:linear-gradient(90deg,#dc2626,#f97316)}
+  #energyFill{background:linear-gradient(90deg,#06b6d4,#818cf8)}
+  .energy{height:9px;margin-top:5px}
+  .scoreBox{text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    border-radius:14px;padding:5px 12px;font-weight:900;line-height:1.15}
+  .scoreBox small{display:block;color:#cdbcf5;font-size:11px;letter-spacing:.08em}
+  .stage{position:relative;border-radius:16px;overflow:hidden;background:#160a2b;aspect-ratio:16/9}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:linear-gradient(180deg,rgba(10,3,24,.55),rgba(10,3,24,.86));z-index:5}
+  .overlay[hidden]{display:none}
+  .panel{max-width:680px;width:100%;max-height:100%;overflow:auto;background:rgba(24,10,45,.94);
+    border:2px solid rgba(251,191,36,.65);border-radius:20px;padding:20px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .panel h2{margin:0 0 8px;font-size:clamp(26px,5vw,42px)}
+  .panel p{color:#e6dcff;line-height:1.5;margin:8px auto;max-width:580px}
+  .bossGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
+  .bossBtn{border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;
+    padding:10px 6px;font-weight:900;line-height:1.2}
+  .bossBtn .face{display:block;font-size:30px;margin-bottom:4px}
+  .bossBtn small{display:block;color:#cdbcf5;font-weight:700;margin-top:3px}
+  .bossBtn.sel{border-color:#fbbf24;background:rgba(245,158,11,.22);box-shadow:0 0 0 2px rgba(251,191,36,.3)}
+  .bossBtn.locked{opacity:.45}
+  .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .keys{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px;color:#d9ccff;font-size:13px}
+  kbd{background:#fff;color:#24103f;border-radius:6px;padding:2px 7px;font-weight:900;box-shadow:0 3px 0 #9b8ac4;font-family:inherit}
+  .side{display:grid;gap:14px}
+  .card{background:rgba(255,255,255,.075);border:1.5px solid rgba(255,255,255,.16);border-radius:20px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:19px}
+  .card p,.card li{color:#e3d8ff;line-height:1.5;font-size:14.5px}
+  .card ul{margin:0;padding-left:20px}.card li{margin:6px 0}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .stat{background:rgba(0,0,0,.28);border-radius:14px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:22px;color:#fde68a}.stat span{font-size:12px;color:#cdbcf5;font-weight:800}
+  .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-16px);z-index:6;background:rgba(12,5,28,.92);
+    border:2px solid #fbbf24;color:#fff;border-radius:99px;padding:9px 16px;font-weight:900;opacity:0;pointer-events:none;
+    transition:.25s;max-width:92%;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* Controles táctiles */
+  .touch{position:absolute;inset:auto 0 0 0;z-index:4;display:none;justify-content:space-between;align-items:flex-end;
+    padding:12px;pointer-events:none}
+  .joy{width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);
+    position:relative;pointer-events:auto;touch-action:none}
+  .nub{position:absolute;width:50px;height:50px;border-radius:50%;left:32px;top:32px;
+    background:radial-gradient(circle at 35% 30%,#fff,#a78bfa);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+  .tbtns{display:grid;grid-template-columns:64px 64px;gap:9px;pointer-events:auto}
+  .tbtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:900;
+    background:rgba(124,58,237,.72);touch-action:none;font-size:13px}
+  .tbtn.atk{background:rgba(220,38,38,.8);width:74px;height:74px;font-size:15px}
+  .tbtn:active{transform:scale(.93)}
+  .back{display:inline-flex;align-items:center;min-height:44px;color:#fde68a;font-weight:900;text-decoration:none}
+  footer{color:#a995d6;font-size:13px;text-align:center;margin:14px 0 4px}
+  @media (pointer:coarse){.touch.on{display:flex}}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .side{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:620px){
+    body{padding:10px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .side{grid-template-columns:1fr}
+    .overlay{padding:7px}
+    .bossGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:9px 0}
+    .bossBtn{font-size:10.5px;padding:6px 2px;min-height:56px;line-height:1.15}
+    .bossBtn .face{font-size:19px;margin-bottom:1px}
+    .bossBtn small{display:none}
+    .hud{gap:6px}.barLabel{font-size:11px;gap:4px}
+    .scoreBox{padding:4px 7px;font-size:13px}
+    .panel{padding:11px 12px;border-radius:16px}
+    .panel h2{font-size:23px;margin-bottom:2px}
+    .panel p{font-size:13px;line-height:1.35;margin:4px auto}
+    .panel .row{margin-top:8px}
+    .panel .btn{min-height:42px;padding:8px 14px}
+    #btnStart{font-size:16px!important;padding:10px 20px!important}
+    .keys{display:none}
+    .panel .intro{display:none}
+    .touch{padding:8px}
+    .joy{width:86px;height:86px;opacity:.92}.nub{width:40px;height:40px;left:21px;top:21px}
+    .tbtn{width:52px;height:52px;font-size:11px;opacity:.94}.tbtn.atk{width:60px;height:60px;font-size:12px}
+    .tbtns{grid-template-columns:52px 60px;gap:7px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
-<body class="h-screen w-screen flex flex-col items-center justify-center relative bg-slate-950">
-
-  <div id="game-container" class="relative w-full max-w-5xl h-[92vh] max-h-[760px] flex flex-col items-center justify-center p-2">
-
-    <!-- CANVAS DEL JUEGO -->
-    <div class="relative w-full h-full border-2 border-slate-700/80 rounded-xl overflow-hidden shadow-[0_0_40px_rgba(15,23,42,0.8)] bg-slate-950">
-      <canvas id="gameCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-
-      <!-- HUD SOBREPUESTO EN JUEGO -->
-      <div id="hud" class="hidden absolute inset-0 pointer-events-none p-4 flex flex-col justify-between">
-        <!-- BARRA DE VIDA DEL BOSS (ARRIBA) -->
-        <div class="w-full max-w-xl mx-auto flex flex-col items-center gap-1">
-          <div class="flex justify-between w-full text-xs md:text-sm font-bold tracking-wider retro-font text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]">
-            <span>LORD IGNIS - DRAGÓN OSCURO</span>
-            <span id="boss-hp-text">100%</span>
-          </div>
-          <div class="w-full h-5 bg-slate-900/90 border-2 border-red-500/60 rounded-full overflow-hidden p-0.5 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
-            <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-red-700 via-red-500 to-orange-500 rounded-full transition-all duration-100 w-full"></div>
-          </div>
-        </div>
-
-        <!-- BARRA DE JUGADOR Y PODER (ABAJO) -->
-        <div class="w-full flex justify-between items-end gap-4">
-          <!-- Vida Jugador -->
-          <div class="w-64 flex flex-col gap-1">
-            <div class="flex justify-between text-xs font-bold retro-font text-cyan-400 drop-shadow-[0_0_6px_rgba(6,182,212,0.8)]">
-              <span id="player-name-hud">JUGADOR</span>
-              <span id="player-hp-text">100 / 100</span>
-            </div>
-            <div class="w-full h-4 bg-slate-900/90 border-2 border-cyan-500/60 rounded-full overflow-hidden p-0.5">
-              <div id="player-hp-bar" class="h-full bg-gradient-to-r from-cyan-600 to-teal-400 rounded-full transition-all duration-100 w-full"></div>
-            </div>
-          </div>
-
-          <!-- Cooldown del Poder Especial -->
-          <div class="flex flex-col items-center gap-1">
-            <div class="text-[10px] retro-font text-amber-400">HABILIDAD [ESPACIO / E]</div>
-            <div id="ability-card" class="relative w-16 h-16 bg-slate-900/90 border-2 border-amber-400 rounded-lg flex items-center justify-center overflow-hidden shadow-[0_0_12px_rgba(251,191,36,0.3)]">
-              <div id="ability-cd-overlay" class="absolute inset-0 bg-slate-950/80 transition-all duration-75 h-0"></div>
-              <span id="ability-icon" class="text-2xl relative z-10">🔥</span>
-              <span id="ability-cd-text" class="absolute inset-0 flex items-center justify-center font-bold text-lg retro-font text-yellow-300 z-20"></span>
-            </div>
-          </div>
-        </div>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="badge">#015</div>
+      <div>
+        <h1>BOSS <span>SLAYER</span> D2</h1>
+        <p class="sub">Pixel Games · Derrota a los 5 jefes de la arena oscura</p>
       </div>
-
-      <!-- PANTALLA DE SELECCIÓN DE PERSONAJE (MENÚ PRINCIPAL) -->
-      <div id="menu-overlay" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-4 z-20">
-        <h1 class="text-3xl md:text-5xl font-black retro-font text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-pink-500 to-amber-400 tracking-wider mb-2 drop-shadow-[0_0_20px_rgba(236,72,153,0.5)] text-center">
-          BOSS SLAYER 2D
-        </h1>
-        <p class="text-xs md:text-sm text-slate-400 mb-6 retro-font text-center">Selecciona tu héroe para la batalla final</p>
-
-        <!-- Tarjetas de Personajes -->
-        <div id="character-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 w-full max-w-4xl mb-6">
-          <!-- Se inyectarán mediante JavaScript -->
-        </div>
-
-        <button id="start-btn" onclick="iniciarCombate()" class="px-8 py-3 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm md:text-base retro-font rounded-xl shadow-[0_0_25px_rgba(236,72,153,0.6)] transform hover:scale-105 active:scale-95 transition-all">
-          ¡ENTRAR AL COMBATE!
-        </button>
-      </div>
-
-      <!-- PANTALLA DE GAME OVER / VICTORIA -->
-      <div id="end-overlay" class="hidden absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 z-30">
-        <h2 id="end-title" class="text-3xl md:text-5xl font-black retro-font mb-4 text-center">DERROTA</h2>
-        <p id="end-subtitle" class="text-xs md:text-sm text-slate-300 mb-6 max-w-md text-center leading-relaxed">El Dragón Oscuro ha consumido tu energía...</p>
-
-        <div class="flex gap-4">
-          <button onclick="reiniciarCombate()" class="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs md:text-sm retro-font rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.5)] transition-all transform hover:scale-105">
-            REINTENTAR
-          </button>
-          <button onclick="volverAlMenu()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs md:text-sm retro-font rounded-xl border border-slate-600 transition-all transform hover:scale-105">
-            CAMBIAR HÉROE
-          </button>
-        </div>
-      </div>
+    </div>
+    <div class="topbtns">
+      <button class="btn" id="btnPause" type="button">⏸ Pausa</button>
+      <button class="btn" id="btnSound" type="button" aria-pressed="true">🔊 Sonido</button>
+      <button class="btn gold" id="btnFull" type="button">⛶ Pantalla grande</button>
     </div>
   </div>
 
-  <script>
-    // --- SINTETIZADOR DE AUDIO FX RETRO ---
-    class WebAudioFX {
-      constructor() {
-        this.ctx = null;
-      }
-      init() {
-        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-      }
+  <div class="layout">
+    <section class="stageCard" id="stageCard">
+      <div class="hud" aria-live="polite">
+        <div class="barBox">
+          <div class="barLabel"><span>🟢 Pixel Dog</span><span id="playerHpText">100</span></div>
+          <div class="bar"><div class="fill" id="playerFill"></div></div>
+          <div class="bar energy"><div class="fill" id="energyFill" style="width:0%"></div></div>
+        </div>
+        <div class="scoreBox"><small>PUNTOS</small><span id="score">0</span></div>
+        <div class="barBox">
+          <div class="barLabel"><span id="bossName">Jefe</span><span id="bossHpText">—</span></div>
+          <div class="bar"><div class="fill" id="bossFill"></div></div>
+          <div class="barLabel" style="margin-top:5px;color:#cdbcf5"><span id="phaseText">Elige un jefe</span><span id="coinsText">🪙 0</span></div>
+        </div>
+      </div>
 
-      playShoot() {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.1);
-      }
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="540" aria-label="Arena de Boss Slayer"></canvas>
+        <div class="toast" id="toast"></div>
 
-      playBossFireball() {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(220, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.2);
-      }
-
-      playSpecial() {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(300, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(900, this.ctx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.3);
-      }
-
-      playExplosion() {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(120, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.25);
-        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.25);
-      }
-    }
-    const audioFX = new WebAudioFX();
-
-    // --- DATOS DE LOS 5 PERSONAJES ---
-    const PERSONAJES = [
-      {
-        id: 0,
-        nombre: "Pyro Ninja",
-        color: "#ef4444",
-        icono: "🔥",
-        velocidad: 5.2,
-        danoBase: 12,
-        poderNombre: "Ráfaga de Fuego",
-        poderDesc: "Lanza 5 cuchillas de energía en abanico.",
-        cooldown: 3,
-        ejecutarEspecial: (jugador) => {
-          for (let angle = -0.4; angle <= 0.4; angle += 0.2) {
-            proyectilesJugador.push(new Proyectil(
-              jugador.x, jugador.y, 
-              Math.cos(jugador.angulo + angle) * 12, 
-              Math.sin(jugador.angulo + angle) * 12, 
-              jugador.danoBase * 1.5, "#f97316", 6
-            ));
-          }
-        }
-      },
-      {
-        id: 1,
-        nombre: "Cyber Paladín",
-        color: "#06b6d4",
-        icono: "🛡️",
-        velocidad: 4.2,
-        danoBase: 15,
-        poderNombre: "Barrera Escudo",
-        poderDesc: "Invulnerabilidad total por 2.5 segundos.",
-        cooldown: 6,
-        ejecutarEspecial: (jugador) => {
-          jugador.invulnerableHasta = Date.now() + 2500;
-        }
-      },
-      {
-        id: 2,
-        nombre: "Speed Ghost",
-        color: "#a855f7",
-        icono: "⚡",
-        velocidad: 7.0,
-        danoBase: 10,
-        poderNombre: "Super Dash",
-        poderDesc: "Impulso híper rápido invulnerable.",
-        cooldown: 4,
-        ejecutarEspecial: (jugador) => {
-          jugador.x += Math.cos(jugador.angulo) * 180;
-          jugador.y += Math.sin(jugador.angulo) * 180;
-          jugador.invulnerableHasta = Date.now() + 800;
-        }
-      },
-      {
-        id: 3,
-        nombre: "Venom Ranger",
-        color: "#84cc16",
-        icono: "☣️",
-        velocidad: 4.8,
-        danoBase: 14,
-        poderNombre: "Nova Tóxica",
-        poderDesc: "Explosión masiva a tu alrededor.",
-        cooldown: 5,
-        ejecutarEspecial: (jugador) => {
-          for (let i = 0; i < 16; i++) {
-            const ang = (Math.PI * 2 / 16) * i;
-            proyectilesJugador.push(new Proyectil(
-              jugador.x, jugador.y, 
-              Math.cos(ang) * 9, Math.sin(ang) * 9, 
-              jugador.danoBase * 1.8, "#84cc16", 7
-            ));
-          }
-        }
-      },
-      {
-        id: 4,
-        nombre: "Thunder Mage",
-        color: "#eab308",
-        icono: "⚡",
-        velocidad: 4.5,
-        danoBase: 18,
-        poderNombre: "Rayo Celestial",
-        poderDesc: "Impacta al Boss con un rayo devastador.",
-        cooldown: 7,
-        ejecutarEspecial: (jugador) => {
-          if (boss) {
-            boss.recibirDano(120);
-            crearParticulas(boss.x, boss.y, "#eab308", 30);
-          }
-        }
-      }
-    ];
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    function redimensionarCanvas() {
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
-    }
-    window.addEventListener('resize', redimensionarCanvas);
-    redimensionarCanvas();
-
-    // Variables de Estado
-    let seleccionIndice = 0;
-    let enJuego = false;
-    let teclas = {};
-    let raton = { x: 0, y: 0 };
-    let ultimoDisparoJugador = 0;
-    let ultimoEspecialJugador = 0;
-
-    let jugador = null;
-    let boss = null;
-    let proyectilesJugador = [];
-    let proyectilesBoss = [];
-    let particulas = [];
-
-    // Generar Selector de Personajes
-    function construirMenuPersonajes() {
-      const grid = document.getElementById('character-grid');
-      grid.innerHTML = '';
-
-      PERSONAJES.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = `p-3 rounded-xl border-2 transition-all cursor-pointer flex flex-col items-center justify-between bg-slate-900/80 ${idx === seleccionIndice ? 'border-cyan-400 bg-cyan-950/40 shadow-[0_0_20px_rgba(6,182,212,0.4)] scale-105' : 'border-slate-800 opacity-70 hover:opacity-100'}`;
-        card.onclick = () => { seleccionIndice = idx; construirMenuPersonajes(); };
-
-        card.innerHTML = `
-          <div class="text-3xl mb-1">${p.icono}</div>
-          <div class="font-bold text-sm text-center" style="color: ${p.color}">${p.nombre}</div>
-          <div class="text-[10px] text-slate-400 my-2 text-center leading-tight">${p.poderDesc}</div>
-          <div class="w-full text-[9px] text-slate-300 space-y-1">
-            <div class="flex justify-between"><span>Vel:</span><span>${p.velocidad}</span></div>
-            <div class="flex justify-between"><span>Daño:</span><span>${p.danoBase}</span></div>
-            <div class="flex justify-between"><span>CD:</span><span>${p.cooldown}s</span></div>
+        <div class="touch" id="touch">
+          <div class="joy" id="joy" aria-label="Mover"><div class="nub" id="nub"></div></div>
+          <div class="tbtns">
+            <button class="tbtn" id="tDash" type="button" aria-label="Esquivar">💨<br>ESQ.</button>
+            <button class="tbtn atk" id="tAtk" type="button" aria-label="Atacar">⚔️<br>ATACA</button>
+            <button class="tbtn" id="tSpecial" type="button" aria-label="Ataque especial">✨<br>ESPEC.</button>
+            <button class="tbtn" id="tPause" type="button" aria-label="Pausa">⏸</button>
           </div>
-        `;
-        grid.appendChild(card);
-      });
+        </div>
+
+        <div class="overlay" id="menuOverlay">
+          <div class="panel">
+            <h2>⚔️ Elige tu jefe</h2>
+            <p class="intro">Eres <b>Pixel Dog</b>, el cazador de jefes. Esquiva sus ataques, golpea con tu espada y llena la barra azul para soltar la <b>Explosión Pixel</b>. Cada jefe derrotado desbloquea el siguiente.</p>
+            <div class="bossGrid" id="bossGrid"></div>
+            <div class="row">
+              <button class="btn primary" id="btnStart" type="button" style="font-size:19px;padding:13px 30px">▶ ¡A LUCHAR!</button>
+              <button class="btn gold" id="btnFull2" type="button">⛶ Pantalla grande</button>
+            </div>
+            <div class="keys">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas: moverse</span>
+              <span><kbd>J</kbd> o clic: espada</span>
+              <span><kbd>K</kbd> / <kbd>Mayús</kbd>: esquiva</span>
+              <span><kbd>L</kbd>: especial</span>
+              <span><kbd>P</kbd>: pausa</span>
+            </div>
+            <p class="intro" style="font-size:13px;color:#b7a6e8">En móvil y tablet usa el joystick y los botones de la pantalla.</p>
+          </div>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <div class="panel">
+            <h2>⏸ Pausa</h2>
+            <p>Respira, héroe. El jefe te espera…</p>
+            <div class="row">
+              <button class="btn primary" id="btnResume" type="button">▶ Seguir luchando</button>
+              <button class="btn" id="btnRestart" type="button">↻ Reiniciar combate</button>
+              <button class="btn" id="btnQuit" type="button">🏰 Elegir otro jefe</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="endOverlay" hidden>
+          <div class="panel">
+            <h2 id="endTitle">🏆 ¡Jefe derrotado!</h2>
+            <p id="endText"></p>
+            <div class="row">
+              <button class="btn primary" id="btnNext" type="button">➡ Siguiente jefe</button>
+              <button class="btn" id="btnRetry" type="button">↻ Repetir</button>
+              <button class="btn" id="btnMenu" type="button">🏰 Menú de jefes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2>📜 Cómo jugar</h2>
+        <ul>
+          <li><b>Moverse:</b> WASD, flechas o joystick táctil.</li>
+          <li><b>Espada:</b> J, Z, clic en la arena o botón ATACA. Apunta hacia donde miras.</li>
+          <li><b>Esquiva:</b> K, X o Mayús. Mientras esquivas no te pueden dañar: atraviesa los proyectiles.</li>
+          <li><b>Especial:</b> L o C con la barra azul llena. Daña al jefe y borra sus proyectiles.</li>
+          <li>Recoge ❤️ para curarte y ⭐ para cargar el especial. ¡Cuando al jefe le queda poca vida se enfurece!</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>🏆 Tu progreso</h2>
+        <div class="stats">
+          <div class="stat"><b id="stUnlocked">1/5</b><span>JEFES ABIERTOS</span></div>
+          <div class="stat"><b id="stDefeated">0</b><span>DERROTADOS</span></div>
+          <div class="stat"><b id="stCoins">0</b><span>PIXELMONEDAS</span></div>
+          <div class="stat"><b id="stRecord">0</b><span>RÉCORD</span></div>
+        </div>
+        <p id="saveNote" style="margin:12px 0 0">Tu avance se guarda en tu cuenta de Pixel Games.</p>
+        <a class="back" href="juegos.html">⬅ Volver al menú de juegos</a>
+      </div>
+      <div class="card">
+        <h2>👹 Los 5 jefes</h2>
+        <ul>
+          <li>🗿 <b>Gólem de Piedra</b> — rocas y ondas de choque.</li>
+          <li>🧙‍♀️ <b>Bruja de Sombras</b> — se teletransporta y llama esbirros.</li>
+          <li>🐲 <b>Dragón Pixel</b> — fuego en abanico y embestidas.</li>
+          <li>👑 <b>Rey Esqueleto</b> — huesos en cruz y su guardia.</li>
+          <li>🌌 <b>Titán del Vacío</b> — meteoros, anillos y furia total.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <footer>Boss Slayer D2 · Módulo #015 de Pixel Games</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ================================================================
+   BOSS SLAYER D2 — Módulo #015 de Pixel Games (juego15.html)
+   Zona editable: los jefes están en BOSSES, justo debajo.
+   Guardado: progreso['juego15.html'] dentro de pixelgames_users
+   (y copia en la clave "progreso"), compatible con Pixel Games.
+   ================================================================ */
+var BOSSES=[
+ {name:"Gólem de Piedra", face:"🗿", hp:340, speed:62,  dmg:14, radius:52, color:"#8d99ae", dark:"#4a5568", accent:"#fbbf24", coins:120, kind:"golem",  desc:"Rocas y temblores"},
+ {name:"Bruja de Sombras",face:"🧙‍♀️",hp:430, speed:78,  dmg:16, radius:44, color:"#7c3aed", dark:"#3b1470", accent:"#e879f9", coins:200, kind:"witch",  desc:"Magia y esbirros"},
+ {name:"Dragón Pixel",    face:"🐲", hp:560, speed:88,  dmg:19, radius:56, color:"#dc2626", dark:"#7f1d1d", accent:"#f97316", coins:320, kind:"dragon", desc:"Fuego y embestidas"},
+ {name:"Rey Esqueleto",   face:"👑", hp:700, speed:94,  dmg:22, radius:48, color:"#e7e5e4", dark:"#44403c", accent:"#facc15", coins:480, kind:"king",   desc:"Huesos y guardia"},
+ {name:"Titán del Vacío", face:"🌌", hp:920, speed:102, dmg:26, radius:62, color:"#312e81", dark:"#120a33", accent:"#22d3ee", coins:800, kind:"titan",  desc:"Meteoros y furia"}
+];
+var W=960,H=540;
+var $=function(id){return document.getElementById(id);};
+var canvas=$("game"),ctx=canvas.getContext("2d");
+
+/* ---------- Guardado compatible con Pixel Games ---------- */
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+var progress={desbloqueado:1,derrotados:0,monedas:0,record:0,mejorJefe:0};
+function mergeProgress(p){
+  if(!p)return;
+  progress.desbloqueado=Math.max(progress.desbloqueado,Math.min(5,p.desbloqueado||1));
+  progress.derrotados=Math.max(progress.derrotados,p.derrotados||0);
+  progress.monedas=Math.max(progress.monedas,p.monedas||0);
+  progress.record=Math.max(progress.record,p.record||0);
+  progress.mejorJefe=Math.max(progress.mejorJefe,p.mejorJefe||0);
+}
+function readProgress(){
+  try{mergeProgress(JSON.parse(lsGet("bossSlayerMejorado")||"null"));}catch(e){}
+  try{var pr=JSON.parse(lsGet("progreso")||"null");if(pr)mergeProgress(pr["juego15.html"]);}catch(e){}
+  try{
+    var users=JSON.parse(lsGet("pixelgames_users")||"null");
+    var list=Array.isArray(users)?users:(users?Object.keys(users).map(function(k){return users[k];}):[]);
+    list.forEach(function(u){if(u&&u.progreso)mergeProgress(u.progreso["juego15.html"]);});
+  }catch(e){}
+}
+function saveProgress(){
+  var data={desbloqueado:progress.desbloqueado,derrotados:progress.derrotados,monedas:progress.monedas,
+    record:progress.record,mejorJefe:progress.mejorJefe,actualizado:new Date().toISOString()};
+  lsSet("bossSlayerMejorado",JSON.stringify(data));
+  try{
+    var pr={};try{pr=JSON.parse(lsGet("progreso")||"{}")||{};}catch(e){pr={};}
+    pr["juego15.html"]=data;lsSet("progreso",JSON.stringify(pr));
+  }catch(e){}
+  try{
+    var raw=lsGet("pixelgames_users");
+    if(raw){
+      var users=JSON.parse(raw);
+      var current=lsGet("pixelgames_current_user")||lsGet("pixelgames_usuario_actual")||lsGet("currentUser");
+      var apply=function(u){if(!u)return;u.progreso=u.progreso||{};u.progreso["juego15.html"]=data;};
+      if(Array.isArray(users)){
+        var found=null;
+        users.forEach(function(u){if(u&&(u.usuario===current||u.nombre===current||u.email===current||u.id===current))found=u;});
+        apply(found||users[0]);
+      }else if(users&&typeof users==="object"){
+        apply(users[current]||users[Object.keys(users)[0]]);
+      }
+      lsSet("pixelgames_users",JSON.stringify(users));
     }
-    construirMenuPersonajes();
+  }catch(e){}
+  refreshStats();
+}
+readProgress();
 
-    class Jugador {
-      constructor(config) {
-        this.x = canvas.width / 2;
-        this.y = canvas.height - 100;
-        this.radio = 18;
-        this.vidaMax = 100;
-        this.vida = 100;
-        this.config = config;
-        this.velocidad = config.velocidad;
-        this.danoBase = config.danoBase;
-        this.angulo = 0;
-        this.invulnerableHasta = 0;
-      }
+/* ---------- Sonido (WebAudio, sin archivos) ---------- */
+var audioCtx=null,soundOn=true;
+function beep(freq,dur,type,vol,slide){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+    o.type=type||"square";o.frequency.setValueAtTime(freq,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+    g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+var sfx={
+  slash:function(){beep(720,.09,"sawtooth",.045,-520);},
+  hit:function(){beep(180,.1,"square",.07,-90);},
+  hurt:function(){beep(130,.18,"sawtooth",.09,-70);},
+  dash:function(){beep(320,.14,"sine",.06,420);},
+  shoot:function(){beep(460,.08,"square",.03,-220);},
+  boom:function(){beep(90,.35,"sawtooth",.11,-50);},
+  pickup:function(){beep(880,.12,"sine",.07,440);},
+  special:function(){beep(240,.4,"sawtooth",.09,760);},
+  win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.22,"triangle",.09);},i*130);});},
+  lose:function(){[392,330,262,196].forEach(function(f,i){setTimeout(function(){beep(f,.26,"triangle",.09);},i*160);});}
+};
 
-      dibujar() {
-        ctx.save();
-        ctx.translate(this.x, this.y);
+/* ---------- Estado ---------- */
+var state="menu"; /* menu | playing | paused | ended */
+var selected=Math.min(progress.desbloqueado,5)-1;
+var player,boss,projectiles=[],minions=[],particles=[],floaters=[],pickups=[],meteors=[],waves=[];
+var score=0,coinsRun=0,shake=0,timeRun=0,slowmo=0;
+var keys={},joyVec={x:0,y:0};
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        // Indicador Invulnerabilidad
-        if (Date.now() < this.invulnerableHasta) {
-          ctx.beginPath();
-          ctx.arc(0, 0, this.radio + 8, 0, Math.PI * 2);
-          ctx.strokeStyle = '#06b6d4';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        }
+function newPlayer(){
+  return {x:W/2,y:H-110,vx:0,vy:0,r:22,hp:100,maxHp:100,energy:0,face:-Math.PI/2,
+    atkCd:0,dashCd:0,dashT:0,invuln:0,slashT:0,slashAng:0,walk:0,hurtT:0};
+}
+function newBoss(i){
+  var b=BOSSES[i];
+  return {idx:i,def:b,x:W/2,y:130,vx:0,vy:0,r:b.radius,hp:b.hp,maxHp:b.hp,
+    mode:"chase",modeT:1.2,atkCd:1.6,flash:0,walk:0,chargeAng:0,enraged:false,phase2:false,spawnT:0};
+}
+player=newPlayer();boss=newBoss(selected);
 
-        // Cuerpo
-        ctx.rotate(this.angulo);
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radio, 0, Math.PI * 2);
-        ctx.fillStyle = this.config.color;
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Cañón de apuntado
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(this.radio + 10, 0);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      actualizar() {
-        let dx = 0, dy = 0;
-        if (teclas['w'] || teclas['W'] || teclas['ArrowUp']) dy -= 1;
-        if (teclas['s'] || teclas['S'] || teclas['ArrowDown']) dy += 1;
-        if (teclas['a'] || teclas['A'] || teclas['ArrowLeft']) dx -= 1;
-        if (teclas['d'] || teclas['D'] || teclas['ArrowRight']) dx += 1;
-
-        if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
-
-        this.x = Math.max(this.radio, Math.min(canvas.width - this.radio, this.x + dx * this.velocidad));
-        this.y = Math.max(this.radio + 150, Math.min(canvas.height - this.radio, this.y + dy * this.velocidad));
-
-        this.angulo = Math.atan2(raton.y - this.y, raton.x - this.x);
-      }
-    }
-
-    class Boss {
-      constructor() {
-        this.x = canvas.width / 2;
-        this.y = 120;
-        this.radio = 55;
-        this.vidaMax = 1200;
-        this.vida = 1200;
-        this.fase = 1;
-        this.ultimoAtaque = 0;
-        this.dirMovimiento = 1;
-      }
-
-      dibujar() {
-        ctx.save();
-        ctx.translate(this.x, this.y);
-
-        // Auras según Fase
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radio + 12, 0, Math.PI * 2);
-        ctx.fillStyle = this.fase === 2 ? 'rgba(239, 68, 68, 0.25)' : 'rgba(168, 85, 247, 0.2)';
-        ctx.fill();
-
-        // Dragón Oscuro Body
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radio, 0, Math.PI * 2);
-        ctx.fillStyle = this.fase === 2 ? '#7f1d1d' : '#311042';
-        ctx.fill();
-        ctx.strokeStyle = this.fase === 2 ? '#ef4444' : '#a855f7';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-        // Ojos Rojos Brillantes
-        ctx.fillStyle = '#ff0055';
-        ctx.beginPath();
-        ctx.arc(-18, -10, 8, 0, Math.PI * 2);
-        ctx.arc(18, -10, 8, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      actualizar() {
-        // Movimiento Lateral
-        this.x += this.dirMovimiento * (this.fase === 2 ? 3.5 : 2.0);
-        if (this.x - this.radio < 40 || this.x + this.radio > canvas.width - 40) {
-          this.dirMovimiento *= -1;
-        }
-
-        // Cambio de Fase al 50% vida
-        if (this.vida <= this.vidaMax * 0.5 && this.fase === 1) {
-          this.fase = 2;
-          crearParticulas(this.x, this.y, '#ef4444', 40);
-        }
-
-        // Patrón de Ataques
-        const ahora = Date.now();
-        const cdAtaque = this.fase === 2 ? 900 : 1400;
-
-        if (ahora - this.ultimoAtaque > cdAtaque) {
-          this.dispararBolasDeFuego();
-          this.ultimoAtaque = ahora;
-        }
-      }
-
-      dispararBolasDeFuego() {
-        audioFX.playBossFireball();
-        const anguloAJugador = Math.atan2(jugador.y - this.y, jugador.x - this.x);
-
-        if (this.fase === 1) {
-          // Ataque en Abanico
-          for (let a = -0.4; a <= 0.4; a += 0.2) {
-            proyectilesBoss.push(new Proyectil(
-              this.x, this.y,
-              Math.cos(anguloAJugador + a) * 5.5,
-              Math.sin(anguloAJugador + a) * 5.5,
-              12, '#ef4444', 8
-            ));
-          }
-        } else {
-          // Fase 2: Anillo Circular de Fuego + Ráfaga Dirigida
-          for (let i = 0; i < 10; i++) {
-            const ang = (Math.PI * 2 / 10) * i;
-            proyectilesBoss.push(new Proyectil(
-              this.x, this.y,
-              Math.cos(ang) * 4.5,
-              Math.sin(ang) * 4.5,
-              10, '#f97316', 7
-            ));
-          }
-          proyectilesBoss.push(new Proyectil(this.x, this.y, Math.cos(anguloAJugador) * 8, Math.sin(anguloAJugador) * 8, 18, '#ff0055', 10));
-        }
-      }
-
-      recibirDano(cant) {
-        this.vida = Math.max(0, this.vida - cant);
-        document.getElementById('boss-hp-bar').style.width = `${(this.vida / this.vidaMax) * 100}%`;
-        document.getElementById('boss-hp-text').innerText = `${Math.ceil((this.vida / this.vidaMax) * 100)}%`;
-
-        if (this.vida <= 0) {
-          finalizarJuego(true);
-        }
-      }
-    }
-
-    class Proyectil {
-      constructor(x, y, vx, vy, dano, color, radio) {
-        this.x = x; this.y = y;
-        this.vx = vx; this.vy = vy;
-        this.dano = dano;
-        this.color = color;
-        this.radio = radio;
-      }
-
-      dibujar() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radio, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-        ctx.fill();
-      }
-
-      actualizar() {
-        this.x += this.vx;
-        this.y += this.vy;
-      }
-    }
-
-    class Particula {
-      constructor(x, y, color) {
-        this.x = x; this.y = y;
-        this.color = color;
-        this.vx = (Math.random() - 0.5) * 6;
-        this.vy = (Math.random() - 0.5) * 6;
-        this.vida = 1.0;
-      }
-      actualizar() {
-        this.x += this.vx; this.y += this.vy;
-        this.vida -= 0.04;
-      }
-      dibujar() {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, this.vida);
-        ctx.fillStyle = this.color;
-        ctx.fillRect(this.x, this.y, 4, 4);
-        ctx.restore();
-      }
-    }
-
-    function crearParticulas(x, y, color, cantidad = 15) {
-      for (let i = 0; i < cantidad; i++) {
-        particulas.push(new Particula(x, y, color));
-      }
-    }
-
-    window.addEventListener('keydown', e => {
-      teclas[e.key] = true;
-      if ((e.key === ' ' || e.key === 'e' || e.key === 'E') && enJuego) {
-        usarHabilidadEspecial();
-      }
+function toast(msg,ms){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toast._h);toast._h=setTimeout(function(){t.classList.remove("show");},ms||1800);
+}
+function refreshStats(){
+  $("stUnlocked").textContent=progress.desbloqueado+"/5";
+  $("stDefeated").textContent=progress.derrotados;
+  $("stCoins").textContent=progress.monedas;
+  $("stRecord").textContent=progress.record;
+}
+function buildBossGrid(){
+  var g=$("bossGrid");g.innerHTML="";
+  BOSSES.forEach(function(b,i){
+    var locked=i>=progress.desbloqueado;
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="bossBtn"+(i===selected?" sel":"")+(locked?" locked":"");
+    btn.innerHTML='<span class="face">'+(locked?"🔒":b.face)+"</span>"+(i+1)+". "+b.name+
+      "<small>"+(locked?"Derrota al anterior":b.desc)+"</small>";
+    btn.addEventListener("click",function(){
+      if(locked){toast("🔒 Primero derrota al jefe anterior");return;}
+      selected=i;boss=newBoss(i);buildBossGrid();updateHUD();beep(660,.07,"sine",.05);
     });
-    window.addEventListener('keyup', e => teclas[e.key] = false);
-    canvas.addEventListener('mousemove', e => {
-      const rect = canvas.getBoundingClientRect();
-      raton.x = e.clientX - rect.left;
-      raton.y = e.clientY - rect.top;
-    });
-    canvas.addEventListener('mousedown', () => {
-      if (enJuego) dispararJugador();
-    });
+    g.appendChild(btn);
+  });
+}
+function updateHUD(){
+  $("playerFill").style.width=Math.max(0,player.hp/player.maxHp*100)+"%";
+  $("playerHpText").textContent=Math.ceil(Math.max(0,player.hp))+" / "+player.maxHp;
+  $("energyFill").style.width=Math.min(100,player.energy)+"%";
+  $("bossFill").style.width=Math.max(0,boss.hp/boss.maxHp*100)+"%";
+  $("bossName").textContent=boss.def.face+" "+(window.innerWidth<620?["Gólem","Bruja","Dragón","Rey Esqueleto","Titán"][boss.idx]:boss.def.name);
+  $("bossHpText").textContent=Math.ceil(Math.max(0,boss.hp))+" / "+boss.maxHp;
+  $("score").textContent=score;
+  $("coinsText").textContent="🪙 "+coinsRun;
+  $("phaseText").textContent=state==="playing"
+    ?(boss.enraged?"🔥 ¡JEFE ENFURECIDO!":"Jefe "+(boss.idx+1)+" de 5 · "+Math.floor(timeRun)+"s")
+    :"Elige un jefe";
+}
 
-    function dispararJugador() {
-      const ahora = Date.now();
-      if (ahora - ultimoDisparoJugador > 180) {
-        audioFX.playShoot();
-        proyectilesJugador.push(new Proyectil(
-          jugador.x, jugador.y,
-          Math.cos(jugador.angulo) * 11,
-          Math.sin(jugador.angulo) * 11,
-          jugador.danoBase, jugador.config.color, 5
-        ));
-        ultimoDisparoJugador = ahora;
-      }
+/* ---------- Combate ---------- */
+function dist(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+function angTo(a,b){return Math.atan2(b.y-a.y,b.x-a.x);}
+function clampArena(e){
+  e.x=Math.max(46+e.r*.4,Math.min(W-46-e.r*.4,e.x));
+  e.y=Math.max(86+e.r*.35,Math.min(H-40-e.r*.35,e.y));
+}
+function burst(x,y,color,n,speed){
+  if(reduced)n=Math.min(n,8);
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,s=(speed||160)*(0.35+Math.random());
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.55+Math.random()*.4,t:0,color:color,r:2+Math.random()*4});
+  }
+}
+function floater(x,y,text,color){
+  floaters.push({x:x,y:y,text:text,color:color||"#fff",t:0});
+}
+function dropPickup(x,y){
+  var roll=Math.random();
+  if(roll<.45)pickups.push({x:x,y:y,kind:"heart",t:0,r:15});
+  else if(roll<.8)pickups.push({x:x,y:y,kind:"star",t:0,r:15});
+  else pickups.push({x:x,y:y,kind:"coin",t:0,r:13});
+}
+function damageBoss(amount,ang){
+  if(state!=="playing"||boss.hp<=0)return;
+  var crit=Math.random()<.14;
+  var dmg=Math.round(amount*(crit?1.8:1)*(0.9+Math.random()*.25));
+  boss.hp-=dmg;boss.flash=.12;
+  score+=dmg*(crit?2:1);
+  player.energy=Math.min(100,player.energy+7);
+  floater(boss.x+(Math.random()*50-25),boss.y-boss.r-8,(crit?"💥 ":"")+dmg,crit?"#fde047":"#fff");
+  burst(boss.x+Math.cos(ang)*boss.r*.6,boss.y+Math.sin(ang)*boss.r*.6,boss.def.accent,crit?16:8,190);
+  boss.x+=Math.cos(ang)*7;boss.y+=Math.sin(ang)*7;clampArena(boss);
+  sfx.hit();
+  if(!boss.phase2&&boss.hp<=boss.maxHp*.65){
+    boss.phase2=true;toast("⚠️ "+boss.def.name+" se pone serio… ¡nuevos ataques!");dropPickup(boss.x,boss.y+boss.r+30);
+  }
+  if(!boss.enraged&&boss.hp<=boss.maxHp*.32&&boss.hp>0){
+    boss.enraged=true;shake=Math.max(shake,10);sfx.boom();
+    toast("🔥 ¡"+boss.def.name+" está ENFURECIDO!");dropPickup(player.x+90,player.y-60);
+    burst(boss.x,boss.y,"#f97316",34,260);
+  }
+  if(boss.hp<=0)winFight();
+  updateHUD();
+}
+function damagePlayer(amount,ang){
+  if(state!=="playing"||player.invuln>0||player.dashT>0||player.hp<=0)return;
+  player.hp-=amount;player.invuln=.85;player.hurtT=.3;shake=Math.max(shake,8);
+  player.energy=Math.min(100,player.energy+10);
+  player.x+=Math.cos(ang)*34;player.y+=Math.sin(ang)*34;clampArena(player);
+  floater(player.x,player.y-38,"-"+amount,"#fca5a5");
+  burst(player.x,player.y,"#ef4444",12,180);sfx.hurt();
+  if(player.hp<=0){player.hp=0;loseFight();}
+  updateHUD();
+}
+function playerAttack(aimAng){
+  if(state!=="playing"||player.atkCd>0)return;
+  player.atkCd=.32;player.slashT=.16;
+  player.slashAng=(typeof aimAng==="number")?aimAng:player.face;
+  player.face=player.slashAng;
+  sfx.slash();
+  var range=118,arc=1.25,hit=false;
+  function tryHit(e,isBoss){
+    var d=dist(player,e);
+    if(d>range+e.r)return;
+    var da=Math.abs(((angTo(player,e)-player.slashAng+Math.PI*3)%(Math.PI*2))-Math.PI);
+    if(da>arc)return;
+    hit=true;
+    if(isBoss)damageBoss(26+boss.idx*3,player.slashAng);
+    else{
+      e.hp-=34;e.flash=.12;e.x+=Math.cos(player.slashAng)*26;e.y+=Math.sin(player.slashAng)*26;
+      floater(e.x,e.y-26,"34","#fff");
+      if(e.hp<=0){score+=60;coinsRun+=6;burst(e.x,e.y,"#c4b5fd",16,200);
+        if(Math.random()<.35)dropPickup(e.x,e.y);}
     }
+  }
+  tryHit(boss,true);
+  minions.forEach(function(m){if(m.hp>0)tryHit(m,false);});
+  minions=minions.filter(function(m){return m.hp>0;});
+  if(hit)shake=Math.max(shake,3);
+  updateHUD();
+}
+function playerDash(){
+  if(state!=="playing"||player.dashCd>0)return;
+  var mx=(keys.right?1:0)-(keys.left?1:0)+joyVec.x;
+  var my=(keys.down?1:0)-(keys.up?1:0)+joyVec.y;
+  var a=(mx||my)?Math.atan2(my,mx):player.face;
+  player.dashT=.2;player.dashCd=1.05;player.face=a;
+  player.vx=Math.cos(a)*760;player.vy=Math.sin(a)*760;
+  burst(player.x,player.y,"#67e8f9",12,120);sfx.dash();
+}
+function playerSpecial(){
+  if(state!=="playing")return;
+  if(player.energy<100){toast("✨ La barra azul aún no está llena ("+Math.floor(player.energy)+"%)");return;}
+  player.energy=0;shake=Math.max(shake,13);slowmo=.25;sfx.special();
+  waves.push({x:player.x,y:player.y,r:20,maxR:330,t:0,color:"#22d3ee",friendly:true,hitDone:true});
+  burst(player.x,player.y,"#22d3ee",42,330);
+  projectiles=projectiles.filter(function(p){return false;});
+  minions.forEach(function(m){m.hp-=70;m.flash=.15;});
+  minions=minions.filter(function(m){return m.hp>0;});
+  if(dist(player,boss)<360)damageBoss(85,angTo(player,boss));
+  floater(player.x,player.y-52,"✨ ¡EXPLOSIÓN PIXEL!","#67e8f9");
+  updateHUD();
+}
 
-    function usarHabilidadEspecial() {
-      const ahora = Date.now();
-      const cdMs = jugador.config.cooldown * 1000;
-      if (ahora - ultimoEspecialJugador >= cdMs) {
-        audioFX.playSpecial();
-        jugador.config.ejecutarEspecial(jugador);
-        ultimoEspecialJugador = ahora;
-      }
+/* ---------- Ataques del jefe ---------- */
+function shoot(x,y,ang,speed,dmg,color,r){
+  projectiles.push({x:x,y:y,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,dmg:dmg,color:color,r:r||11,t:0});
+  sfx.shoot();
+}
+function summon(n){
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2;
+    minions.push({x:boss.x+Math.cos(a)*90,y:boss.y+Math.sin(a)*70,r:19,hp:55+boss.idx*14,
+      speed:105+boss.idx*10,flash:0,walk:Math.random()*6,atkCd:0});
+    burst(minions[minions.length-1].x,minions[minions.length-1].y,"#a78bfa",12,150);
+  }
+  toast("👾 ¡"+boss.def.name+" llama refuerzos!");
+}
+function bossAttack(){
+  var b=boss,def=b.def,kind=def.kind;
+  var base=angTo(b,player);
+  var rage=b.enraged?1.35:1;
+  var options=["shot","spread","charge"];
+  if(kind==="golem")options=["rock","spread","slam","charge"];
+  if(kind==="witch")options=b.phase2?["spiral","teleport","summon","spread"]:["spread","teleport","shot"];
+  if(kind==="dragon")options=b.phase2?["fire","charge","spread","fire"]:["fire","shot","charge"];
+  if(kind==="king")options=b.phase2?["cross","summon","charge","spread"]:["cross","shot","charge"];
+  if(kind==="titan")options=b.phase2?["meteors","ring","charge","spiral"]:["ring","shot","meteors"];
+  var atk=options[Math.floor(Math.random()*options.length)];
+
+  if(atk==="shot"){shoot(b.x,b.y,base,300*rage,def.dmg,def.accent,12);}
+  else if(atk==="rock"){
+    for(var i=-1;i<=1;i++)shoot(b.x,b.y,base+i*.28,255*rage,def.dmg,"#d6d3d1",15);
+  }
+  else if(atk==="spread"){
+    var n=b.phase2?7:5;
+    for(var j=0;j<n;j++)shoot(b.x,b.y,base+(j-(n-1)/2)*.24,285*rage,def.dmg,def.accent,11);
+  }
+  else if(atk==="fire"){
+    for(var f=0;f<9;f++)setTimeout(function(k){return function(){
+      if(state==="playing")shoot(boss.x,boss.y,angTo(boss,player)+(Math.random()-.5)*.55,330,def.dmg,"#fb923c",13);
+    };}(f),f*70);
+    toast("🔥 ¡Aliento de fuego!");
+  }
+  else if(atk==="spiral"){
+    var start=Math.random()*Math.PI*2,count=b.enraged?18:14;
+    for(var s=0;s<count;s++)shoot(b.x,b.y,start+s/count*Math.PI*2,205*rage,def.dmg,def.accent,10);
+  }
+  else if(atk==="ring"){
+    var c=b.enraged?20:16,off=Math.random();
+    for(var r2=0;r2<c;r2++)shoot(b.x,b.y,off+r2/c*Math.PI*2,225*rage,def.dmg,def.accent,11);
+    toast("🌌 ¡Anillo del vacío! Esquiva por los huecos");
+  }
+  else if(atk==="cross"){
+    for(var c2=0;c2<8;c2++)shoot(b.x,b.y,c2/8*Math.PI*2+base,260*rage,def.dmg,"#fef9c3",11);
+  }
+  else if(atk==="slam"){
+    b.mode="slam";b.modeT=.55;
+    toast("🗿 ¡Salto sísmico! Aléjate o esquiva la onda");
+    return;
+  }
+  else if(atk==="teleport"){
+    burst(b.x,b.y,def.accent,24,220);
+    b.x=110+Math.random()*(W-220);b.y=110+Math.random()*(H-220);clampArena(b);
+    burst(b.x,b.y,def.accent,24,220);sfx.dash();
+    for(var t2=-2;t2<=2;t2++)shoot(b.x,b.y,angTo(b,player)+t2*.22,300*rage,def.dmg,def.accent,10);
+  }
+  else if(atk==="summon"){if(minions.length<4)summon(b.enraged?3:2);else shoot(b.x,b.y,base,320,def.dmg,def.accent,12);}
+  else if(atk==="meteors"){
+    var m=b.enraged?7:5;
+    for(var q=0;q<m;q++){
+      meteors.push({x:q===0?player.x:80+Math.random()*(W-160),
+        y:q===0?player.y:100+Math.random()*(H-170),r:58,t:0,delay:.85+q*.13,dmg:def.dmg+4});
     }
+    toast("☄️ ¡Meteoros! Sal de los círculos rojos");
+  }
+  else if(atk==="charge"){
+    b.mode="telegraph";b.modeT=.55;b.chargeAng=base;
+    return;
+  }
+  b.atkCd=(b.enraged?1.25:1.8)+Math.random()*.7;
+}
 
-    function actualizar() {
-      if (!enJuego) return;
+/* ---------- Bucle ---------- */
+function update(dt){
+  if(slowmo>0){slowmo-=dt;dt*=.35;}
+  timeRun+=dt;
+  /* Jugador */
+  var mx=(keys.right?1:0)-(keys.left?1:0)+joyVec.x;
+  var my=(keys.down?1:0)-(keys.up?1:0)+joyVec.y;
+  var len=Math.sqrt(mx*mx+my*my);
+  if(len>1){mx/=len;my/=len;}
+  if(player.dashT>0){
+    player.dashT-=dt;
+    particles.push({x:player.x,y:player.y,vx:0,vy:0,life:.3,t:0,color:"#67e8f9",r:13,ghost:true});
+  }else{
+    player.vx=mx*285;player.vy=my*285;
+    if(mx||my){player.face=Math.atan2(my,mx);player.walk+=dt*11;}
+  }
+  player.x+=player.vx*dt;player.y+=player.vy*dt;clampArena(player);
+  player.atkCd=Math.max(0,player.atkCd-dt);
+  player.dashCd=Math.max(0,player.dashCd-dt);
+  player.invuln=Math.max(0,player.invuln-dt);
+  player.slashT=Math.max(0,player.slashT-dt);
+  player.hurtT=Math.max(0,player.hurtT-dt);
 
-      jugador.actualizar();
-      boss.actualizar();
-
-      // Proyectiles Jugador vs Boss
-      proyectilesJugador.forEach((p, idx) => {
-        p.actualizar();
-        if (Math.hypot(p.x - boss.x, p.y - boss.y) < p.radio + boss.radio) {
-          boss.recibirDano(p.dano);
-          crearParticulas(p.x, p.y, p.color, 6);
-          proyectilesJugador.splice(idx, 1);
-        } else if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
-          proyectilesJugador.splice(idx, 1);
-        }
-      });
-
-      // Proyectiles Boss vs Jugador
-      proyectilesBoss.forEach((p, idx) => {
-        p.actualizar();
-        if (Math.hypot(p.x - jugador.x, p.y - jugador.y) < p.radio + jugador.radio) {
-          if (Date.now() > jugador.invulnerableHasta) {
-            jugador.vida = Math.max(0, jugador.vida - p.dano);
-            audioFX.playExplosion();
-            crearParticulas(jugador.x, jugador.y, '#ef4444', 10);
-            
-            // Actualizar HUD Jugador
-            document.getElementById('player-hp-bar').style.width = `${(jugador.vida / jugador.vidaMax) * 100}%`;
-            document.getElementById('player-hp-text').innerText = `${jugador.vida} / ${jugador.vidaMax}`;
-
-            if (jugador.vida <= 0) finalizarJuego(false);
-          }
-          proyectilesBoss.splice(idx, 1);
-        } else if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
-          proyectilesBoss.splice(idx, 1);
-        }
-      });
-
-      // Partículas
-      particulas.forEach((pt, i) => {
-        pt.actualizar();
-        if (pt.vida <= 0) particulas.splice(i, 1);
-      });
-
-      // HUD Cooldown Habilidad
-      const ahora = Date.now();
-      const cdTotal = jugador.config.cooldown * 1000;
-      const cdRestante = Math.max(0, cdTotal - (ahora - ultimoEspecialJugador));
-      const pctCD = (cdRestante / cdTotal) * 100;
-      
-      document.getElementById('ability-cd-overlay').style.height = `${pctCD}%`;
-      document.getElementById('ability-cd-text').innerText = cdRestante > 0 ? (cdRestante / 1000).toFixed(1) : '';
+  /* Jefe */
+  var b=boss;
+  b.flash=Math.max(0,b.flash-dt);b.walk+=dt*6;
+  if(b.mode==="chase"){
+    var d=dist(b,player),a=angTo(b,player);
+    var want=b.def.kind==="witch"?230:105;
+    var sp=b.def.speed*(b.enraged?1.45:1);
+    if(d>want){b.x+=Math.cos(a)*sp*dt;b.y+=Math.sin(a)*sp*dt;}
+    else if(d<want-55){b.x-=Math.cos(a)*sp*.7*dt;b.y-=Math.sin(a)*sp*.7*dt;}
+    else{b.x+=Math.cos(a+Math.PI/2)*sp*.45*dt;b.y+=Math.sin(a+Math.PI/2)*sp*.45*dt;}
+    clampArena(b);
+    b.atkCd-=dt;
+    if(b.atkCd<=0)bossAttack();
+  }else if(b.mode==="telegraph"){
+    b.chargeAng=angTo(b,player);b.modeT-=dt;
+    if(b.modeT<=0){b.mode="charging";b.modeT=.62;sfx.boom();
+      b.vx=Math.cos(b.chargeAng)*(b.enraged?560:470);
+      b.vy=Math.sin(b.chargeAng)*(b.enraged?560:470);}
+  }else if(b.mode==="charging"){
+    b.x+=b.vx*dt;b.y+=b.vy*dt;clampArena(b);b.modeT-=dt;
+    particles.push({x:b.x,y:b.y+b.r*.5,vx:(Math.random()-.5)*60,vy:-30,life:.4,t:0,color:b.def.color,r:8});
+    if(b.modeT<=0){b.mode="chase";b.atkCd=b.enraged?1.1:1.6;shake=Math.max(shake,6);}
+  }else if(b.mode==="slam"){
+    b.modeT-=dt;
+    if(b.modeT<=0){
+      b.mode="chase";b.atkCd=1.7;shake=Math.max(shake,12);sfx.boom();
+      waves.push({x:b.x,y:b.y,r:b.r,maxR:300,t:0,color:"#fbbf24",friendly:false,hitDone:false,dmg:b.def.dmg});
+      burst(b.x,b.y+b.r*.6,"#d6d3d1",30,260);
     }
+  }
+  if(dist(player,b)<player.r+b.r*.82)damagePlayer(b.def.dmg,angTo(b,player));
 
-    function renderizar() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+  /* Esbirros */
+  minions.forEach(function(m){
+    m.flash=Math.max(0,m.flash-dt);m.walk+=dt*9;m.atkCd=Math.max(0,m.atkCd-dt);
+    var ma=angTo(m,player);
+    if(dist(m,player)>42){m.x+=Math.cos(ma)*m.speed*dt;m.y+=Math.sin(ma)*m.speed*dt;}
+    clampArena(m);
+    if(dist(m,player)<player.r+m.r&&m.atkCd<=0){m.atkCd=.9;damagePlayer(10+boss.idx*2,ma);}
+  });
 
-      if (!enJuego) return;
+  /* Proyectiles */
+  projectiles.forEach(function(p){
+    p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(dist(p,player)<p.r+player.r*.8){p.dead=true;damagePlayer(p.dmg,Math.atan2(p.vy,p.vx));}
+    if(p.x<-30||p.x>W+30||p.y<-30||p.y>H+30)p.dead=true;
+  });
+  projectiles=projectiles.filter(function(p){return !p.dead;});
 
-      // Dibujar Escenario Neón
-      ctx.strokeStyle = '#1e1b4b';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
-
-      // Dibujar Entidades
-      boss.dibujar();
-      jugador.dibujar();
-      proyectilesJugador.forEach(p => p.dibujar());
-      proyectilesBoss.forEach(p => p.dibujar());
-      particulas.forEach(pt => pt.dibujar());
+  /* Meteoros */
+  meteors.forEach(function(m){
+    m.t+=dt;
+    if(m.t>=m.delay&&!m.boom){
+      m.boom=true;shake=Math.max(shake,7);sfx.boom();
+      burst(m.x,m.y,"#fb923c",26,280);
+      if(dist(m,player)<m.r)damagePlayer(m.dmg,angTo(m,player));
     }
+  });
+  meteors=meteors.filter(function(m){return m.t<m.delay+.35;});
 
-    function bucle() {
-      actualizar();
-      renderizar();
-      requestAnimationFrame(bucle);
+  /* Ondas */
+  waves.forEach(function(wv){
+    wv.t+=dt;wv.r+=430*dt;
+    if(!wv.friendly&&!wv.hitDone&&Math.abs(dist(wv,player)-wv.r)<26){
+      wv.hitDone=true;damagePlayer(wv.dmg,angTo(wv,player));
     }
+  });
+  waves=waves.filter(function(wv){return wv.r<wv.maxR;});
 
-    function iniciarCombate() {
-      audioFX.init();
-      const charConfig = PERSONAJES[seleccionIndice];
-
-      jugador = new Jugador(charConfig);
-      boss = new Boss();
-      proyectilesJugador = [];
-      proyectilesBoss = [];
-      particulas = [];
-      ultimoEspecialJugador = 0;
-
-      // Setup HUD
-      document.getElementById('player-name-hud').innerText = charConfig.nombre.toUpperCase();
-      document.getElementById('player-name-hud').style.color = charConfig.color;
-      document.getElementById('ability-icon').innerText = charConfig.icono;
-      document.getElementById('player-hp-bar').style.width = '100%';
-      document.getElementById('boss-hp-bar').style.width = '100%';
-
-      document.getElementById('menu-overlay').classList.add('hidden');
-      document.getElementById('end-overlay').classList.add('hidden');
-      document.getElementById('hud').classList.remove('hidden');
-
-      enJuego = true;
+  /* Objetos */
+  pickups.forEach(function(p){
+    p.t+=dt;
+    if(dist(p,player)<p.r+player.r){
+      p.dead=true;sfx.pickup();
+      if(p.kind==="heart"){player.hp=Math.min(player.maxHp,player.hp+26);floater(player.x,player.y-40,"❤️ +26","#86efac");}
+      if(p.kind==="star"){player.energy=Math.min(100,player.energy+45);floater(player.x,player.y-40,"⭐ +45 energía","#67e8f9");}
+      if(p.kind==="coin"){coinsRun+=25;score+=50;floater(player.x,player.y-40,"🪙 +25","#fde68a");}
+      updateHUD();
     }
+  });
+  pickups=pickups.filter(function(p){return !p.dead&&p.t<14;});
 
-    function finalizarJuego(victoria) {
-      enJuego = false;
-      document.getElementById('hud').classList.add('hidden');
-      document.getElementById('end-overlay').classList.remove('hidden');
+  particles.forEach(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;});
+  particles=particles.filter(function(p){return p.t<p.life;});
+  floaters.forEach(function(f){f.t+=dt;f.y-=46*dt;});
+  floaters=floaters.filter(function(f){return f.t<1;});
+  shake=Math.max(0,shake-42*dt);
+  if(Math.floor(timeRun*4)!==update._q){update._q=Math.floor(timeRun*4);updateHUD();}
+}
 
-      const titulo = document.getElementById('end-title');
-      const subtitulo = document.getElementById('end-subtitle');
+/* ---------- Dibujo ---------- */
+var stars=[];
+for(var si=0;si<90;si++)stars.push({x:Math.random()*W,y:Math.random()*190,r:Math.random()*1.8+.5,tw:Math.random()*6});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawArena(t){
+  var sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#1b0b38");sky.addColorStop(.45,"#2b1150");sky.addColorStop(1,"#160826");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  stars.forEach(function(s){
+    ctx.globalAlpha=.45+.4*Math.sin(t*2+s.tw);ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  /* Luna */
+  ctx.fillStyle="#fef3c7";ctx.beginPath();ctx.arc(838,74,36,0,7);ctx.fill();
+  ctx.fillStyle="#2b1150";ctx.beginPath();ctx.arc(822,64,31,0,7);ctx.fill();
+  /* Castillo */
+  ctx.fillStyle="#120722";
+  [[30,150,90],[130,105,70],[735,120,80],[845,165,95]].forEach(function(tw){
+    ctx.fillRect(tw[0],tw[1],tw[2],260);
+    for(var i=0;i<4;i++)ctx.fillRect(tw[0]+i*(tw[2]/4),tw[1]-18,tw[2]/6,20);
+    ctx.fillStyle="#fbbf24";
+    ctx.fillRect(tw[0]+tw[2]/2-6,tw[1]+44,12,18);ctx.fillRect(tw[0]+16,tw[1]+96,10,15);
+    ctx.fillStyle="#120722";
+  });
+  /* Suelo de la arena */
+  var floor=ctx.createRadialGradient(W/2,H/2+40,60,W/2,H/2+40,560);
+  floor.addColorStop(0,"#4c2a72");floor.addColorStop(.7,"#341b52");floor.addColorStop(1,"#21103a");
+  ctx.fillStyle=floor;ctx.beginPath();ctx.ellipse(W/2,H/2+46,452,218,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(251,191,36,.55)";ctx.lineWidth=4;
+  ctx.beginPath();ctx.ellipse(W/2,H/2+46,452,218,0,0,7);ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.1)";ctx.lineWidth=2;
+  [330,205].forEach(function(r){ctx.beginPath();ctx.ellipse(W/2,H/2+46,r,r*.48,0,0,7);ctx.stroke();});
+  /* Antorchas */
+  [[66,300],[894,300],[150,452],[810,452]].forEach(function(p,i){
+    ctx.fillStyle="#5b3a1e";ctx.fillRect(p[0]-4,p[1],8,34);
+    var fl=10+Math.sin(t*11+i*2)*3;
+    var g=ctx.createRadialGradient(p[0],p[1]-8,2,p[0],p[1]-8,42);
+    g.addColorStop(0,"rgba(253,224,71,.95)");g.addColorStop(.45,"rgba(249,115,22,.65)");g.addColorStop(1,"rgba(249,115,22,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1]-8,42,0,7);ctx.fill();
+    ctx.fillStyle="#fde047";ctx.beginPath();ctx.ellipse(p[0],p[1]-10,7,fl,0,0,7);ctx.fill();
+  });
+}
+function shadow(x,y,r){
+  ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.ellipse(x,y+r*.78,r*.85,r*.3,0,0,7);ctx.fill();
+}
+function drawPlayer(t){
+  var p=player;
+  if(p.invuln>0&&Math.floor(t*16)%2===0&&p.dashT<=0)ctx.globalAlpha=.45;
+  shadow(p.x,p.y,p.r);
+  var bob=Math.sin(p.walk)*3;
+  ctx.save();ctx.translate(p.x,p.y+bob*.4);
+  var flip=Math.cos(p.face)<0?-1:1;ctx.scale(flip,1);
+  /* capa */
+  ctx.fillStyle="#dc2626";ctx.beginPath();
+  ctx.moveTo(-8,-8);ctx.quadraticCurveTo(-34,4,-26,26);ctx.lineTo(-4,20);ctx.closePath();ctx.fill();
+  /* piernas */
+  ctx.fillStyle="#1e3a5f";
+  var lp=Math.sin(p.walk)*7;
+  ctx.fillRect(-11+lp*.4,12,9,15);ctx.fillRect(3-lp*.4,12,9,15);
+  ctx.fillStyle="#78350f";ctx.fillRect(-13+lp*.4,25,13,6);ctx.fillRect(2-lp*.4,25,13,6);
+  /* cuerpo verde Pixel Dog */
+  ctx.fillStyle=p.hurtT>0?"#fca5a5":"#22c55e";rr(-15,-14,30,30,9);ctx.fill();
+  ctx.fillStyle="#bbf7d0";rr(-8,-6,17,18,7);ctx.fill();
+  /* cabeza */
+  ctx.fillStyle=p.hurtT>0?"#fecaca":"#4ade80";rr(-15,-42,32,30,11);ctx.fill();
+  /* orejas */
+  ctx.fillStyle="#16a34a";
+  ctx.beginPath();ctx.moveTo(-14,-38);ctx.lineTo(-20,-56);ctx.lineTo(-4,-44);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(15,-38);ctx.lineTo(21,-56);ctx.lineTo(5,-44);ctx.closePath();ctx.fill();
+  /* hocico y ojo */
+  ctx.fillStyle="#dcfce7";rr(4,-27,17,13,6);ctx.fill();
+  ctx.fillStyle="#111827";ctx.beginPath();ctx.arc(19,-22,3.4,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(7,-33,3.6,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(8.2,-34.2,1.2,0,7);ctx.fill();
+  /* escudo */
+  ctx.fillStyle="#64748b";ctx.beginPath();ctx.arc(-17,2,13,0,7);ctx.fill();
+  ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(-17,2,6,0,7);ctx.fill();
+  ctx.restore();
+  /* espada */
+  ctx.save();ctx.translate(p.x,p.y);
+  var sa=p.slashT>0?p.slashAng:p.face;
+  var swing=p.slashT>0?(0.16-p.slashT)/0.16:0;
+  var ang=sa+(p.slashT>0?(-1.15+swing*2.3):.55);
+  if(p.slashT>0){
+    ctx.strokeStyle="rgba(165,243,252,.75)";ctx.lineWidth=17;ctx.lineCap="round";
+    ctx.beginPath();ctx.arc(0,0,86,sa-1.15,sa-1.15+swing*2.3);ctx.stroke();
+  }
+  ctx.rotate(ang);
+  ctx.fillStyle="#92400e";ctx.fillRect(18,-3,15,6);
+  ctx.fillStyle="#f59e0b";ctx.fillRect(31,-8,6,16);
+  var blade=ctx.createLinearGradient(37,0,92,0);
+  blade.addColorStop(0,"#e2e8f0");blade.addColorStop(1,"#f8fafc");
+  ctx.fillStyle=blade;ctx.beginPath();
+  ctx.moveTo(37,-5);ctx.lineTo(84,-3);ctx.lineTo(96,0);ctx.lineTo(84,3);ctx.lineTo(37,5);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha=1;
+  /* indicador de esquiva lista */
+  if(p.dashCd<=0&&state==="playing"){
+    ctx.fillStyle="rgba(103,232,249,.9)";ctx.font="900 12px Trebuchet MS";ctx.textAlign="center";
+    ctx.fillText("💨",p.x,p.y-58);
+  }
+}
+function drawBoss(t){
+  var b=boss,def=b.def;
+  if(b.hp<=0)return;
+  shadow(b.x,b.y,b.r);
+  if(b.mode==="telegraph"){
+    ctx.save();ctx.strokeStyle="rgba(239,68,68,.75)";ctx.lineWidth=b.r*1.15;ctx.lineCap="round";
+    ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(b.x,b.y);
+    ctx.lineTo(b.x+Math.cos(b.chargeAng)*430,b.y+Math.sin(b.chargeAng)*430);ctx.stroke();ctx.restore();
+    ctx.font="900 34px Trebuchet MS";ctx.textAlign="center";ctx.fillStyle="#fca5a5";
+    ctx.fillText("!",b.x,b.y-b.r-24);
+  }
+  if(b.enraged){
+    var aura=ctx.createRadialGradient(b.x,b.y,b.r*.4,b.x,b.y,b.r*1.7);
+    aura.addColorStop(0,"rgba(249,115,22,.4)");aura.addColorStop(1,"rgba(249,115,22,0)");
+    ctx.fillStyle=aura;ctx.beginPath();ctx.arc(b.x,b.y,b.r*1.7+Math.sin(t*8)*6,0,7);ctx.fill();
+  }
+  var bob=Math.sin(b.walk)*4;
+  var jump=b.mode==="slam"?-Math.sin((0.55-b.modeT)/0.55*Math.PI)*70:0;
+  ctx.save();ctx.translate(b.x,b.y+bob+jump);
+  var flip=player.x<b.x?-1:1;ctx.scale(flip,1);
+  var body=b.flash>0?"#ffffff":def.color,dark=b.flash>0?"#fecaca":def.dark;
+  if(def.kind==="golem"){
+    ctx.fillStyle=dark;rr(-42,18,30,42,10);ctx.fill();rr(14,18,30,42,10);ctx.fill();
+    ctx.fillStyle=body;rr(-52,-38,104,76,22);ctx.fill();
+    ctx.fillStyle=dark;rr(-78,-26,34,62,15);ctx.fill();rr(44,-26,34,62,15);ctx.fill();
+    ctx.fillStyle=body;rr(-30,-72,60,42,14);ctx.fill();
+    ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(-12,-52,6,0,7);ctx.arc(13,-52,6,0,7);ctx.fill();
+    ctx.fillStyle=dark;ctx.fillRect(-16,-38,34,7);
+    ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(15,4);ctx.lineTo(0,24);ctx.lineTo(-15,4);ctx.closePath();ctx.fill();
+  }else if(def.kind==="witch"){
+    ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-18,-28);ctx.lineTo(20,-28);ctx.lineTo(46,52);ctx.lineTo(-46,52);ctx.closePath();ctx.fill();
+    ctx.fillStyle=body;rr(-22,-34,44,42,14);ctx.fill();
+    ctx.fillStyle="#f5d0fe";ctx.beginPath();ctx.arc(0,-48,20,0,7);ctx.fill();
+    ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(0,-62,36,10,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-20,-62);ctx.lineTo(8,-112);ctx.lineTo(24,-62);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#e879f9";ctx.beginPath();ctx.arc(-7,-49,3.5,0,7);ctx.arc(8,-49,3.5,0,7);ctx.fill();
+    ctx.strokeStyle="#92400e";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(28,34);ctx.lineTo(52,-48);ctx.stroke();
+    ctx.fillStyle="#e879f9";ctx.beginPath();ctx.arc(54,-54,11+Math.sin(t*7)*2,0,7);ctx.fill();
+  }else if(def.kind==="dragon"){
+    ctx.fillStyle=dark;
+    ctx.beginPath();ctx.moveTo(-24,-26);ctx.quadraticCurveTo(-92,-78,-104,-18);ctx.quadraticCurveTo(-62,-26,-48,8);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(10,-30);ctx.quadraticCurveTo(58,-92,96,-58);ctx.quadraticCurveTo(58,-34,42,2);ctx.closePath();ctx.fill();
+    ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,4,58,42,0,0,7);ctx.fill();
+    ctx.fillStyle="#fed7aa";ctx.beginPath();ctx.ellipse(10,16,34,24,0,0,7);ctx.fill();
+    ctx.strokeStyle=body;ctx.lineWidth=17;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-48,18);ctx.quadraticCurveTo(-94,34,-102,-6);ctx.stroke();
+    ctx.fillStyle=body;rr(28,-58,58,44,17);ctx.fill();
+    ctx.fillStyle="#fff7ed";for(var i=0;i<4;i++){ctx.beginPath();ctx.moveTo(58+i*9,-18);ctx.lineTo(62+i*9,-6);ctx.lineTo(67+i*9,-18);ctx.fill();}
+    ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(52,-42,6,0,7);ctx.fill();
+    ctx.fillStyle="#111";ctx.beginPath();ctx.arc(54,-42,2.6,0,7);ctx.fill();
+    ctx.fillStyle="#fbbf24";
+    ctx.beginPath();ctx.moveTo(30,-56);ctx.lineTo(18,-84);ctx.lineTo(44,-62);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(58,-58);ctx.lineTo(56,-88);ctx.lineTo(72,-60);ctx.closePath();ctx.fill();
+  }else if(def.kind==="king"){
+    ctx.fillStyle="#7f1d1d";ctx.beginPath();ctx.moveTo(-24,-24);ctx.lineTo(26,-24);ctx.lineTo(48,54);ctx.lineTo(-48,54);ctx.closePath();ctx.fill();
+    ctx.fillStyle=body;rr(-30,-30,60,58,12);ctx.fill();
+    ctx.strokeStyle=dark;ctx.lineWidth=5;
+    for(var r3=0;r3<3;r3++){ctx.beginPath();ctx.moveTo(-24,-12+r3*16);ctx.lineTo(24,-12+r3*16);ctx.stroke();}
+    ctx.fillStyle=body;ctx.beginPath();ctx.arc(0,-52,27,0,7);ctx.fill();
+    ctx.fillStyle="#111827";ctx.beginPath();ctx.arc(-10,-54,7,0,7);ctx.arc(11,-54,7,0,7);ctx.fill();
+    ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(-10,-54,3,0,7);ctx.arc(11,-54,3,0,7);ctx.fill();
+    ctx.fillStyle=dark;ctx.fillRect(-13,-38,27,5);
+    ctx.fillStyle="#facc15";ctx.beginPath();
+    ctx.moveTo(-27,-72);ctx.lineTo(-27,-98);ctx.lineTo(-13,-80);ctx.lineTo(0,-104);ctx.lineTo(14,-80);ctx.lineTo(27,-98);ctx.lineTo(27,-72);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#e7e5e4";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(36,26);ctx.lineTo(66,-38);ctx.stroke();
+    ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(68,-44,9,0,7);ctx.fill();
+  }else{ /* titán */
+    ctx.fillStyle=dark;rr(-48,16,34,52,12);ctx.fill();rr(16,16,34,52,12);ctx.fill();
+    ctx.fillStyle=body;rr(-60,-48,120,86,28);ctx.fill();
+    ctx.fillStyle=dark;rr(-88,-34,38,76,18);ctx.fill();rr(50,-34,38,76,18);ctx.fill();
+    ctx.fillStyle=body;ctx.beginPath();ctx.arc(0,-72,36,0,7);ctx.fill();
+    ctx.fillStyle="#0ea5e9";
+    ctx.beginPath();ctx.moveTo(-34,-88);ctx.lineTo(-62,-126);ctx.lineTo(-16,-104);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(34,-88);ctx.lineTo(62,-126);ctx.lineTo(16,-104);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#22d3ee";ctx.beginPath();ctx.arc(-13,-74,7,0,7);ctx.arc(14,-74,7,0,7);ctx.fill();
+    ctx.strokeStyle="#22d3ee";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-15,-52);ctx.lineTo(16,-52);ctx.stroke();
+    var core=15+Math.sin(t*6)*3;
+    var cg=ctx.createRadialGradient(0,-4,2,0,-4,34);
+    cg.addColorStop(0,"#fff");cg.addColorStop(.4,"#22d3ee");cg.addColorStop(1,"rgba(34,211,238,0)");
+    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,-4,34,0,7);ctx.fill();
+    ctx.fillStyle="#a5f3fc";ctx.beginPath();ctx.arc(0,-4,core*.55,0,7);ctx.fill();
+  }
+  ctx.restore();
+  ctx.font="900 15px Trebuchet MS";ctx.textAlign="center";
+  ctx.fillStyle="rgba(0,0,0,.55)";var label=def.face+" "+def.name;
+  var tw=ctx.measureText(label).width+22;rr(b.x-tw/2,b.y-b.r-48,tw,25,12);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(label,b.x,b.y-b.r-30);
+}
+function drawMinion(m,t){
+  shadow(m.x,m.y,m.r);
+  ctx.save();ctx.translate(m.x,m.y+Math.sin(m.walk)*2.5);
+  ctx.fillStyle=m.flash>0?"#fff":"#6d28d9";
+  ctx.beginPath();ctx.arc(0,-4,20,Math.PI,0);ctx.lineTo(18,18);
+  ctx.lineTo(9,10);ctx.lineTo(0,18);ctx.lineTo(-9,10);ctx.lineTo(-18,18);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(-7,-8,3.4,0,7);ctx.arc(7,-8,3.4,0,7);ctx.fill();
+  ctx.fillStyle="#2e1065";ctx.beginPath();ctx.ellipse(0,3,5,7,0,0,7);ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="rgba(0,0,0,.55)";rr(m.x-20,m.y-38,40,7,4);ctx.fill();
+  ctx.fillStyle="#c4b5fd";rr(m.x-19,m.y-37,38*Math.max(0,m.hp/(55+boss.idx*14)),5,3);ctx.fill();
+}
+function draw(t){
+  ctx.save();
+  if(shake>0&&!reduced)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  drawArena(t);
+  /* meteoros: aviso */
+  meteors.forEach(function(m){
+    var k=Math.min(1,m.t/m.delay);
+    ctx.fillStyle="rgba(239,68,68,.22)";ctx.beginPath();ctx.ellipse(m.x,m.y,m.r,m.r*.55,0,0,7);ctx.fill();
+    ctx.strokeStyle="#ef4444";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y,m.r,m.r*.55,0,0,7);ctx.stroke();
+    ctx.fillStyle="rgba(239,68,68,.55)";ctx.beginPath();ctx.ellipse(m.x,m.y,m.r*k,m.r*.55*k,0,0,7);ctx.fill();
+    if(!m.boom){ctx.font="26px Trebuchet MS";ctx.textAlign="center";
+      ctx.fillText("☄️",m.x+70*(1-k),m.y-120*(1-k));}
+  });
+  /* objetos */
+  pickups.forEach(function(p){
+    var y=p.y+Math.sin(t*4+p.x)*5;
+    ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(p.x,p.y+16,15,5,0,0,7);ctx.fill();
+    ctx.font="30px Trebuchet MS";ctx.textAlign="center";
+    ctx.fillText(p.kind==="heart"?"❤️":p.kind==="star"?"⭐":"🪙",p.x,y+10);
+  });
+  /* ondas */
+  waves.forEach(function(wv){
+    ctx.strokeStyle=wv.color;ctx.globalAlpha=Math.max(0,1-wv.r/wv.maxR);
+    ctx.lineWidth=13;ctx.beginPath();ctx.ellipse(wv.x,wv.y,wv.r,wv.r*.62,0,0,7);ctx.stroke();
+    ctx.globalAlpha=1;
+  });
+  minions.forEach(function(m){drawMinion(m,t);});
+  drawBoss(t);
+  drawPlayer(t);
+  /* proyectiles */
+  projectiles.forEach(function(p){
+    var g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,p.r*2.1);
+    g.addColorStop(0,"#fff");g.addColorStop(.35,p.color);g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.1,0,7);ctx.fill();
+    ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r*.72,0,7);ctx.fill();
+  });
+  particles.forEach(function(p){
+    ctx.globalAlpha=Math.max(0,1-p.t/p.life);
+    ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(p.ghost?(1-p.t/p.life):1),0,7);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  floaters.forEach(function(f){
+    ctx.globalAlpha=Math.max(0,1-f.t);
+    ctx.font="900 21px Trebuchet MS";ctx.textAlign="center";
+    ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.65)";ctx.strokeText(f.text,f.x,f.y);
+    ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);
+  });
+  ctx.globalAlpha=1;
+  if(player.hurtT>0){
+    ctx.fillStyle="rgba(220,38,38,"+(player.hurtT*.55)+")";ctx.fillRect(0,0,W,H);
+  }
+  ctx.restore();
+}
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(.033,(now-last)/1000);last=now;
+  if(state==="playing")update(dt);
+  else{
+    particles.forEach(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;});
+    particles=particles.filter(function(p){return p.t<p.life;});
+    floaters.forEach(function(f){f.t+=dt;f.y-=46*dt;});
+    floaters=floaters.filter(function(f){return f.t<1;});
+    if(boss&&boss.flash>0)boss.flash-=dt;
+  }
+  draw(now/1000);
+  requestAnimationFrame(loop);
+}
 
-      if (victoria) {
-        titulo.innerText = "¡VICTORIA!";
-        titulo.className = "text-3xl md:text-5xl font-black retro-font mb-4 text-cyan-400 drop-shadow-[0_0_20px_rgba(6,182,212,0.8)]";
-        subtitulo.innerText = "¡Has derrotado al Dragón Oscuro y salvado el reino!";
-      } else {
-        titulo.innerText = "DERROTA";
-        titulo.className = "text-3xl md:text-5xl font-black retro-font mb-4 text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.8)]";
-        subtitulo.innerText = "El Dragón Oscuro te ha superado. ¡Inténtalo de nuevo!";
-      }
-    }
+/* ---------- Flujo del juego ---------- */
+function show(id,on){$(id).hidden=!on;}
+function startFight(i){
+  selected=i;player=newPlayer();boss=newBoss(i);
+  projectiles=[];minions=[];particles=[];floaters=[];pickups=[];meteors=[];waves=[];
+  score=0;coinsRun=0;timeRun=0;shake=0;slowmo=0;
+  state="playing";
+  show("menuOverlay",false);show("pauseOverlay",false);show("endOverlay",false);
+  $("touch").classList.add("on");
+  $("btnPause").textContent="⏸ Pausa";
+  toast(boss.def.face+" ¡"+boss.def.name+" entra en la arena!",2200);
+  beep(392,.16,"triangle",.08);setTimeout(function(){beep(587,.2,"triangle",.08);},150);
+  updateHUD();
+}
+function pauseGame(on){
+  if(state!=="playing"&&state!=="paused")return;
+  state=on?"paused":"playing";
+  show("pauseOverlay",on);
+  $("btnPause").textContent=on?"▶ Seguir":"⏸ Pausa";
+}
+function toMenu(){
+  state="menu";player=newPlayer();boss=newBoss(selected);
+  projectiles=[];minions=[];meteors=[];waves=[];pickups=[];
+  show("menuOverlay",true);show("pauseOverlay",false);show("endOverlay",false);
+  $("touch").classList.remove("on");
+  buildBossGrid();refreshStats();updateHUD();
+}
+function finishCommon(){
+  progress.record=Math.max(progress.record,score);
+  progress.monedas+=coinsRun;
+  saveProgress();
+  $("touch").classList.remove("on");
+}
+function winFight(){
+  state="ended";
+  var bonus=boss.def.coins+Math.max(0,300-Math.floor(timeRun)*2)+Math.ceil(player.hp)*2;
+  coinsRun+=bonus;score+=1000+boss.idx*400;
+  progress.derrotados+=1;
+  progress.mejorJefe=Math.max(progress.mejorJefe,boss.idx+1);
+  var unlockedNew=false;
+  if(boss.idx+2>progress.desbloqueado&&progress.desbloqueado<5){
+    progress.desbloqueado=boss.idx+2;unlockedNew=true;
+  }
+  burst(boss.x,boss.y,boss.def.accent,70,380);
+  burst(boss.x,boss.y,"#fde047",50,300);
+  shake=16;sfx.boom();sfx.win();
+  finishCommon();
+  $("endTitle").textContent=boss.idx===4?"👑 ¡CAMPEÓN DE PIXEL GAMES!":"🏆 ¡Jefe derrotado!";
+  $("endText").innerHTML="Has vencido a <b>"+boss.def.face+" "+boss.def.name+"</b> en "+
+    Math.floor(timeRun)+" segundos.<br>🪙 +"+coinsRun+" Pixelmonedas · ⭐ "+score+" puntos"+
+    (unlockedNew?"<br>🔓 ¡Nuevo jefe desbloqueado: <b>"+BOSSES[boss.idx+1].face+" "+BOSSES[boss.idx+1].name+"</b>!":"")+
+    (boss.idx===4?"<br>Has derrotado a los 5 jefes. ¡Eres el Boss Slayer definitivo! 🎉":"");
+  $("btnNext").style.display=boss.idx<4?"":"none";
+  setTimeout(function(){if(state==="ended")show("endOverlay",true);},900);
+  updateHUD();
+}
+function loseFight(){
+  state="ended";sfx.lose();shake=14;
+  burst(player.x,player.y,"#4ade80",44,300);
+  finishCommon();
+  $("endTitle").textContent="💀 Pixel Dog ha caído…";
+  $("endText").innerHTML="<b>"+boss.def.face+" "+boss.def.name+"</b> gana esta vez, pero un héroe siempre vuelve a intentarlo.<br>"+
+    "⭐ "+score+" puntos · 🪙 +"+coinsRun+" Pixelmonedas<br>💡 Consejo: esquiva justo cuando el ataque te vaya a tocar y guarda el especial para cuando haya muchos proyectiles.";
+  $("btnNext").style.display="none";
+  setTimeout(function(){if(state==="ended")show("endOverlay",true);},800);
+  updateHUD();
+}
 
-    function reiniciarCombate() {
-      iniciarCombate();
-    }
+/* ---------- Controles ---------- */
+var KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
+  ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down"};
+document.addEventListener("keydown",function(e){
+  if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;if(state==="playing")e.preventDefault();}
+  if(e.repeat)return;
+  if(e.code==="KeyJ"||e.code==="KeyZ")playerAttack();
+  if(e.code==="KeyK"||e.code==="KeyX"||e.code==="ShiftLeft"||e.code==="ShiftRight")playerDash();
+  if(e.code==="KeyL"||e.code==="KeyC")playerSpecial();
+  if(e.code==="KeyP"||e.code==="Escape"){
+    if(state==="playing")pauseGame(true);else if(state==="paused")pauseGame(false);
+  }
+  if(e.code==="Enter"&&state==="menu")startFight(selected);
+  if(e.code==="Space"&&state==="playing"){e.preventDefault();playerAttack();}
+});
+document.addEventListener("keyup",function(e){if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
+canvas.addEventListener("pointerdown",function(e){
+  if(state!=="playing")return;
+  var r=canvas.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  playerAttack(Math.atan2(y-player.y,x-player.x));
+});
+/* Joystick */
+var joy=$("joy"),nub=$("nub"),joyId=null;
+function joyMove(e){
+  var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.sqrt(dx*dx+dy*dy),max=r.width/2-8;
+  if(d>max){dx=dx/d*max;dy=dy/d*max;}
+  joyVec.x=dx/max;joyVec.y=dy/max;
+  if(Math.abs(joyVec.x)<.14)joyVec.x=0;
+  if(Math.abs(joyVec.y)<.14)joyVec.y=0;
+  nub.style.transform="translate("+dx+"px,"+dy+"px)";
+}
+joy.addEventListener("pointerdown",function(e){joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);e.preventDefault();});
+joy.addEventListener("pointermove",function(e){if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(e){
+  if(e.pointerId!==joyId)return;joyId=null;joyVec.x=0;joyVec.y=0;nub.style.transform="";
+}
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+function bindHold(id,fn){
+  var el=$(id);
+  el.addEventListener("pointerdown",function(e){e.preventDefault();fn();});
+}
+bindHold("tAtk",function(){playerAttack();});
+bindHold("tDash",function(){playerDash();});
+bindHold("tSpecial",function(){playerSpecial();});
+bindHold("tPause",function(){if(state==="playing")pauseGame(true);});
 
-    function volverAlMenu() {
-      enJuego = false;
-      document.getElementById('end-overlay').classList.add('hidden');
-      document.getElementById('hud').classList.add('hidden');
-      document.getElementById('menu-overlay').classList.remove('hidden');
-    }
+/* ---------- Botones ---------- */
+$("btnStart").addEventListener("click",function(){startFight(selected);});
+$("btnPause").addEventListener("click",function(){
+  if(state==="playing")pauseGame(true);else if(state==="paused")pauseGame(false);
+  else toast("Elige un jefe y pulsa ¡A LUCHAR!");
+});
+$("btnResume").addEventListener("click",function(){pauseGame(false);});
+$("btnRestart").addEventListener("click",function(){startFight(selected);});
+$("btnQuit").addEventListener("click",toMenu);
+$("btnRetry").addEventListener("click",function(){startFight(selected);});
+$("btnMenu").addEventListener("click",toMenu);
+$("btnNext").addEventListener("click",function(){startFight(Math.min(4,selected+1));});
+$("btnSound").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.textContent=soundOn?"🔊 Sonido":"🔇 Silencio";
+  this.setAttribute("aria-pressed",soundOn?"true":"false");
+  if(soundOn)beep(880,.1,"sine",.06);
+});
+function toggleFull(){
+  var el=$("stageCard");
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(el.requestFullscreen)el.requestFullscreen();
+    else toast("Tu navegador no permite pantalla grande aquí");
+  }catch(e){toast("Tu navegador no permite pantalla grande aquí");}
+}
+$("btnFull").addEventListener("click",toggleFull);
+$("btnFull2").addEventListener("click",toggleFull);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&state==="playing")pauseGame(true);
+});
 
-    // Iniciar bucle principal
-    bucle();
-  </script>
+buildBossGrid();refreshStats();updateHUD();
+requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
