@@ -1,1 +1,729 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Menú Saga Pixel City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #eef6ff;
+    background:
+      radial-gradient(1100px 520px at 50% -10%, rgba(0,229,255,.20), transparent 60%),
+      radial-gradient(900px 500px at 85% 110%, rgba(255,0,170,.14), transparent 60%),
+      radial-gradient(700px 420px at 8% 105%, rgba(124,58,237,.20), transparent 60%),
+      #050914;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x: hidden;
+  }
+  /* Rejilla futurista de fondo */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35;
+    background:
+      linear-gradient(rgba(0,229,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 100%);
+  }
+  .wrap {
+    position: relative; max-width: 1160px; margin: 0 auto;
+    padding: 18px 20px 34px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .topbar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 10px 18px; border-radius: 999px;
+    color: #bfefff; text-decoration: none; font-weight: 900; font-size: 15px;
+    background: rgba(10,25,47,.72); border: 1.5px solid rgba(0,229,255,.45);
+    box-shadow: 0 0 18px rgba(0,229,255,.15) inset;
+  }
+  .back:hover, .back:focus-visible { border-color: #00e5ff; color: #fff; outline: none; }
+  .saga-tag {
+    font-family: "Orbitron", sans-serif; font-weight: 800; letter-spacing: .22em;
+    font-size: clamp(11px, 2.4vw, 14px); color: #7dd7ff; text-transform: uppercase;
+    text-shadow: 0 0 14px rgba(0,229,255,.65); white-space: nowrap;
+  }
+  h1 {
+    margin: 14px 0 2px; text-align: center;
+    font-family: "Orbitron", sans-serif; font-weight: 900; line-height: 1.02;
+    font-size: clamp(34px, 7.5vw, 68px); letter-spacing: .02em; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff 20%, #9be7ff 55%, #00b7ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 22px rgba(0,183,255,.35));
+  }
+  h1 .num {
+    background: linear-gradient(180deg, #fff7ae, #ffd60a 55%, #ff9500);
+    -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 4px 22px rgba(255,170,0,.45));
+  }
+  .tagline {
+    margin: 6px 0 0; text-align: center; font-size: clamp(15px, 3vw, 19px);
+    font-weight: 800; color: #c9e6ff; min-height: 1.5em;
+  }
+  /* ---------- Escenario / carrusel ---------- */
+  .stage-zone { position: relative; width: 100%; margin-top: 18px; }
+  .stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: clamp(16px, 3vw, 28px); overflow: hidden;
+    border: 2px solid rgba(0,229,255,.55);
+    box-shadow: 0 24px 70px rgba(0,0,0,.65), 0 0 0 6px rgba(0,229,255,.07), 0 0 44px rgba(0,183,255,.28);
+    background: #0a1626;
+    touch-action: pan-y;
+  }
+  .track {
+    display: flex; height: 100%;
+    transition: transform .55s cubic-bezier(.22,.9,.28,1);
+  }
+  .slide { flex: 0 0 100%; height: 100%; display: block; position: relative; }
+  .slide svg { display: block; width: 100%; height: 100%; }
+  .slide::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 62%, rgba(2,6,16,.55));
+    pointer-events: none;
+  }
+  .quality-chip {
+    position: absolute; left: 14px; bottom: 14px; z-index: 3;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 999px;
+    background: rgba(4,12,26,.72); border: 1.5px solid rgba(255,255,255,.28);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    font-weight: 900; font-size: 14px; color: #fff; pointer-events: none;
+  }
+  .meter { display: inline-flex; gap: 3px; }
+  .meter i {
+    width: 14px; height: 8px; border-radius: 3px; display: block;
+    background: rgba(255,255,255,.22);
+  }
+  .meter i.on { background: linear-gradient(90deg, #00e5ff, #7CFC00); box-shadow: 0 0 8px rgba(0,229,255,.8); }
+  .counter {
+    position: absolute; right: 14px; bottom: 14px; z-index: 3; pointer-events: none;
+    padding: 9px 14px; border-radius: 999px;
+    background: rgba(4,12,26,.72); border: 1.5px solid rgba(255,255,255,.28);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    font-family: "Orbitron", sans-serif; font-weight: 800; font-size: 14px; letter-spacing: .12em;
+  }
+  .arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+    width: 62px; height: 62px; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center;
+    font-size: 34px; font-weight: 900; line-height: 1; color: #eaf9ff;
+    background: radial-gradient(circle at 32% 28%, rgba(0,229,255,.5), rgba(6,24,48,.92) 68%);
+    border: 2px solid rgba(0,229,255,.75);
+    box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 26px rgba(0,229,255,.4);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .arrow:hover, .arrow:focus-visible { transform: translateY(-50%) scale(1.09); outline: none; box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 40px rgba(0,229,255,.75); }
+  .arrow:active { transform: translateY(-50%) scale(.96); }
+  .arrow.prev { left: -31px; }
+  .arrow.next { right: -31px; }
+  /* ---------- Botón jugar ---------- */
+  .play {
+    margin-top: 26px; display: inline-flex; align-items: center; gap: 12px;
+    min-height: 64px; padding: 16px 46px; border-radius: 999px;
+    font-family: "Orbitron", sans-serif; font-weight: 900; letter-spacing: .08em;
+    font-size: clamp(19px, 4vw, 25px); text-transform: uppercase; text-decoration: none;
+    color: #06240a;
+    background: linear-gradient(180deg, #b6ff5e, #52e01c 55%, #22b80d);
+    border: 2px solid #d8ffb0;
+    box-shadow: 0 14px 38px rgba(60,220,20,.4), 0 0 34px rgba(124,252,0,.35), inset 0 2px 0 rgba(255,255,255,.65);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .play:hover, .play:focus-visible { transform: translateY(-2px) scale(1.03); outline: none; box-shadow: 0 18px 44px rgba(60,220,20,.5), 0 0 52px rgba(124,252,0,.55), inset 0 2px 0 rgba(255,255,255,.65); }
+  .play:active { transform: scale(.97); }
+  .play .tri { font-size: .85em; }
+  /* ---------- Selector 1-7 ---------- */
+  .picker {
+    margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+  .pick {
+    width: 58px; min-height: 58px; border-radius: 16px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-family: "Orbitron", sans-serif; font-weight: 900; font-size: 20px; color: #a8d8f5;
+    background: rgba(10,25,47,.75); border: 1.5px solid rgba(0,229,255,.3);
+    transition: transform .15s ease, border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .pick .bars { display: flex; gap: 2px; align-items: flex-end; height: 10px; }
+  .pick .bars i { width: 4px; border-radius: 2px; background: rgba(255,255,255,.25); display: block; }
+  .pick .bars i.on { background: #00e5ff; }
+  .pick:hover, .pick:focus-visible { border-color: #00e5ff; color: #fff; outline: none; transform: translateY(-2px); }
+  .pick.active {
+    color: #06240a; background: linear-gradient(180deg, #ffe95e, #ffb300);
+    border-color: #fff3b0; box-shadow: 0 8px 26px rgba(255,180,0,.45), 0 0 24px rgba(255,200,0,.4);
+    transform: translateY(-3px) scale(1.06);
+  }
+  .pick.active .bars i { background: rgba(6,36,10,.25); }
+  .pick.active .bars i.on { background: #06240a; }
+  .hint {
+    margin-top: 18px; text-align: center; font-size: 14px; font-weight: 700; color: #7fa8c9;
+  }
+  .hint b { color: #bfefff; }
+  @media (max-width: 720px) {
+    .wrap { padding: 14px 12px 30px; }
+    .arrow { width: 50px; height: 50px; font-size: 27px; }
+    .arrow.prev { left: 8px; }
+    .arrow.next { right: 8px; }
+    .quality-chip { left: 10px; bottom: 10px; padding: 7px 11px; font-size: 12.5px; }
+    .meter i { width: 10px; }
+    .counter { right: 10px; bottom: 10px; padding: 7px 11px; font-size: 12.5px; }
+    .play { width: 100%; justify-content: center; padding: 16px 20px; }
+    .picker { gap: 6px; flex-wrap: nowrap; }
+    .pick { width: 45px; min-height: 54px; font-size: 18px; border-radius: 13px; }
+    .saga-tag { display: none; }
+    .topbar { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { transition: none; }
+    .arrow, .play, .pick { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" id="backLink" href="juegos.html">← Volver a juegos</a>
+    <span class="saga-tag">Saga Pixel City · 1 — 7</span>
+  </div>
 
+  <h1 id="gameTitle">Pixel City <span class="num">1</span></h1>
+  <p class="tagline" id="gameTagline"></p>
+
+  <div class="stage-zone">
+    <div class="stage" id="stage">
+      <div class="track" id="track"></div>
+      <div class="quality-chip"><span id="qualityName"></span><span class="meter" id="qualityMeter" aria-hidden="true"></span></div>
+      <div class="counter" id="counter">1 / 7</div>
+    </div>
+    <button class="arrow prev" id="prevBtn" type="button" aria-label="Juego anterior">‹</button>
+    <button class="arrow next" id="nextBtn" type="button" aria-label="Juego siguiente">›</button>
+  </div>
+
+  <a class="play" id="playBtn" href="pixel1.html"><span class="tri">▶</span> Jugar ahora</a>
+
+  <div class="picker" id="picker" role="group" aria-label="Elegir juego de la saga"></div>
+
+  <p class="hint">Pulsa la <b>imagen</b> o <b>Jugar ahora</b> para entrar · Cambia de juego con las <b>flechas</b></p>
+</div>
+
+<script>
+/* =====================================================================
+   MENÚ DE LA SAGA PIXEL CITY  (este archivo va en menudegame.html)
+   Solo es el menú: cada juego vive en su propio archivo.
+     Pixel City 1 -> pixel1.html      Pixel City 5 -> pixel5.html
+     Pixel City 2 -> pixel2.html      Pixel City 6 -> pixel6.html
+     Pixel City 3 -> pixel3.html      Pixel City 7 -> pixel7.html
+     Pixel City 4 -> pixel4.html
+   Las 7 portadas se dibujan aquí dentro, sin imágenes externas, y cada
+   una se ve mejor que la anterior: la 1 sencilla y retro, la 7 increíble.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var GAMES = [
+    { n: 1, calidad: "Calidad retro",       frase: "La ciudad nace: sencilla, retro y de día." },
+    { n: 2, calidad: "Calidad mejorada",    frase: "Más colores, más edificios y calles con vida." },
+    { n: 3, calidad: "Calidad nítida",      frase: "Sombras, cristales y un barrio mucho más grande." },
+    { n: 4, calidad: "Calidad detallada",   frase: "Coches, árboles, carteles y detalles por todas partes." },
+    { n: 5, calidad: "Muy detallada",       frase: "Atardecer espectacular y reflejos en la ciudad." },
+    { n: 6, calidad: "Espectacular",        frase: "Neones, noche y una ciudad que brilla." },
+    { n: 7, calidad: "¡Increíble!",         frase: "La ciudad definitiva: luz, reflejos y detalle increíble." }
+  ];
+
+  /* Conserva ?user= en los enlaces, igual que el resto de Pixel Games. */
+  var user = new URLSearchParams(window.location.search).get("user");
+  function conUser(archivo) {
+    return user ? archivo + "?user=" + encodeURIComponent(user) : archivo;
+  }
+  document.getElementById("backLink").href = conUser("juegos.html");
+
+  /* ---------------- Utilidades de dibujo ---------------- */
+  function rng(semilla) {
+    var a = semilla >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shade(hex, f) { /* f<1 oscurece, f>1 aclara */
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+    var g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+    var b = Math.min(255, Math.round((n & 255) * f));
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function r1(v) { return Math.round(v * 10) / 10; }
+
+  /* Paletas: del día sencillo a la noche increíble */
+  var PAL = [
+    null,
+    { cieloA:"#79c7f2", cieloB:"#79c7f2", astro:"#ffd60a", astroX:1330, astroY:140, astroR:62, luna:false,
+      lejos:"#8fb8d8", medio:["#c9d6e2","#b7c9da","#d6dee6"], frente:["#e8b04b","#d96f4e","#7fa8c9","#a8c686"],
+      ventana:"#3a5a78", ventanaLuz:"#fff3b0", luz:0, montana:"#7ba7c9", nieve:false,
+      acera:"#b9c4cc", carretera:"#5a6672", hierba:"#6fbf4a", arbol:"#3e9e3e", tronco:"#8a5a2b" },
+    { cieloA:"#4aa8e8", cieloB:"#cdeffb", astro:"#ffe45e", astroX:1320, astroY:150, astroR:58, luna:false,
+      lejos:"#7fb0d4", medio:["#a9c3d9","#93b4cf","#bcd2e4"], frente:["#f0b95a","#e07a52","#6f9fd0","#8fbf6f","#d98cb3"],
+      ventana:"#2e4d6e", ventanaLuz:"#fff3b0", luz:0, montana:"#6f9cc4", nieve:false,
+      acera:"#c3ccd4", carretera:"#4e5a66", hierba:"#5cb84a", arbol:"#35963c", tronco:"#7d4f24" },
+    { cieloA:"#2f8fe0", cieloB:"#bfe9ff", astro:"#fff0a0", astroX:1300, astroY:160, astroR:54, luna:false,
+      lejos:"#6b9cc8", medio:["#8fb2d2","#7ba3c6","#a5c2dc"], frente:["#f2c063","#e8845c","#5f97cc","#7cb85e","#e09bb8","#9a86d8"],
+      ventana:"#23486e", ventanaLuz:"#fff3b0", luz:.04, montana:"#5d8cb8", nieve:true,
+      acera:"#ccd4dc", carretera:"#44525e", hierba:"#4fae46", arbol:"#2e8c38", tronco:"#6e451e" },
+    { cieloA:"#2a7fd4", cieloB:"#ffe3b3", astro:"#ffdf8a", astroX:1260, astroY:210, astroR:58, luna:false,
+      lejos:"#5f8ab5", medio:["#7d9fc4","#6b8fb8","#93b0d0"], frente:["#f0b45a","#e07a50","#558cc4","#6fae58","#d98cb0","#8d7ad0","#4fb3a9"],
+      ventana:"#1e4066", ventanaLuz:"#ffe9a8", luz:.12, montana:"#527fa8", nieve:true,
+      acera:"#c9d2da", carretera:"#3d4a56", hierba:"#45a040", arbol:"#278234", tronco:"#633d18" },
+    { cieloA:"#3a4a9e", cieloB:"#ff9e5e", astro:"#ffb347", astroX:1180, astroY:330, astroR:72, luna:false,
+      lejos:"#4a5a94", medio:["#5d6aa8","#4e5c99","#6d7ab5"], frente:["#c97a52","#a85a6e","#4a6ea8","#5d8a5e","#b06a94","#6a5aa8","#3f8a94"],
+      ventana:"#2a3560", ventanaLuz:"#ffd98a", luz:.45, montana:"#3f4f86", nieve:true,
+      acera:"#9aa4b4", carretera:"#333f4e", hierba:"#357a3a", arbol:"#1f6e30", tronco:"#4e3012" },
+    { cieloA:"#120a38", cieloB:"#5a1e7a", astro:"#f4f0ff", astroX:1330, astroY:140, astroR:44, luna:true,
+      lejos:"#2c2560", medio:["#38306e","#2e2862","#443a80"], frente:["#4a3a7a","#5a2e6e","#2e4a8a","#2e6e5e","#7a2e5e","#3a2e8a","#1e5e7a"],
+      ventana:"#1a1a44", ventanaLuz:"#ffe9a8", luz:.75, montana:"#241c52", nieve:true,
+      acera:"#5a6480", carretera:"#232c3e", hierba:"#1e5e30", arbol:"#155e28", tronco:"#33200c" },
+    { cieloA:"#04061e", cieloB:"#2a1060", astro:"#ffffff", astroX:1340, astroY:130, astroR:48, luna:true,
+      lejos:"#1e1a4a", medio:["#2a2462","#221c54","#342c74"], frente:["#3a2e6e","#4a245e","#24407a","#245e4e","#66244e","#2e247a","#1a4e6a"],
+      ventana:"#121238", ventanaLuz:"#fff0b8", luz:.9, montana:"#181240", nieve:true,
+      acera:"#4a5470", carretera:"#1a2233", hierba:"#175228", arbol:"#0f5222", tronco:"#2a1a08" }
+  ];
+  var NEON = ["#00e5ff", "#ff2ea6", "#7cfc00", "#ffd60a", "#b26bff", "#ff6b35"];
+  var COCHES = ["#e63946", "#ffd60a", "#2a9df4", "#f4f4f4", "#ff7b00", "#7cfc00", "#b26bff", "#222831"];
+
+  /* ---------------- Piezas de la ciudad ---------------- */
+  function edificio(R, nivel, pal, x, base, w, h, color, detalle) {
+    var s = "", y = base - h;
+    var dx = nivel >= 3 ? Math.min(34, w * .22) : 0;      /* cara lateral */
+    var dy = nivel >= 3 ? Math.min(20, h * .06) : 0;
+    if (dx) {
+      s += '<polygon points="' + r1(x + w) + ',' + r1(y) + ' ' + r1(x + w + dx) + ',' + r1(y - dy) + ' ' +
+           r1(x + w + dx) + ',' + r1(base - dy) + ' ' + r1(x + w) + ',' + r1(base) + '" fill="' + shade(color, .62) + '"/>';
+      s += '<polygon points="' + r1(x) + ',' + r1(y) + ' ' + r1(x + dx) + ',' + r1(y - dy) + ' ' +
+           r1(x + w + dx) + ',' + r1(y - dy) + ' ' + r1(x + w) + ',' + r1(y) + '" fill="' + shade(color, 1.18) + '"/>';
+    }
+    s += '<rect x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(w) + '" height="' + r1(h) + '" fill="' + color + '"/>';
+    if (nivel >= 4) { /* cornisa y sombra de la base */
+      s += '<rect x="' + r1(x - 3) + '" y="' + r1(y) + '" width="' + r1(w + 6) + '" height="7" fill="' + shade(color, 1.25) + '"/>';
+      s += '<rect x="' + r1(x) + '" y="' + r1(base - 10) + '" width="' + r1(w) + '" height="10" fill="rgba(0,0,0,.22)"/>';
+    }
+    /* Ventanas: más y más pequeñas según sube la calidad */
+    var cols = Math.max(2, Math.round(w / (nivel === 1 ? 52 : nivel === 2 ? 40 : 30)));
+    var rows = Math.max(2, Math.round(h / (nivel === 1 ? 64 : nivel === 2 ? 50 : 38)));
+    var cw = w / cols, ch = h / rows;
+    var ww = nivel === 1 ? cw * .5 : cw * .55, wh = nivel === 1 ? ch * .5 : ch * .58;
+    for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) {
+      if (detalle < 1 && R() > detalle) continue;
+      var encendida = R() < pal.luz;
+      var vx = x + cw * i + (cw - ww) / 2, vy = y + ch * j + (ch - wh) / 2;
+      s += '<rect x="' + r1(vx) + '" y="' + r1(vy) + '" width="' + r1(ww) + '" height="' + r1(wh) +
+           '" rx="' + (nivel >= 4 ? 2 : 0) + '" fill="' + (encendida ? pal.ventanaLuz : pal.ventana) + '"' +
+           (encendida && nivel >= 6 ? ' opacity=".95"' : "") + '/>';
+      if (nivel >= 5 && !encendida) { /* brillo de cristal */
+        s += '<polygon points="' + r1(vx) + ',' + r1(vy + wh) + ' ' + r1(vx + ww * .45) + ',' + r1(vy) + ' ' +
+             r1(vx + ww * .75) + ',' + r1(vy) + ' ' + r1(vx + ww * .3) + ',' + r1(vy + wh) + '" fill="rgba(255,255,255,.20)"/>';
+      }
+    }
+    /* Antena / depósito / aire acondicionado en la azotea */
+    if (nivel >= 3 && R() < .55) {
+      var ax = x + w * (.2 + R() * .6);
+      s += '<line x1="' + r1(ax) + '" y1="' + r1(y - dy * .5) + '" x2="' + r1(ax) + '" y2="' + r1(y - dy * .5 - 26 - R() * 30) +
+           '" stroke="' + shade(color, .5) + '" stroke-width="4"/>';
+      if (nivel >= 5) s += '<circle cx="' + r1(ax) + '" cy="' + r1(y - dy * .5 - 30 - R() * 26) + '" r="5" fill="#ff3355"/>';
+    }
+    if (nivel >= 4 && R() < .4) {
+      s += '<rect x="' + r1(x + w * .12) + '" y="' + r1(y - 18) + '" width="' + r1(w * .3) + '" height="18" fill="' + shade(color, .8) + '"/>';
+    }
+    /* Cartel / neón */
+    if (nivel >= 4 && R() < (nivel >= 6 ? .6 : .3)) {
+      var nc = NEON[Math.floor(R() * NEON.length)];
+      var bw = w * .72, bh = nivel >= 6 ? 34 : 26, bx = x + (w - bw) / 2, by = y + 16 + R() * Math.max(10, h * .25);
+      s += '<rect x="' + r1(bx) + '" y="' + r1(by) + '" width="' + r1(bw) + '" height="' + bh + '" rx="6" fill="rgba(8,10,30,.88)"' +
+           (nivel >= 6 ? ' stroke="' + nc + '" stroke-width="3"' : "") + '/>';
+      if (nivel >= 6) {
+        s += '<text x="' + r1(bx + bw / 2) + '" y="' + r1(by + bh / 2 + 7) + '" text-anchor="middle" font-family="Arial, sans-serif" ' +
+             'font-weight="bold" font-size="19" letter-spacing="3" fill="' + nc + '">PIXEL</text>';
+      } else {
+        s += '<rect x="' + r1(bx + 8) + '" y="' + r1(by + 8) + '" width="' + r1(bw - 16) + '" height="9" rx="4" fill="' + nc + '" opacity=".85"/>';
+      }
+    }
+    /* Puerta */
+    if (nivel >= 2) {
+      s += '<rect x="' + r1(x + w / 2 - 13) + '" y="' + r1(base - 34) + '" width="26" height="34" fill="' + shade(color, .55) + '"/>';
+      if (nivel >= 5) s += '<rect x="' + r1(x + w / 2 - 17) + '" y="' + r1(base - 40) + '" width="34" height="7" rx="3" fill="' + NEON[Math.floor(R() * NEON.length)] + '"/>';
+    }
+    return s;
+  }
+
+  function filaEdificios(R, nivel, pal, base, hMin, hMax, colores, detalle, huecoCentro) {
+    var s = "", x = -30;
+    while (x < 1630) {
+      var w = 90 + R() * (nivel === 1 ? 70 : 120);
+      var h = hMin + R() * (hMax - hMin);
+      var centro = x + w / 2;
+      if (!(huecoCentro && centro > 640 && centro < 960)) {
+        s += edificio(R, nivel, pal, x, base, w, h, colores[Math.floor(R() * colores.length)], detalle);
+      }
+      x += w + (nivel === 1 ? 26 : 8 + R() * 22);
+    }
+    return s;
+  }
+
+  function arbol(R, nivel, pal, x, base, esc) {
+    var s = "", th = 46 * esc;
+    s += '<rect x="' + r1(x - 5 * esc) + '" y="' + r1(base - th) + '" width="' + r1(10 * esc) + '" height="' + r1(th) + '" fill="' + pal.tronco + '"/>';
+    if (nivel === 1) {
+      s += '<rect x="' + r1(x - 34 * esc) + '" y="' + r1(base - th - 62 * esc) + '" width="' + r1(68 * esc) + '" height="' + r1(68 * esc) + '" fill="' + pal.arbol + '"/>';
+    } else if (nivel <= 3) {
+      s += '<circle cx="' + r1(x) + '" cy="' + r1(base - th - 34 * esc) + '" r="' + r1(40 * esc) + '" fill="' + pal.arbol + '"/>';
+      s += '<circle cx="' + r1(x - 14 * esc) + '" cy="' + r1(base - th - 48 * esc) + '" r="' + r1(15 * esc) + '" fill="' + shade(pal.arbol, 1.3) + '"/>';
+    } else {
+      var capas = nivel >= 6 ? 7 : 5;
+      for (var i = 0; i < capas; i++) {
+        var ang = (i / capas) * Math.PI * 2, rad = 30 * esc * (0.55 + R() * .5);
+        s += '<circle cx="' + r1(x + Math.cos(ang) * rad * .8) + '" cy="' + r1(base - th - 36 * esc + Math.sin(ang) * rad * .55) +
+             '" r="' + r1((26 + R() * 16) * esc) + '" fill="' + shade(pal.arbol, .85 + R() * .5) + '"/>';
+      }
+      s += '<circle cx="' + r1(x - 16 * esc) + '" cy="' + r1(base - th - 56 * esc) + '" r="' + r1(13 * esc) + '" fill="' + shade(pal.arbol, 1.45) + '" opacity=".8"/>';
+    }
+    return s;
+  }
+
+  function coche(R, nivel, x, y, esc, color, haciaDerecha) {
+    var s = "", w = 150 * esc, h = 40 * esc, dir = haciaDerecha ? 1 : -1;
+    if (nivel >= 4) s += '<ellipse cx="' + r1(x) + '" cy="' + r1(y + 4 * esc) + '" rx="' + r1(w * .55) + '" ry="' + r1(9 * esc) + '" fill="rgba(0,0,0,.35)"/>';
+    if (nivel >= 6) { /* haz de los faros */
+      s += '<polygon points="' + r1(x + dir * w * .5) + ',' + r1(y - h * .55) + ' ' + r1(x + dir * w * 1.7) + ',' + r1(y - h * .1) +
+           ' ' + r1(x + dir * w * 1.7) + ',' + r1(y + 6 * esc) + ' ' + r1(x + dir * w * .5) + ',' + r1(y - h * .25) +
+           '" fill="rgba(255,240,170,.28)"/>';
+    }
+    var carroceria = nivel === 1
+      ? '<rect x="' + r1(x - w / 2) + '" y="' + r1(y - h) + '" width="' + r1(w) + '" height="' + r1(h) + '" fill="' + color + '"/>' +
+        '<rect x="' + r1(x - w * .28) + '" y="' + r1(y - h * 1.7) + '" width="' + r1(w * .56) + '" height="' + r1(h * .75) + '" fill="' + color + '"/>'
+      : '<path d="M' + r1(x - w / 2) + ',' + r1(y) + ' L' + r1(x - w / 2) + ',' + r1(y - h * .72) +
+        ' Q' + r1(x - w / 2) + ',' + r1(y - h) + ' ' + r1(x - w * .34) + ',' + r1(y - h) +
+        ' L' + r1(x - w * .2) + ',' + r1(y - h * 1.62) + ' Q' + r1(x - w * .16) + ',' + r1(y - h * 1.82) + ' ' + r1(x - w * .02) + ',' + r1(y - h * 1.82) +
+        ' L' + r1(x + w * .22) + ',' + r1(y - h * 1.82) + ' Q' + r1(x + w * .34) + ',' + r1(y - h * 1.8) + ' ' + r1(x + w * .42) + ',' + r1(y - h) +
+        ' L' + r1(x + w / 2) + ',' + r1(y - h * .92) + ' Q' + r1(x + w / 2) + ',' + r1(y - h * .6) + ' ' + r1(x + w / 2) + ',' + r1(y) + ' Z" fill="' + color + '"/>';
+    s += carroceria;
+    if (nivel >= 2) { /* cristales */
+      s += '<path d="M' + r1(x - w * .16) + ',' + r1(y - h * 1.06) + ' L' + r1(x - w * .08) + ',' + r1(y - h * 1.66) +
+           ' L' + r1(x + w * .02) + ',' + r1(y - h * 1.66) + ' L' + r1(x + w * .02) + ',' + r1(y - h * 1.06) + ' Z" fill="#bfe9ff" opacity=".92"/>';
+      s += '<path d="M' + r1(x + w * .08) + ',' + r1(y - h * 1.06) + ' L' + r1(x + w * .08) + ',' + r1(y - h * 1.66) +
+           ' L' + r1(x + w * .2) + ',' + r1(y - h * 1.66) + ' L' + r1(x + w * .32) + ',' + r1(y - h * 1.06) + ' Z" fill="#a8dcf5" opacity=".92"/>';
+    }
+    if (nivel >= 4) { /* brillo, faro y piloto */
+      s += '<rect x="' + r1(x - w * .46) + '" y="' + r1(y - h * .95) + '" width="' + r1(w * .92) + '" height="' + r1(5 * esc) + '" rx="' + r1(2.5 * esc) + '" fill="rgba(255,255,255,.4)"/>';
+      s += '<circle cx="' + r1(x + dir * w * .47) + '" cy="' + r1(y - h * .55) + '" r="' + r1(6 * esc) + '" fill="#fff6c9"/>';
+      s += '<circle cx="' + r1(x - dir * w * .47) + '" cy="' + r1(y - h * .55) + '" r="' + r1(5 * esc) + '" fill="#ff3355"/>';
+    }
+    [-0.32, 0.32].forEach(function (f) {
+      s += '<circle cx="' + r1(x + w * f) + '" cy="' + r1(y) + '" r="' + r1(17 * esc) + '" fill="#14181f"/>';
+      if (nivel >= 3) s += '<circle cx="' + r1(x + w * f) + '" cy="' + r1(y) + '" r="' + r1(8 * esc) + '" fill="#cfd8e3"/>';
+      if (nivel >= 6) s += '<circle cx="' + r1(x + w * f) + '" cy="' + r1(y) + '" r="' + r1(3.5 * esc) + '" fill="#5a6672"/>';
+    });
+    return s;
+  }
+
+  function persona(R, x, base, esc) {
+    var colores = ["#e63946", "#2a9df4", "#ffd60a", "#7cfc00", "#ff7b00", "#f4f4f4", "#b26bff"];
+    var c = colores[Math.floor(R() * colores.length)], piel = ["#f2c49b", "#c98a5e", "#8a5a3b"][Math.floor(R() * 3)];
+    var s = '<ellipse cx="' + r1(x) + '" cy="' + r1(base + 2) + '" rx="' + r1(13 * esc) + '" ry="' + r1(3.5 * esc) + '" fill="rgba(0,0,0,.3)"/>';
+    s += '<rect x="' + r1(x - 7 * esc) + '" y="' + r1(base - 34 * esc) + '" width="' + r1(6 * esc) + '" height="' + r1(34 * esc) + '" rx="' + r1(3 * esc) + '" fill="#2b3442"/>';
+    s += '<rect x="' + r1(x + 1.5 * esc) + '" y="' + r1(base - 34 * esc) + '" width="' + r1(6 * esc) + '" height="' + r1(34 * esc) + '" rx="' + r1(3 * esc) + '" fill="#39465a"/>';
+    s += '<rect x="' + r1(x - 10 * esc) + '" y="' + r1(base - 72 * esc) + '" width="' + r1(20 * esc) + '" height="' + r1(42 * esc) + '" rx="' + r1(8 * esc) + '" fill="' + c + '"/>';
+    s += '<circle cx="' + r1(x) + '" cy="' + r1(base - 84 * esc) + '" r="' + r1(11 * esc) + '" fill="' + piel + '"/>';
+    s += '<path d="M' + r1(x - 11 * esc) + ',' + r1(base - 86 * esc) + ' A' + r1(11 * esc) + ',' + r1(11 * esc) + ' 0 0 1 ' + r1(x + 11 * esc) + ',' + r1(base - 86 * esc) + ' Z" fill="#3a2a1a"/>';
+    return s;
+  }
+
+  function farola(nivel, x, base, esc, lado) {
+    var s = "", h = 150 * esc;
+    s += '<rect x="' + r1(x - 3.5 * esc) + '" y="' + r1(base - h) + '" width="' + r1(7 * esc) + '" height="' + r1(h) + '" fill="#39465a"/>';
+    s += '<rect x="' + r1(Math.min(x, x + lado * 44 * esc)) + '" y="' + r1(base - h) + '" width="' + r1(44 * esc) + '" height="' + r1(6 * esc) + '" fill="#39465a"/>';
+    var lx = x + lado * 44 * esc, ly = base - h + 8 * esc;
+    if (nivel >= 5) s += '<circle cx="' + r1(lx) + '" cy="' + r1(ly) + '" r="' + r1(34 * esc) + '" fill="rgba(255,230,150,.30)"/>';
+    s += '<circle cx="' + r1(lx) + '" cy="' + r1(ly) + '" r="' + r1(9 * esc) + '" fill="' + (nivel >= 5 ? "#ffeeb0" : "#e8f2f8") + '"/>';
+    if (nivel >= 6) s += '<polygon points="' + r1(lx - 8 * esc) + ',' + r1(ly) + ' ' + r1(lx + 8 * esc) + ',' + r1(ly) + ' ' +
+                          r1(lx + 52 * esc) + ',' + r1(base) + ' ' + r1(lx - 52 * esc) + ',' + r1(base) + '" fill="rgba(255,235,170,.13)"/>';
+    return s;
+  }
+
+  /* ---------------- La portada de cada juego ---------------- */
+  function portada(nivel) {
+    var R = rng(1000 + nivel * 777);
+    var pal = PAL[nivel], id = "g" + nivel;
+    var s = '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Portada de Pixel City ' + nivel + '"' +
+            (nivel === 1 ? ' shape-rendering="crispEdges"' : "") + '>';
+    s += '<defs>' +
+      '<linearGradient id="' + id + 'cielo" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + pal.cieloA + '"/><stop offset="1" stop-color="' + pal.cieloB + '"/></linearGradient>' +
+      '<radialGradient id="' + id + 'halo"><stop offset="0" stop-color="' + pal.astro + '" stop-opacity=".85"/>' +
+        '<stop offset="1" stop-color="' + pal.astro + '" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + id + 'calle" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + shade(pal.carretera, 1.25) + '"/><stop offset="1" stop-color="' + shade(pal.carretera, .7) + '"/></linearGradient>' +
+      '<radialGradient id="' + id + 'vin" cx=".5" cy=".45" r=".85"><stop offset=".62" stop-color="#000" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>' +
+      '</defs>';
+
+    /* Cielo */
+    s += '<rect width="1600" height="900" fill="' + (nivel === 1 ? pal.cieloA : "url(#" + id + "cielo)") + '"/>';
+    if (nivel >= 6) { /* estrellas */
+      var nEst = nivel === 7 ? 190 : 110;
+      for (var e = 0; e < nEst; e++) {
+        s += '<circle cx="' + r1(R() * 1600) + '" cy="' + r1(R() * 470) + '" r="' + r1(.8 + R() * (nivel === 7 ? 2.1 : 1.5)) +
+             '" fill="#fff" opacity="' + r1(.35 + R() * .65) + '"/>';
+      }
+    }
+    if (nivel === 7) { /* aurora */
+      s += '<path d="M-50,240 C300,90 620,300 950,150 C1220,30 1450,180 1680,90 L1680,0 L-50,0 Z" fill="rgba(0,255,190,.13)"/>';
+      s += '<path d="M-50,310 C340,170 700,360 1040,220 C1300,110 1500,240 1680,170 L1680,60 C1400,150 1150,40 880,150 C560,280 260,140 -50,230 Z" fill="rgba(140,90,255,.14)"/>';
+    }
+    /* Sol o luna */
+    if (nivel === 1) {
+      s += '<rect x="' + (pal.astroX - pal.astroR) + '" y="' + (pal.astroY - pal.astroR) + '" width="' + pal.astroR * 2 + '" height="' + pal.astroR * 2 + '" fill="' + pal.astro + '"/>';
+    } else {
+      if (nivel >= 3) s += '<circle cx="' + pal.astroX + '" cy="' + pal.astroY + '" r="' + pal.astroR * (nivel >= 6 ? 3.4 : 2.6) + '" fill="url(#' + id + 'halo)"/>';
+      s += '<circle cx="' + pal.astroX + '" cy="' + pal.astroY + '" r="' + pal.astroR + '" fill="' + pal.astro + '"/>';
+      if (pal.luna) {
+        s += '<circle cx="' + (pal.astroX - 14) + '" cy="' + (pal.astroY - 8) + '" r="9" fill="rgba(160,170,210,.5)"/>';
+        s += '<circle cx="' + (pal.astroX + 16) + '" cy="' + (pal.astroY + 14) + '" r="6.5" fill="rgba(160,170,210,.45)"/>';
+        s += '<circle cx="' + (pal.astroX + 6) + '" cy="' + (pal.astroY - 22) + '" r="5" fill="rgba(160,170,210,.4)"/>';
+      }
+    }
+    /* Nubes */
+    var nNubes = nivel === 1 ? 3 : 4 + nivel;
+    for (var c = 0; c < nNubes; c++) {
+      var cx = 90 + R() * 1420, cy = 60 + R() * 210, esc = .7 + R() * 1.1;
+      var nubeColor = nivel >= 6 ? "rgba(190,180,255,.20)" : nivel === 5 ? "rgba(255,190,160,.75)" : "rgba(255,255,255,.92)";
+      if (nivel === 1) {
+        s += '<rect x="' + r1(cx - 80 * esc) + '" y="' + r1(cy) + '" width="' + r1(160 * esc) + '" height="' + r1(38 * esc) + '" fill="#fff"/>';
+        s += '<rect x="' + r1(cx - 45 * esc) + '" y="' + r1(cy - 34 * esc) + '" width="' + r1(95 * esc) + '" height="' + r1(38 * esc) + '" fill="#fff"/>';
+      } else {
+        s += '<g fill="' + nubeColor + '">' +
+          '<ellipse cx="' + r1(cx) + '" cy="' + r1(cy) + '" rx="' + r1(88 * esc) + '" ry="' + r1(27 * esc) + '"/>' +
+          '<ellipse cx="' + r1(cx - 42 * esc) + '" cy="' + r1(cy - 16 * esc) + '" rx="' + r1(50 * esc) + '" ry="' + r1(24 * esc) + '"/>' +
+          '<ellipse cx="' + r1(cx + 44 * esc) + '" cy="' + r1(cy - 12 * esc) + '" rx="' + r1(56 * esc) + '" ry="' + r1(22 * esc) + '"/></g>';
+        if (nivel >= 4) s += '<ellipse cx="' + r1(cx) + '" cy="' + r1(cy + 16 * esc) + '" rx="' + r1(80 * esc) + '" ry="' + r1(15 * esc) + '" fill="rgba(90,110,160,.20)"/>';
+      }
+    }
+    /* Pájaros */
+    if (nivel >= 3 && nivel <= 5) {
+      for (var p = 0; p < 3 + nivel; p++) {
+        var px = 150 + R() * 1100, py = 90 + R() * 180, pe = 9 + R() * 8;
+        s += '<path d="M' + r1(px - pe) + ',' + r1(py) + ' Q' + r1(px - pe / 2) + ',' + r1(py - pe * .7) + ' ' + r1(px) + ',' + r1(py) +
+             ' Q' + r1(px + pe / 2) + ',' + r1(py - pe * .7) + ' ' + r1(px + pe) + ',' + r1(py) +
+             '" fill="none" stroke="rgba(20,40,70,.75)" stroke-width="3" stroke-linecap="round"/>';
+      }
+    }
+    /* Montañas */
+    if (nivel >= 2) {
+      var picos = "", mx = -80;
+      while (mx < 1700) {
+        var mw = 260 + R() * 300, mh = 170 + R() * (nivel >= 5 ? 230 : 170);
+        picos += '<polygon points="' + r1(mx) + ',660 ' + r1(mx + mw / 2) + ',' + r1(660 - mh) + ' ' + r1(mx + mw) + ',660" fill="' + pal.montana + '" opacity=".85"/>';
+        if (pal.nieve) {
+          var sw = mw * .16, sh = mh * .2;
+          picos += '<polygon points="' + r1(mx + mw / 2 - sw) + ',' + r1(660 - mh + sh) + ' ' + r1(mx + mw / 2) + ',' + r1(660 - mh) +
+                   ' ' + r1(mx + mw / 2 + sw) + ',' + r1(660 - mh + sh) + ' ' + r1(mx + mw / 2 + sw * .4) + ',' + r1(660 - mh + sh * .72) +
+                   ' ' + r1(mx + mw / 2) + ',' + r1(660 - mh + sh * 1.05) + ' ' + r1(mx + mw / 2 - sw * .45) + ',' + r1(660 - mh + sh * .7) +
+                   '" fill="rgba(255,255,255,.92)"/>';
+        }
+        mx += mw * .72;
+      }
+      s += picos;
+    }
+    /* Ciudad lejana y media */
+    s += filaEdificios(R, nivel, pal, 662, nivel === 1 ? 130 : 170, nivel === 1 ? 260 : 400, [pal.lejos], nivel === 1 ? 0 : .45, false);
+    s += filaEdificios(R, nivel, pal, 668, nivel === 1 ? 110 : 150, nivel === 1 ? 240 : 360, pal.medio, nivel === 1 ? .5 : .8, nivel >= 2);
+    /* Grúa de obra */
+    if (nivel >= 4) {
+      var gx = nivel >= 6 ? 300 : 1240;
+      s += '<g stroke="' + (nivel >= 6 ? "#ffd60a" : "#e8a33d") + '" stroke-width="7" stroke-linecap="round">' +
+        '<line x1="' + gx + '" y1="668" x2="' + gx + '" y2="300"/>' +
+        '<line x1="' + (gx - 120) + '" y1="300" x2="' + (gx + 230) + '" y2="300"/>' +
+        '<line x1="' + gx + '" y1="262" x2="' + (gx + 230) + '" y2="300"/>' +
+        '<line x1="' + gx + '" y1="262" x2="' + (gx - 120) + '" y2="300"/></g>' +
+        '<line x1="' + (gx + 185) + '" y1="300" x2="' + (gx + 185) + '" y2="430" stroke="#39465a" stroke-width="4"/>' +
+        '<rect x="' + (gx + 150) + '" y="430" width="70" height="26" fill="#8a97a5"/>';
+      if (nivel >= 6) s += '<circle cx="' + gx + '" cy="256" r="7" fill="#ff3355"/>';
+    }
+    /* Suelo, aceras y avenida en perspectiva */
+    s += '<rect x="0" y="660" width="1600" height="240" fill="' + pal.hierba + '"/>';
+    s += '<polygon points="0,900 470,664 1130,664 1600,900" fill="' + pal.acera + '"/>';
+    s += '<polygon points="215,900 585,664 1015,664 1385,900" fill="' + (nivel === 1 ? pal.carretera : "url(#" + id + "calle)") + '"/>';
+    if (nivel >= 3) { /* bordillos */
+      s += '<polygon points="205,900 580,664 592,664 235,900" fill="' + shade(pal.acera, .78) + '"/>';
+      s += '<polygon points="1365,900 1008,664 1020,664 1395,900" fill="' + shade(pal.acera, .78) + '"/>';
+    }
+    /* Líneas de la carretera */
+    var lineas = nivel === 1 ? 3 : 6;
+    for (var l = 0; l < lineas; l++) {
+      var t0 = l / lineas, t1 = t0 + .45 / lineas;
+      var y0 = 664 + Math.pow(t0, 1.6) * 236, y1 = 664 + Math.pow(t1, 1.6) * 236;
+      var w0 = 3 + t0 * 13, w1 = 3 + t1 * 13;
+      s += '<polygon points="' + r1(800 - w0 / 2) + ',' + r1(y0) + ' ' + r1(800 + w0 / 2) + ',' + r1(y0) + ' ' +
+           r1(800 + w1 / 2) + ',' + r1(y1) + ' ' + r1(800 - w1 / 2) + ',' + r1(y1) + '" fill="' + (nivel >= 6 ? "#ffeeb0" : "#ffffff") + '" opacity=".9"/>';
+    }
+    if (nivel >= 3) { /* paso de cebra */
+      for (var z = 0; z < 7; z++) {
+        var zx = 330 + z * 135;
+        s += '<polygon points="' + zx + ',900 ' + (zx + 78) + ',900 ' + (zx + 62) + ',838 ' + (zx + 6) + ',838" fill="rgba(255,255,255,.82)"/>';
+      }
+    }
+    if (nivel >= 5) { /* reflejos en el asfalto */
+      for (var rf = 0; rf < (nivel === 7 ? 26 : 15); rf++) {
+        var ry = 700 + R() * 190, rx = 800 + (R() - .5) * (300 + (ry - 664) * 2.4);
+        s += '<rect x="' + r1(rx) + '" y="' + r1(ry) + '" width="' + r1(26 + R() * 90) + '" height="' + r1(3 + R() * 5) +
+             '" rx="3" fill="' + NEON[Math.floor(R() * NEON.length)] + '" opacity="' + r1(.14 + R() * .3) + '"/>';
+      }
+    }
+    /* Edificios delanteros a los lados de la avenida */
+    var frenteIzq = [[-20, 210, 470], [205, 175, 360], [392, 150, 285]];
+    var frenteDer = [[1410, 215, 500], [1225, 178, 385], [1058, 152, 300]];
+    var nFrente = nivel === 1 ? 2 : 3;
+    var i2;
+    for (i2 = 0; i2 < nFrente; i2++) {
+      s += edificio(R, nivel, pal, frenteIzq[i2][0], 700 + i2 * 26, frenteIzq[i2][1], frenteIzq[i2][2] * (nivel === 1 ? .8 : 1),
+                    pal.frente[Math.floor(R() * pal.frente.length)], 1);
+      s += edificio(R, nivel, pal, frenteDer[i2][0], 700 + i2 * 26, frenteDer[i2][1], frenteDer[i2][2] * (nivel === 1 ? .8 : 1),
+                    pal.frente[Math.floor(R() * pal.frente.length)], 1);
+    }
+    /* Árboles y farolas de la avenida */
+    var posiciones = [[452, 700, .55], [372, 762, .8], [262, 852, 1.15], [1148, 700, .55], [1228, 762, .8], [1338, 852, 1.15]];
+    var nArb = nivel === 1 ? 4 : 6;
+    for (i2 = 0; i2 < nArb; i2++) {
+      var pa = posiciones[i2];
+      if (nivel >= 3 && i2 % 2 === 0) s += farola(nivel, pa[0] + (pa[0] < 800 ? 46 : -46), pa[1], pa[2], pa[0] < 800 ? 1 : -1);
+      s += arbol(R, nivel, pal, pa[0], pa[1], pa[2]);
+    }
+    /* Coches en la avenida */
+    var cochesPos = [[688, 706, .42, true], [918, 724, .5, false], [640, 792, .78, true], [972, 818, .92, false], [560, 884, 1.12, true]];
+    var nCoches = nivel === 1 ? 2 : nivel === 2 ? 3 : nivel === 3 ? 4 : 5;
+    for (i2 = 0; i2 < nCoches; i2++) {
+      var pc = cochesPos[i2];
+      s += coche(R, nivel, pc[0], pc[1], pc[2], COCHES[Math.floor(R() * COCHES.length)], pc[3]);
+    }
+    /* Gente paseando */
+    if (nivel >= 4) {
+      var gente = [[420, 740, .62], [330, 822, .9], [1185, 748, .66], [1272, 830, .95], [486, 700, .5], [1118, 706, .52]];
+      var nGente = nivel === 4 ? 3 : nivel === 5 ? 4 : 6;
+      for (i2 = 0; i2 < nGente; i2++) s += persona(R, gente[i2][0], gente[i2][1], gente[i2][2]);
+    }
+    /* Helicóptero / avión */
+    if (nivel >= 5) {
+      var hx = nivel === 7 ? 330 : 420, hy = 190;
+      s += '<g fill="rgba(10,16,34,.92)"><ellipse cx="' + hx + '" cy="' + hy + '" rx="46" ry="17"/>' +
+        '<polygon points="' + (hx + 40) + ',' + hy + ' ' + (hx + 105) + ',' + (hy - 12) + ' ' + (hx + 105) + ',' + (hy + 4) + ' ' + (hx + 40) + ',' + (hy + 8) + '"/>' +
+        '<rect x="' + (hx - 78) + '" y="' + (hy - 30) + '" width="156" height="6" rx="3"/>' +
+        '<rect x="' + (hx - 4) + '" y="' + (hy - 26) + '" width="8" height="12"/></g>' +
+        '<circle cx="' + (hx - 30) + '" cy="' + (hy - 2) + '" r="5" fill="#ff3355"/>';
+      if (nivel === 7) s += '<polygon points="' + (hx - 20) + ',' + (hy + 14) + ' ' + (hx + 16) + ',' + (hy + 14) + ' ' +
+                             (hx + 90) + ',700 ' + (hx - 120) + ',700" fill="rgba(255,246,200,.14)"/>';
+    }
+    /* Acabados según calidad */
+    if (nivel === 1) { /* píxeles grandes de adorno retro */
+      for (var px2 = 0; px2 < 26; px2++) {
+        s += '<rect x="' + Math.floor(R() * 40) * 40 + '" y="' + Math.floor(R() * 12) * 40 + '" width="40" height="40" fill="rgba(255,255,255,.14)"/>';
+      }
+    }
+    if (nivel >= 6) s += '<rect width="1600" height="900" fill="url(#' + id + 'vin)"/>';
+    if (nivel === 7) { /* destellos finales */
+      for (var d = 0; d < 14; d++) {
+        var ddx = 80 + R() * 1440, ddy = 120 + R() * 560, dr = 6 + R() * 13;
+        s += '<path d="M' + r1(ddx) + ',' + r1(ddy - dr) + ' L' + r1(ddx + dr * .28) + ',' + r1(ddy - dr * .28) + ' L' + r1(ddx + dr) + ',' + r1(ddy) +
+             ' L' + r1(ddx + dr * .28) + ',' + r1(ddy + dr * .28) + ' L' + r1(ddx) + ',' + r1(ddy + dr) + ' L' + r1(ddx - dr * .28) + ',' + r1(ddy + dr * .28) +
+             ' L' + r1(ddx - dr) + ',' + r1(ddy) + ' L' + r1(ddx - dr * .28) + ',' + r1(ddy - dr * .28) + ' Z" fill="rgba(255,255,255,.85)"/>';
+      }
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  /* ---------------- Construir el carrusel ---------------- */
+  var track = document.getElementById("track");
+  var picker = document.getElementById("picker");
+  var titulo = document.getElementById("gameTitle");
+  var frase = document.getElementById("gameTagline");
+  var calidadNombre = document.getElementById("qualityName");
+  var calidadMedidor = document.getElementById("qualityMeter");
+  var contador = document.getElementById("counter");
+  var playBtn = document.getElementById("playBtn");
+
+  GAMES.forEach(function (g) {
+    var a = document.createElement("a");
+    a.className = "slide";
+    a.href = conUser("pixel" + g.n + ".html");
+    a.setAttribute("aria-label", "Jugar a Pixel City " + g.n);
+    a.innerHTML = portada(g.n);
+    track.appendChild(a);
+
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pick";
+    b.setAttribute("aria-label", "Ver Pixel City " + g.n);
+    var barras = "";
+    for (var i = 1; i <= 7; i++) {
+      barras += '<i class="' + (i <= g.n ? "on" : "") + '" style="height:' + (3 + i) + 'px"></i>';
+    }
+    b.innerHTML = g.n + '<span class="bars">' + barras + "</span>";
+    b.addEventListener("click", function () { ir(g.n - 1); });
+    picker.appendChild(b);
+  });
+
+  var actual = 0;
+  function ir(indice) {
+    actual = (indice + GAMES.length) % GAMES.length;
+    var g = GAMES[actual];
+    track.style.transform = "translateX(-" + actual * 100 + "%)";
+    titulo.innerHTML = 'Pixel City <span class="num">' + g.n + "</span>";
+    frase.textContent = g.frase;
+    calidadNombre.textContent = g.calidad;
+    var barras = "";
+    for (var i = 1; i <= 7; i++) barras += '<i class="' + (i <= g.n ? "on" : "") + '"></i>';
+    calidadMedidor.innerHTML = barras;
+    contador.textContent = g.n + " / 7";
+    playBtn.href = conUser("pixel" + g.n + ".html");
+    playBtn.setAttribute("aria-label", "Jugar ahora a Pixel City " + g.n);
+    Array.prototype.forEach.call(picker.children, function (b, i) {
+      b.classList.toggle("active", i === actual);
+      b.setAttribute("aria-current", i === actual ? "true" : "false");
+    });
+    Array.prototype.forEach.call(track.children, function (a, i) {
+      a.tabIndex = i === actual ? 0 : -1;
+      a.setAttribute("aria-hidden", i === actual ? "false" : "true");
+    });
+  }
+
+  document.getElementById("prevBtn").addEventListener("click", function () { ir(actual - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function () { ir(actual + 1); });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowLeft") ir(actual - 1);
+    else if (ev.key === "ArrowRight") ir(actual + 1);
+  });
+
+  /* Deslizar con el dedo sobre la imagen */
+  var stage = document.getElementById("stage"), toqueX = null;
+  stage.addEventListener("touchstart", function (ev) { toqueX = ev.changedTouches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (ev) {
+    if (toqueX === null) return;
+    var dx = ev.changedTouches[0].clientX - toqueX;
+    toqueX = null;
+    if (Math.abs(dx) > 48) ir(actual + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  ir(0);
+})();
+</script>
+</body>
+</html>
