@@ -905,6 +905,29 @@
     }
     asegurarPerfilUsuario(usuarioActivo);
 
+    // Migración única del saldo antiguo guardado en pixel_saldo.
+    // La página de códigos suma directamente en coins/monedas y marca
+    // esta misma bandera al canjear, así el importe no se duplica.
+    function migrarSaldoAntiguoUnaVez() {
+      try {
+        var claveMigrado = 'pixel_saldo_migrado_' + usuarioActivo;
+        if (localStorage.getItem(claveMigrado)) return;
+        var saldoAntiguo = Number(localStorage.getItem('pixel_saldo'));
+        if (!isFinite(saldoAntiguo) || saldoAntiguo <= 0) return;
+        var usuarios = obtenerUsuarios();
+        if (!usuarios[usuarioActivo]) return;
+        var u = usuarios[usuarioActivo];
+        var saldoActual = typeof u.coins === 'number' ? u.coins
+          : (typeof u.monedas === 'number' ? u.monedas : COINS_INICIALES_NUEVO_USUARIO);
+        u.coins = saldoActual + saldoAntiguo;
+        u.monedas = u.coins;
+        u.ultimoGuardado = Date.now();
+        guardarUsuarios(usuarios);
+        localStorage.setItem(claveMigrado, '1');
+      } catch (e) {}
+    }
+    migrarSaldoAntiguoUnaVez();
+
     function guardarEstadoActualUsuario() {
       if (!usuarioActivo) return;
       var usuarios = obtenerUsuarios();
@@ -961,6 +984,7 @@
     }
 
     function actualizarHUDUsuario() {
+      migrarSaldoAntiguoUnaVez();
       var u = obtenerUsuarios()[usuarioActivo] || {};
       var esInfinito = esSaldoInfinito(u);
       var saldo = typeof u.coins === 'number' ? u.coins
@@ -981,6 +1005,10 @@
     actualizarHUDUsuario();
     window.addEventListener('storage', actualizarHUDUsuario);
     window.addEventListener('focus', actualizarHUDUsuario);
+    window.addEventListener('pageshow', actualizarHUDUsuario);
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) actualizarHUDUsuario();
+    });
 
     function abrirPaginaIA() {
       guardarEstadoActualUsuario();
