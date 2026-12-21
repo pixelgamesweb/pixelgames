@@ -165,30 +165,6 @@
   .mensaje.info{ background:rgba(30,27,75,.9); border:2px solid var(--cyan); color:#cffafe; }
   .terminal .ayuda{ color:var(--muted); font-weight:600; font-size:16px; margin:14px 2px 0; }
 
-  /* ---------- Código de los sábados (ayudantes) ---------- */
-  .sabado{
-    margin-top:20px; display:flex; gap:18px; align-items:center; flex-wrap:wrap;
-    border-radius:20px; padding:20px 22px;
-    background:linear-gradient(135deg, rgba(45,21,96,.92), rgba(24,10,51,.92));
-    border:2px dashed var(--line);
-  }
-  .sabado.abierto{ border:2px solid var(--gold); box-shadow:0 0 26px rgba(251,191,36,.3); }
-  .sabado .icono-caja{
-    width:58px; height:58px; flex:none; display:grid; place-items:center; border-radius:16px;
-    background:rgba(18,8,38,.7); border:2px solid var(--line); color:var(--neon);
-  }
-  .sabado.abierto .icono-caja{ border-color:var(--gold); color:var(--gold); }
-  .sabado .icono-caja svg{ width:30px; height:30px; }
-  .sabado .texto{ flex:1 1 300px; }
-  .sabado h2{ font-family:"Press Start 2P",monospace; font-size:13.5px; line-height:1.55; margin:0 0 7px; color:var(--magenta); }
-  .sabado p{ margin:0; font-size:17.5px; font-weight:600; color:var(--muted); }
-  .sabado p b{ color:#fde68a; }
-  .estado-sabado{
-    flex:0 1 auto; max-width:100%; padding:10px 16px; border-radius:999px;
-    font-weight:700; font-size:16.5px; text-align:center; overflow-wrap:anywhere;
-    background:rgba(18,8,38,.7); border:2px solid var(--line); color:var(--muted);
-  }
-  .sabado.abierto .estado-sabado{ border-color:var(--gold); color:#fde68a; }
 
   footer{ margin-top:30px; text-align:center; color:#8b7bb8; font-weight:600; font-size:15.5px; }
   #confeti{ position:fixed; inset:0; pointer-events:none; z-index:50; }
@@ -255,21 +231,10 @@
         </form>
         <div class="mensaje" id="mensaje" role="status" aria-live="polite"></div>
       </div>
-      <p class="ayuda">Aquí se canjean todos los códigos de Pixel Games: el que compres con Stripe y los códigos especiales. Sin importar mayúsculas ni espacios.</p>
+      <p class="ayuda">Escribe el código que recibas al comprar y pulsa Canjear. Sin importar mayúsculas ni espacios.</p>
     </section>
   </div>
 
-  <!-- Código de los sábados para los ayudantes (el código no se muestra) -->
-  <section class="sabado" id="caja-sabado" aria-labelledby="titulo-sabado">
-    <div class="icono-caja" id="icono-sabado">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-    </div>
-    <div class="texto">
-      <h2 id="titulo-sabado">CÓDIGO DE LOS SÁBADOS</h2>
-      <p>Solo para los <b>ayudantes de Pixel Games</b>. Si tienes el código secreto, canjéalo en la terminal cualquier sábado y te llevas <b>25.000 Pixelmonedas</b>. Una vez cada sábado.</p>
-    </div>
-    <span class="estado-sabado" id="estado-sabado">Comprobando el día…</span>
-  </section>
 
   <footer>Pixel Games · Las Pixelmonedas canjeadas se guardan en tu cuenta y aparecen en el menú de juegos.</footer>
 </div>
@@ -501,25 +466,6 @@ var HUELLA_CODIGO_SABADO = "b4fa1b35d2b525ecf0e29adcdc0eff390ade718a94be18527c38
     return fecha.getFullYear() + "-" + mes + "-" + dia;
   }
 
-  function pintarSabado() {
-    var ahora = new Date();
-    var caja = $("caja-sabado");
-    var estado = $("estado-sabado");
-    if (ahora.getDay() === 6) {
-      caja.classList.add("abierto");
-      $("icono-sabado").innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.8-1.2"/></svg>';
-      estado.textContent = "¡Hoy es sábado! Código abierto hasta las 23:59";
-    } else {
-      caja.classList.remove("abierto");
-      var dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-      var faltan = (6 - ahora.getDay() + 7) % 7;
-      estado.textContent = "Bloqueado · hoy es " + dias[ahora.getDay()] +
-        " · se abre el sábado" + (faltan === 1 ? " (mañana)" : " (en " + faltan + " días)");
-    }
-  }
-  pintarSabado();
-  setInterval(pintarSabado, 60000);
 
   /* ---------- Confeti al canjear bien ---------- */
   function confeti() {
