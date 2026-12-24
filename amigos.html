@@ -3,7 +3,9 @@
      SALA DE FIESTAS PIXEL 3D · Pixel Games
      Archivo para guardar en GitHub como:  amigos.html
      Sala 3D online con Firebase: chat, jugadores reales y amigos
-     (botón «➕ Añadir amigo» + panel «👥 Amigos»).
+     (botón «➕ Añadir amigo» + panel «👥 Amigos») y Zona VIP 👑
+     (objetos de 1.000 monedas: gigante, mini, aura de fuego,
+     baile especial y corona dorada, botón «👑 VIP»).
      ================================================================ -->
 <html lang="es">
 <head>
@@ -87,6 +89,11 @@
   .hudBtn:active { transform: scale(.95); }
   #foodBtn { border-color: #7dff9a; }
   #shopBtn { border-color: #ffd84d; }
+  #vipBtn {
+    border-color: #ffd84d; color: #3a2400;
+    background: linear-gradient(180deg, #ffe066, #ffb703);
+    box-shadow: 0 4px 0 #9a6a00, 0 6px 16px rgba(0,0,0,.45);
+  }
 
   /* Botones de amigos (bajo las monedas, bien visibles) */
   .hudTopLeft { max-width: calc(100% - 16px); }
@@ -159,6 +166,8 @@
     box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden;
   }
   #friendsPanel { border-color: #39e6ff; width: min(380px, calc(100% - 20px)); }
+  #panel.vipPanel { border-color: #ffd84d; }
+  #panel.vipPanel .panelHead { background: linear-gradient(90deg, #4d3200, #7a4d00); }
   #panel[hidden], #friendsPanel[hidden] { display: none; }
   .panelHead { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px;
     background: linear-gradient(90deg, #2b0f4d, #4d0f38); border-bottom: 2px solid rgba(255,255,255,.16); }
@@ -313,7 +322,8 @@
     #coinPill { font-size: 16px; padding: 5px 12px 5px 8px; }
     #coinPill small { display: none; }
     #zoneLabel { font-size: 11.5px; padding: 3px 9px; }
-    .hudBtn { padding: 8px 10px; font-size: 13.5px; }
+    .hudBtn { padding: 8px 9px; font-size: 13.5px; }
+    .hudTopRight .hudLabelFood { display: none; }
     .friendBtns { gap: 6px; }
     #panel { top: 56px; right: 8px; left: 8px; width: auto; max-height: calc(100% - 68px); }
     #friendsPanel { top: 128px; right: 8px; left: 8px; width: auto; max-height: calc(100% - 140px); }
@@ -358,8 +368,9 @@
       </div>
     </div>
     <div class="hudTopRight">
-      <button class="hudBtn" id="foodBtn" type="button">🍕 Comida gratis</button>
+      <button class="hudBtn" id="foodBtn" type="button">🍕 <span class="hudLabelFood">Comida gratis</span></button>
       <button class="hudBtn" id="shopBtn" type="button">🛒 Tienda</button>
+      <button class="hudBtn" id="vipBtn" type="button">👑 VIP</button>
     </div>
 
     <div id="toast" role="status"></div>
@@ -458,9 +469,12 @@
    (archivo en GitHub: amigos.html)
    Sala 3D enorme con cámara 360°, pista de baile, escenario con DJ
    Pixel Dog, puesto de comida GRATIS, tienda de fiesta con monedas
-   (empiezas con 500), consolas raras de broma, chat ONLINE con
-   Firebase, amigos online (solicitudes en sala_fiestas_amigos,
-   botón «➕ Añadir amigo» y panel «👥 Amigos») y música WebAudio.
+   (empiezas con 500), consolas raras de broma, Zona VIP 👑 (objetos
+   de 1.000 monedas: gigante, mini, aura de fuego, baile especial y
+   corona dorada; se compran una vez, se activan/desactivan y se
+   comparten en la presencia online), chat ONLINE con Firebase,
+   amigos online (solicitudes en sala_fiestas_amigos, botón
+   «➕ Añadir amigo» y panel «👥 Amigos») y música WebAudio.
    ===================================================================== */
 
 /* =====================================================================
@@ -473,7 +487,8 @@
    Colecciones que usa esta sala:
    · sala_fiestas_players  → un documento por pestaña (presencia):
        uid, sesion, nombre, color, x, z, rotacion, bailando, moviendose,
-       gorro, gafas, emoticono, emoticonoEn, ultimaVez (serverTimestamp)
+       gorro, gafas, vip (objetos VIP activos, p. ej. "gigante,fuego"),
+       emoticono, emoticonoEn, ultimaVez (serverTimestamp)
    · sala_fiestas_chat     → mensajes: uid, sesion, nombre, color,
        texto (máx. 120 caracteres), hora (serverTimestamp)
    · sala_fiestas_amigos   → amistades y solicitudes, un documento
@@ -503,7 +518,7 @@
      match /sala_fiestas_players/{sesion} {
        allow read: if request.auth != null;
        allow create, update: if request.auth != null
-         && request.resource.data.keys().hasOnly(['uid','sesion','nombre','color','x','z','rotacion','bailando','moviendose','gorro','gafas','emoticono','emoticonoEn','ultimaVez'])
+         && request.resource.data.keys().hasOnly(['uid','sesion','nombre','color','x','z','rotacion','bailando','moviendose','gorro','gafas','vip','emoticono','emoticonoEn','ultimaVez'])
          && request.resource.data.uid == request.auth.uid
          && request.resource.data.sesion == sesion
          && request.resource.data.nombre is string
@@ -523,6 +538,8 @@
              || (request.resource.data.gorro is string && request.resource.data.gorro.size() <= 30))
          && (request.resource.data.gafas == null
              || (request.resource.data.gafas is string && request.resource.data.gafas.size() <= 30))
+         && (!('vip' in request.resource.data)
+             || (request.resource.data.vip is string && request.resource.data.vip.size() <= 40))
          && request.resource.data.emoticono is string
          && request.resource.data.emoticono.size() <= 8
          && request.resource.data.emoticonoEn is number
@@ -664,6 +681,7 @@ const Online = {
   online: false, failed: false, failReason: "",
   writeFailed: false, chatFailed: false, chatReady: false,
   remoteCount: 0, db: null, uid: null,
+  vipSupported: true, vipNoticeShown: false,
   sessionId: "sala_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10),
   emote: "", emoteAt: 0,
   lastSent: "", lastSentAt: 0, lastMenuAt: 0, lastChatSentAt: 0,
@@ -723,7 +741,7 @@ const Online = {
   /* Mi presencia: se publica como mucho cada ~200 ms si algo cambia,
      y un latido cada 5 s para que nadie me dé por desconectado. */
   presenceData() {
-    return {
+    const data = {
       uid: this.uid, sesion: this.sessionId,
       nombre: String(player.name || "Invitado").slice(0, 20),
       color: safeColor(player.color, "#ff2e88"),
@@ -735,6 +753,12 @@ const Online = {
       emoticono: this.emote, emoticonoEn: this.emoteAt,
       ultimaVez: firebase.firestore.FieldValue.serverTimestamp()
     };
+    /* Objetos VIP activos, para que tus amigos te vean gigante, mini,
+       con fuego, con la corona o con el baile especial. Si las reglas
+       de Firestore aún son las antiguas y deniegan el campo nuevo, se
+       reintenta sin él (ver sendPresence) y la sala sigue online. */
+    if (this.vipSupported) data.vip = vipPresenceString();
+    return data;
   },
   sendPresence(force) {
     if (!this.db || !this.uid) return;
@@ -751,6 +775,22 @@ const Online = {
         if (self.writeFailed) { self.writeFailed = false; refreshOnlineUI(); }
       })
       .catch(function (err) {
+        /* Reglas antiguas sin el campo «vip»: se publica sin él para
+           no perder el online, y se avisa una sola vez en el chat. */
+        if (self.vipSupported && data.vip !== undefined && err &&
+            (err.code === "permission-denied" || /permission/i.test(String(err.message || err)))) {
+          self.vipSupported = false;
+          self.lastSent = "";
+          console.warn("Sala de Fiestas: las reglas de Firestore aún no aceptan el campo vip; se publica sin él", err);
+          if (vipPresenceString() && !self.vipNoticeShown) {
+            self.vipNoticeShown = true;
+            try {
+              addChat("", "👑 Tu VIP se ve en tu pantalla, pero para que lo vean tus amigos hay que actualizar las reglas de Firebase de la sala (están comentadas en el código).", null, true);
+            } catch (e) { /* el chat aún no existe */ }
+          }
+          self.sendPresence(true);
+          return;
+        }
         console.warn("Sala de Fiestas: no se pudo publicar la presencia", err);
         if (!self.online) self.fail(err);
         else if (!self.writeFailed) { self.writeFailed = true; refreshOnlineUI(); }
@@ -821,6 +861,7 @@ const Online = {
     const tz = Math.max(-21.5, Math.min(21.5, Number(d.z) || 0));
     const gorro = (d.gorro && ITEM_BY_ID[d.gorro] && ITEM_BY_ID[d.gorro].slot === "head") ? d.gorro : null;
     const gafas = (d.gafas && ITEM_BY_ID[d.gafas] && ITEM_BY_ID[d.gafas].slot === "glasses") ? d.gafas : null;
+    const vip = parseVip(d.vip);
     let a = remotePlayers[id];
     if (!a) {
       let hash = 0;
@@ -832,7 +873,7 @@ const Online = {
         heading: Number(d.rotacion) || 0, theading: Number(d.rotacion) || 0,
         dancing: !!d.bailando, moving: false, movingRemote: !!d.moviendose,
         walkPhase: Math.random() * 6, bubble: "", bubbleUntil: 0,
-        hat: undefined, glasses: undefined, emoteAt: Number(d.emoticonoEn) || 0,
+        hat: gorro, glasses: gafas, vip: vip, emoteAt: Number(d.emoticonoEn) || 0,
         lastSeenMs: ultima, group: null, parts: null
       };
       remotePlayers[id] = a;
@@ -854,9 +895,17 @@ const Online = {
       fresh.position.copy(old.position);
       a.group.remove(old); a.group.add(fresh);
       a.parts.nameSprite = fresh;
+      applyVipVisuals(a);   // que el nombre no se haga gigante ni mini
     }
-    if (a.hat !== gorro) { a.hat = gorro; setSlotMesh(a.parts.hatSlot, gorro); }
-    if (a.glasses !== gafas) { a.glasses = gafas; setSlotMesh(a.parts.glassesSlot, gafas); }
+    if (a.hat !== gorro || a.glasses !== gafas) {
+      a.hat = gorro; a.glasses = gafas;
+      applyVipVisuals(a);
+    }
+    if (JSON.stringify(a.vip) !== JSON.stringify(vip)) {
+      a.vip = vip;
+      applyVipVisuals(a);
+      burst(a.x, 3.2 * (a.vipScale || 1), a.z, vip.crown ? "👑" : "✨", 3);
+    }
     a.tx = tx; a.tz = tz;
     a.theading = Number(d.rotacion) || 0;
     a.dancing = !!d.bailando;
@@ -1014,8 +1063,41 @@ const ITEMS = [
 const ITEM_BY_ID = {};
 ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
 
+/* ---------------- Zona VIP 👑 ----------------
+   Objetos VIP de 1.000 monedas cada uno: se compran una vez, quedan
+   guardados y se pueden activar y desactivar cuando quieras.
+   Gigante y mini no pueden estar a la vez; los demás se combinan. */
+const VIP_PRICE = 1000;
+const VIP_ITEMS = [
+  { id:"gigante",   name:"Hacerse GIGANTE",     emoji:"🦖", price:VIP_PRICE, desc:"Creces un montón y se te ve desde toda la sala. ¡Impresionante!" },
+  { id:"mini",      name:"Hacerse mini",        emoji:"🐜", price:VIP_PRICE, desc:"Te encoges como una hormiguita de fiesta. ¡Qué mono!" },
+  { id:"fuego",     name:"Aura de fuego",       emoji:"🔥", price:VIP_PRICE, desc:"Llamas de verdad girando a tu alrededor. ¡Estás que ardes!" },
+  { id:"baileVIP",  name:"Baile VIP especial",  emoji:"🪩", price:VIP_PRICE, desc:"Al bailar giras como una peonza con los brazos de molino. ¡Solo VIP!" },
+  { id:"coronaVIP", name:"Corona VIP dorada",   emoji:"👑", price:VIP_PRICE, desc:"La corona de oro de la realeza de Pixel Games, con joyas brillantes." }
+];
+const VIP_BY_ID = {};
+VIP_ITEMS.forEach(function (it) { VIP_BY_ID[it.id] = it; });
+
+/* Tu VIP activo, como texto para compartirlo en la presencia online */
+function vipPresenceString() {
+  return VIP_ITEMS.filter(function (it) { return vipActive[it.id]; })
+    .map(function (it) { return it.id; }).join(",");
+}
+/* El VIP de otro jugador, desde su presencia online */
+function parseVip(str) {
+  const vip = { size: 0, fire: false, dance: false, crown: false };
+  String(str || "").split(",").forEach(function (id) {
+    if (id === "gigante" && !vip.size) vip.size = 1;
+    else if (id === "mini" && !vip.size) vip.size = -1;
+    else if (id === "fuego") vip.fire = true;
+    else if (id === "baileVIP") vip.dance = true;
+    else if (id === "coronaVIP") vip.crown = true;
+  });
+  return vip;
+}
+
 /* ---------------- Partida guardada (monedas, compras, aspecto) ---------------- */
-let save = { coins: 500, owned: [], equipped: {}, name: "Pol", color: PALETTE[0] };
+let save = { coins: 500, owned: [], equipped: {}, vipOwned: [], vipActive: {}, name: "Pol", color: PALETTE[0] };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) {
@@ -1026,15 +1108,23 @@ try {
 if (typeof save.coins !== "number" || isNaN(save.coins)) save.coins = 500;
 if (!Array.isArray(save.owned)) save.owned = [];
 if (!save.equipped || typeof save.equipped !== "object") save.equipped = {};
+if (!Array.isArray(save.vipOwned)) save.vipOwned = [];
+if (!save.vipActive || typeof save.vipActive !== "object") save.vipActive = {};
 
 let coins = Math.max(0, Math.floor(save.coins));
 const owned = new Set(save.owned.filter(function (id) { return ITEM_BY_ID[id]; }));
 const equipped = save.equipped;
+const vipOwned = new Set(save.vipOwned.filter(function (id) { return VIP_BY_ID[id]; }));
+const vipActive = {};
+VIP_ITEMS.forEach(function (it) { vipActive[it.id] = !!(save.vipActive[it.id] && vipOwned.has(it.id)); });
+if (vipActive.gigante && vipActive.mini) vipActive.mini = false;
 
 function persist() {
   save.coins = coins;
   save.owned = Array.from(owned);
   save.equipped = equipped;
+  save.vipOwned = Array.from(vipOwned);
+  save.vipActive = vipActive;
   save.name = player.name;
   save.color = player.color;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (err) {}
@@ -1046,7 +1136,8 @@ const player = {
   skin: SKIN[0], hair: HAIR[0],
   x: 0, z: 11.5, heading: Math.PI,           // mirando al escenario (norte, -z)
   dancing: false, moving: false, walkPhase: 0, bubble: "", bubbleUntil: 0,
-  danceCoinTimer: 0, eating: null, group: null, parts: null
+  danceCoinTimer: 0, eating: null, group: null, parts: null,
+  vip: { size: 0, fire: false, dance: false, crown: false }, vipScale: 1
 };
 const BOT_DEFS = [
   ["LunaPixel","#39e6ff"],["TurboGato","#ffd84d"],["MiniNinja","#7dff9a"],
@@ -1198,7 +1289,7 @@ function resolveCollisions(a, radius) {
 
 /* ---------------- La sala enorme ---------------- */
 const danceTiles = [];
-let discoBall, beamsGroup, djDog, djDiscs = [], stringBulbs = [], neonSign;
+let discoBall, beamsGroup, djDog, djDiscs = [], stringBulbs = [], neonSign, vipCrownSprite;
 const vitrinaSlots = [];
 const VITRINA_POS = { x: 26.4, z: 11.5 };
 
@@ -1250,10 +1341,75 @@ function buildRoom() {
   buildStage();
   buildFoodStall();
   buildShop();
+  buildVipZone();
   buildChillZone();
   buildTablesAndBalloons();
   buildDisco();
   buildStringLights();
+}
+
+/* Zona VIP 👑 (esquina suroeste): alfombra roja, trono dorado y cartel.
+   Aquí se compran los objetos VIP de 1.000 monedas (botón «👑 VIP»). */
+function buildVipZone() {
+  const cx = -23.5;
+  // Alfombra roja con borde dorado
+  const carpetRed = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 9.6), mat("#8f1038", { roughness: 0.95 }));
+  carpetRed.rotation.x = -Math.PI / 2; carpetRed.position.set(cx, 0.035, 16.4);
+  carpetRed.receiveShadow = true; scene.add(carpetRed);
+  [-2.85, 2.85].forEach(function (dx) {
+    box(0.28, 0.06, 9.6, "#ffd84d", cx + dx, 0.04, 16.4, scene, { material: glowMat("#ffd84d", 0.55), noCast: true });
+  });
+  // Plataforma dorada redonda
+  cyl(3.5, 3.7, 0.24, "#9a6a00", cx, 0.12, 18.3, scene, { seg: 36, metalness: 0.55, roughness: 0.35 });
+  cyl(3.15, 3.15, 0.08, "#3a145e", cx, 0.27, 18.3, scene, { seg: 36 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.32, 0.09, 10, 44), glowMat("#ffd84d", 0.9));
+  ring.rotation.x = Math.PI / 2; ring.position.set(cx, 0.3, 18.3); scene.add(ring);
+  // Trono dorado mirando a la pista
+  const throne = new THREE.Group(); throne.position.set(cx, 0.3, 20.15); scene.add(throne);
+  box(2.3, 3.6, 0.45, "#ffb703", 0, 2.1, 0.85, throne, { metalness: 0.65, roughness: 0.3 });
+  box(1.85, 3.1, 0.22, "#c21847", 0, 2.05, 0.58, throne);
+  box(2.0, 0.55, 1.7, "#c21847", 0, 0.85, 0, throne);
+  box(2.2, 0.28, 1.9, "#ffb703", 0, 0.5, 0, throne, { metalness: 0.65, roughness: 0.3 });
+  [-1.15, 1.15].forEach(function (x) {
+    box(0.42, 0.35, 1.7, "#ffb703", x, 1.35, 0, throne, { metalness: 0.65, roughness: 0.3 });
+    box(0.36, 0.85, 0.36, "#9a6a00", x, 0.85, 0.62, throne);
+    sph(0.26, "#ffd84d", x, 1.68, 0.72, throne, { material: glowMat("#ffd84d", 0.9), noCast: true });
+  });
+  // Corona gigante sobre el trono
+  cyl(0.72, 0.82, 0.42, "#ffd84d", 0, 4.15, 0.85, throne, { seg: 24, metalness: 0.7, roughness: 0.25 });
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    cyl(0.03, 0.2, 0.72, "#ffd84d", Math.cos(a) * 0.66, 4.68, 0.85 + Math.sin(a) * 0.66, throne,
+      { seg: 10, metalness: 0.7, roughness: 0.25 });
+    sph(0.13, i % 2 ? "#39e6ff" : "#ff2e88", Math.cos(a) * 0.78, 4.15, 0.85 + Math.sin(a) * 0.78, throne,
+      { material: glowMat(i % 2 ? "#39e6ff" : "#ff2e88", 1.1), noCast: true });
+  }
+  collideBox(cx - 1.7, cx + 1.7, 19.3, 21.5);
+  // Postes dorados con cuerda roja a los lados de la alfombra
+  [[-26.5, 13.1], [-20.5, 13.1], [-26.5, 19.7], [-20.5, 19.7]].forEach(function (p) {
+    cyl(0.15, 0.2, 1.2, "#ffb703", p[0], 0.6, p[1], scene, { seg: 14, metalness: 0.65, roughness: 0.3 });
+    sph(0.26, "#ffd84d", p[0], 1.32, p[1], scene, { material: glowMat("#ffd84d", 0.9), noCast: true });
+    collideCircle(p[0], p[1], 0.38);
+  });
+  [-26.5, -20.5].forEach(function (x) {
+    const rope = cyl(0.07, 0.07, 6.6, "#ff2e88", x, 1.05, 16.4, scene, { seg: 10 });
+    rope.rotation.x = Math.PI / 2;
+  });
+  // Cartel luminoso en la pared sur y estrellas doradas
+  addSign("👑 ZONA VIP", "objetos de 1.000 monedas", 11.5, 2.9, cx, 6.7, ROOM.z - 0.18, Math.PI, "#2b1a00", "#ffd84d", "#ff2e88");
+  [[-28.6, 4.4], [-18.4, 4.4], [-28.6, 2.6], [-18.4, 2.6]].forEach(function (p) {
+    const star = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 5), glowMat("#ffd84d", 1));
+    star.rotation.x = Math.PI / 2; star.rotation.z = Math.PI / 2;
+    star.position.set(p[0], p[1], ROOM.z - 0.16); scene.add(star);
+  });
+  // Corona flotante que se mueve sola sobre la plataforma
+  vipCrownSprite = textSprite(function (g, w, h) {
+    g.font = "150px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("👑", w / 2, h / 2);
+  }, 192, 192);
+  vipCrownSprite.scale.set(2.3, 2.3, 1);
+  vipCrownSprite.position.set(cx, 5.3, 17.6);
+  scene.add(vipCrownSprite);
 }
 
 function addWindow(x, y, z, rotY) {
@@ -1801,6 +1957,18 @@ function buildItemMesh(id) {
     const sprout = cyl(0.04, 0.06, 0.4, "#39d353", -0.35, 1.05, 0, g, { seg: 8 });
     sprout.rotation.z = 0.4;
     sph(0.16, "#39d353", -0.48, 1.28, 0, g);
+  } else if (id === "coronaVIP") {
+    // Corona VIP dorada con puntas y joyas brillantes
+    cyl(0.54, 0.6, 0.34, "#ffd84d", 0, 0.1, 0, g, { seg: 26, metalness: 0.75, roughness: 0.22 });
+    cyl(0.6, 0.6, 0.12, "#ffb703", 0, -0.08, 0, g, { seg: 26, metalness: 0.75, roughness: 0.22 });
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      cyl(0.02, 0.17, 0.58, "#ffd84d", Math.cos(a) * 0.5, 0.52, Math.sin(a) * 0.5, g,
+        { seg: 10, metalness: 0.75, roughness: 0.22 });
+      sph(0.1, i % 2 ? "#39e6ff" : "#ff2e88", Math.cos(a) * 0.58, 0.12, Math.sin(a) * 0.58, g,
+        { material: glowMat(i % 2 ? "#39e6ff" : "#ff2e88", 1.2), noCast: true });
+    }
+    sph(0.17, "#ff2e88", 0, 0.16, 0.6, g, { material: glowMat("#ff2e88", 1.3), noCast: true });
   } else if (id === "teleconsola") {
     box(1.35, 1.05, 0.85, "#7a4a21", 0, 0.62, 0, g, { roughness: 0.6 });
     box(0.95, 0.78, 0.08, "#39e6ff", -0.12, 0.66, 0.45, g, { material: glowMat("#39e6ff", 1.05), noCast: true });
@@ -1899,12 +2067,33 @@ function buildAvatar(a, isPlayer) {
   parts.head = head;
   // Huecos para equipar cosas
   parts.hatSlot = new THREE.Group(); parts.hatSlot.position.set(0, 0.46, 0); head.add(parts.hatSlot);
+  parts.crownSlot = new THREE.Group(); parts.crownSlot.position.set(0, 0.52, 0); head.add(parts.crownSlot);
   parts.glassesSlot = new THREE.Group(); parts.glassesSlot.position.set(0, 0.04, 0.44); head.add(parts.glassesSlot);
   parts.tieSlot = new THREE.Group(); parts.tieSlot.position.set(0, 1.72, 0.34); g.add(parts.tieSlot);
   parts.handR = new THREE.Group(); parts.handR.position.set(0, -1.05, 0.12); parts.armR.add(parts.handR);
   parts.handL = new THREE.Group(); parts.handL.position.set(0, -1.05, 0.12); parts.armL.add(parts.handL);
   parts.consoleSlot = new THREE.Group(); parts.consoleSlot.position.set(0, 1.18, 0.62); g.add(parts.consoleSlot);
   parts.balloonSlot = new THREE.Group(); parts.balloonSlot.position.set(1.25, 3.9, -0.2); g.add(parts.balloonSlot);
+  // Aura de fuego VIP: llamas girando alrededor (se enciende con el VIP)
+  const aura = new THREE.Group(); aura.visible = false; g.add(aura);
+  const auraRing = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.08, 10, 36), glowMat("#ff6a00", 1.1));
+  auraRing.rotation.x = Math.PI / 2; auraRing.position.y = 0.09; aura.add(auraRing);
+  parts.fireFlames = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = i / 10 * Math.PI * 2;
+    const fx = Math.cos(ang) * 0.98, fz = Math.sin(ang) * 0.98;
+    const flame = cyl(0.02, 0.3, 1.25, i % 2 ? "#ff6a00" : "#ff3d00", fx, 0.78, fz, aura,
+      { seg: 10, material: glowMat(i % 2 ? "#ff6a00" : "#ff3d00", 1.15), noCast: true });
+    flame.castShadow = false;
+    flame.userData.baseY = 0.78;
+    parts.fireFlames.push(flame);
+    const inner = cyl(0.02, 0.17, 0.85, "#ffd84d", fx * 0.92, 0.62, fz * 0.92, aura,
+      { seg: 10, material: glowMat("#ffd84d", 1.25), noCast: true });
+    inner.castShadow = false;
+    inner.userData.baseY = 0.62;
+    parts.fireFlames.push(inner);
+  }
+  parts.fireAura = aura;
   // Nombre y burbuja
   parts.nameSprite = makeNameSprite(a.name, isPlayer);
   parts.nameSprite.position.set(0, 3.35, 0);
@@ -1919,8 +2108,50 @@ function buildAvatar(a, isPlayer) {
   g.position.set(a.x, 0, a.z);
   g.rotation.y = a.heading;
   scene.add(g);
-  a.group = g; a.parts = parts;
+  a.group = g; a.parts = parts; a.isPlayer = !!isPlayer;
+  if (!a.vip) a.vip = { size: 0, fire: false, dance: false, crown: false };
+  applyVipVisuals(a);
   return a;
+}
+
+/* Aplica el aspecto VIP de un avatar: tamaño, aura de fuego y corona.
+   El nombre y la burbuja se contra-escalan para que se sigan leyendo
+   igual de bien seas gigante o mini. */
+function applyVipVisuals(a) {
+  if (!a.group || !a.parts) return;
+  const vip = a.vip || { size: 0, fire: false, dance: false, crown: false };
+  a.vip = vip;
+  a.vipScale = vip.size > 0 ? 1.65 : vip.size < 0 ? 0.55 : 1;
+  a.group.scale.setScalar(a.vipScale);
+  if (a.parts.nameSprite) {
+    a.parts.nameSprite.scale.set(3.1 / a.vipScale, 0.58 / a.vipScale, 1);
+  }
+  if (a.parts.bubbleSprite && a.parts.bubbleBase) {
+    a.parts.bubbleSprite.scale.set(
+      a.parts.bubbleBase.x / a.vipScale, a.parts.bubbleBase.y / a.vipScale, 1);
+  }
+  if (a.parts.fireAura) a.parts.fireAura.visible = !!vip.fire;
+  setSlotMesh(a.parts.crownSlot, vip.crown ? "coronaVIP" : null);
+  if (!a.isPlayer) {
+    // La corona VIP manda: si la lleva, el gorro normal se esconde
+    setSlotMesh(a.parts.hatSlot, vip.crown ? null : (a.hat || null));
+    setSlotMesh(a.parts.glassesSlot, a.glasses || null);
+  }
+}
+
+/* Tu VIP: se calcula de lo comprado/activado, se ve en tu avatar y
+   se comparte al instante con los demás en la presencia online. */
+function applyPlayerVip() {
+  player.vip = {
+    size: vipActive.gigante ? 1 : vipActive.mini ? -1 : 0,
+    fire: !!vipActive.fuego,
+    dance: !!vipActive.baileVIP,
+    crown: !!vipActive.coronaVIP
+  };
+  applyVipVisuals(player);
+  applyEquipment();
+  Online.markDirty();
+  Online.sendPresence(true);
 }
 
 function setSlotMesh(slot, id) {
@@ -1932,7 +2163,8 @@ function setSlotMesh(slot, id) {
 }
 function applyEquipment() {
   const p = player.parts;
-  setSlotMesh(p.hatSlot, equipped.head || null);
+  // La corona VIP manda: si la llevas puesta, el gorro normal se esconde
+  setSlotMesh(p.hatSlot, vipActive.coronaVIP ? null : (equipped.head || null));
   setSlotMesh(p.glassesSlot, equipped.glasses || null);
   setSlotMesh(p.tieSlot, equipped.tie || null);
   setSlotMesh(p.handL, equipped.wand || null);
@@ -1959,6 +2191,7 @@ function refreshPlayerLook() {
   player.group.remove(old);
   player.group.add(fresh);
   player.parts.nameSprite = fresh;
+  applyVipVisuals(player);   // que el nombre no se haga gigante ni mini
 }
 function showBubble(a, text) {
   a.bubble = text;
@@ -1968,6 +2201,9 @@ function showBubble(a, text) {
   sp.position.set(0, 4.15, 0);
   a.group.add(sp);
   a.parts.bubbleSprite = sp;
+  a.parts.bubbleBase = { x: sp.scale.x, y: sp.scale.y };
+  const vs = a.vipScale || 1;   // burbuja legible también de gigante o mini
+  sp.scale.set(a.parts.bubbleBase.x / vs, a.parts.bubbleBase.y / vs, 1);
 }
 
 /* ---------------- Partículas: emoticonos, corazones y confeti ---------------- */
@@ -2064,7 +2300,7 @@ function toast(text, ms) {
 }
 function updateCoinsUI(pop) {
   coinCount.textContent = coins;
-  if (!panelMode || panelMode === "shop") {
+  if (!panelMode || panelMode === "shop" || panelMode === "vip") {
     document.getElementById("panelBalance").textContent = "🪙 " + coins;
   }
   if (pop) {
@@ -2092,10 +2328,13 @@ const panelTitle = document.getElementById("panelTitle");
 const panelSub = document.getElementById("panelSub");
 const panelList = document.getElementById("panelList");
 const panelFoot = document.getElementById("panelFoot");
-let panelMode = null;   // "shop" | "food" | null
+let panelMode = null;   // "shop" | "food" | "vip" | null
 let resetArmed = false;
 
-function closePanel() { panel.hidden = true; panelMode = null; resetArmed = false; }
+function closePanel() {
+  panel.hidden = true; panelMode = null; resetArmed = false;
+  panel.classList.remove("vipPanel");
+}
 document.getElementById("panelClose").addEventListener("click", closePanel);
 document.getElementById("shopBtn").addEventListener("click", function () {
   if (panelMode === "shop") closePanel();
@@ -2105,10 +2344,15 @@ document.getElementById("foodBtn").addEventListener("click", function () {
   if (panelMode === "food") closePanel();
   else { closeFriendsPanel(); openFood(); }
 });
+document.getElementById("vipBtn").addEventListener("click", function () {
+  if (panelMode === "vip") closePanel();
+  else { closeFriendsPanel(); openVip(); }
+});
 
 function openShop() {
   panelMode = "shop";
   panel.hidden = false;
+  panel.classList.remove("vipPanel");
   panelTitle.textContent = "🛒 Tienda de fiesta";
   panelSub.textContent = "Gasta tus monedas en gorros, cascos, gafas y consolas raras. ¡Se te ponen al instante!";
   updateCoinsUI(false);
@@ -2126,9 +2370,10 @@ function openShop() {
       setTimeout(function () { resetArmed = false; reset.textContent = "Reiniciar partida (500 🪙)"; }, 3500);
       return;
     }
-    coins = 500; owned.clear();
+    coins = 500; owned.clear(); vipOwned.clear();
     Object.keys(equipped).forEach(function (k) { delete equipped[k]; });
-    applyEquipment(); refreshVitrina(); updateCoinsUI(true); persist(); renderShopList();
+    Object.keys(vipActive).forEach(function (k) { vipActive[k] = false; });
+    applyPlayerVip(); refreshVitrina(); updateCoinsUI(true); persist(); renderShopList();
     toast("🔄 Partida reiniciada: tienes 500 monedas otra vez.");
     resetArmed = false; reset.textContent = "Reiniciar partida (500 🪙)";
   });
@@ -2212,9 +2457,113 @@ function buyOrEquip(item) {
   renderShopList();
 }
 
+/* ---------------- Zona VIP: comprar y activar objetos ---------------- */
+function setVipActive(id, on) {
+  vipActive[id] = !!on;
+  // Gigante y mini no pueden estar a la vez
+  if (on && id === "gigante") vipActive.mini = false;
+  if (on && id === "mini") vipActive.gigante = false;
+}
+function openVip() {
+  panelMode = "vip";
+  panel.hidden = false;
+  panel.classList.add("vipPanel");
+  panelTitle.textContent = "👑 Zona VIP";
+  panelSub.textContent = "Cada objeto VIP cuesta 1.000 monedas, se compra una vez y es tuyo para siempre. " +
+    "Toca «Activar» para encenderlo y «Activo ✓» para apagarlo. ¡Tus amigos también lo verán!";
+  updateCoinsUI(false);
+  renderVipList();
+  panelFoot.innerHTML = "";
+  const tip = document.createElement("span");
+  tip.textContent = "💡 Bailando en la pista ganas monedas poco a poco. ¡A por las 1.000! " +
+    "Tienes " + vipOwned.size + " de " + VIP_ITEMS.length + " objetos VIP.";
+  panelFoot.appendChild(tip);
+}
+function renderVipList() {
+  panelList.innerHTML = "";
+  const h = document.createElement("div");
+  h.className = "panelSection"; h.textContent = "👑 Objetos VIP · 1.000 🪙 cada uno";
+  panelList.appendChild(h);
+  VIP_ITEMS.forEach(function (item) {
+    const row = document.createElement("div"); row.className = "itemRow";
+    const emoji = document.createElement("div"); emoji.className = "itemEmoji"; emoji.textContent = item.emoji;
+    const info = document.createElement("div"); info.className = "itemInfo";
+    const name = document.createElement("div"); name.className = "itemName"; name.textContent = item.name;
+    const desc = document.createElement("div"); desc.className = "itemDesc"; desc.textContent = item.desc;
+    info.appendChild(name); info.appendChild(desc);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "buyBtn";
+    const isOwned = vipOwned.has(item.id);
+    const isActive = isOwned && vipActive[item.id];
+    if (isActive) { btn.textContent = "Activo ✓"; btn.classList.add("equipped"); }
+    else if (isOwned) { btn.textContent = "Activar"; btn.classList.add("owned"); }
+    else {
+      btn.textContent = "🪙 1.000";
+      if (coins < item.price) btn.classList.add("cantAfford");
+    }
+    btn.setAttribute("aria-label", isActive
+      ? "Desactivar " + item.name
+      : isOwned ? "Activar " + item.name
+      : "Comprar " + item.name + " por 1.000 monedas");
+    btn.addEventListener("click", function () { buyOrToggleVip(item); });
+    row.appendChild(emoji); row.appendChild(info); row.appendChild(btn);
+    panelList.appendChild(row);
+  });
+}
+function buyOrToggleVip(item) {
+  ensureAudio();
+  if (vipOwned.has(item.id)) {
+    const on = !vipActive[item.id];
+    setVipActive(item.id, on);
+    persist();
+    applyPlayerVip();
+    if (on) {
+      burst(player.x, 3.2 * (player.vipScale || 1), player.z, item.emoji, 4);
+      playTone(880, 0.14, "triangle", 0.12);
+      playTone(1319, 0.2, "triangle", 0.12, 0.1);
+      toast(item.emoji + " ¡" + item.name + " ACTIVADO!");
+    } else {
+      toast(item.emoji + " " + item.name + " desactivado.");
+    }
+    renderVipList();
+    return;
+  }
+  if (coins < item.price) {
+    coinPill.classList.remove("shake"); void coinPill.offsetWidth; coinPill.classList.add("shake");
+    toast("😅 Te faltan " + (item.price - coins) + " monedas para " + item.name +
+      ". Baila en la pista para ganar más 🪙", 4200);
+    playTone(196, 0.18, "square", 0.1);
+    return;
+  }
+  spendCoins(item.price);
+  playCoinSound();
+  playTone(1047, 0.16, "triangle", 0.13, 0.12);
+  playTone(1568, 0.26, "triangle", 0.13, 0.24);
+  vipOwned.add(item.id);
+  setVipActive(item.id, true);
+  persist();
+  applyPlayerVip();
+  throwConfetti(reducedMotion ? 60 : 140, player.x, 3.4 * (player.vipScale || 1), player.z);
+  burst(player.x, 3.2 * (player.vipScale || 1), player.z, item.emoji, 5);
+  burst(player.x, 3.4 * (player.vipScale || 1), player.z, "👑", 3);
+  toast("👑 ¡Has comprado " + item.name + "! Ya está activado y es tuyo para siempre.");
+  addChat("", "👑 " + player.name + " ha comprado el objeto VIP «" + item.name + "».", null, true);
+  renderVipList();
+  openVipFootRefresh();
+}
+function openVipFootRefresh() {
+  if (panelMode !== "vip") return;
+  panelFoot.innerHTML = "";
+  const tip = document.createElement("span");
+  tip.textContent = "💡 Bailando en la pista ganas monedas poco a poco. ¡A por las 1.000! " +
+    "Tienes " + vipOwned.size + " de " + VIP_ITEMS.length + " objetos VIP.";
+  panelFoot.appendChild(tip);
+}
+
 function openFood() {
   panelMode = "food";
   panel.hidden = false;
+  panel.classList.remove("vipPanel");
   panelTitle.textContent = "🍕 Comida gratis";
   panelSub.textContent = "Todo es totalmente GRATIS. Coge lo que quieras del puesto y cómetelo. ¡Ñam!";
   document.getElementById("panelBalance").textContent = "GRATIS 🎉";
@@ -2753,15 +3102,16 @@ function updatePlayer(dt) {
 }
 function updateCamera() {
   const dist = cam.dist;
+  const vs = player.vipScale || 1;   // la cámara se adapta si eres gigante o mini
   const cx = player.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * dist;
-  const cy = 1.9 + Math.sin(cam.pitch) * dist;
+  const cy = 1.9 * vs + Math.sin(cam.pitch) * dist;
   const cz = player.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * dist;
   camera.position.set(
     Math.max(-ROOM.x + 0.7, Math.min(ROOM.x - 0.7, cx)),
     Math.max(1.1, Math.min(ROOM.h - 0.5, cy)),
     Math.max(-ROOM.z + 0.7, Math.min(ROOM.z - 0.7, cz))
   );
-  camera.lookAt(player.x, 2.0, player.z);
+  camera.lookAt(player.x, 2.0 * vs, player.z);
 }
 
 /* Arrastrar con ratón o dedo para girar la cámara 360° */
@@ -2791,6 +3141,7 @@ const ZONES = [
   { id:"food",  label:"🍕 Zona de comida gratis", x:-22.5, z:0,    r:6.5, btn:"🍕 ¡Comida gratis! Coger algo", action:openFood },
   { id:"shop",  label:"🛒 Tienda de fiesta",      x:22.5,  z:-2,   r:6.5, btn:"🛒 Entrar en la tienda",       action:openShop },
   { id:"vitrina",label:"🎮 Tu vitrina de consolas",x:23.5,  z:11.5, r:5,   btn:"🎮 Ver la tienda y tu vitrina",action:openShop },
+  { id:"vip",   label:"👑 Zona VIP",              x:-23.5, z:15.5, r:5.5, btn:"👑 Entrar en la Zona VIP",     action:openVip },
   { id:"stage", label:"🎧 Escenario de DJ Pixel Dog", x:0, z:-12.5, r:6,   btn:"🕺 ¡A bailar con DJ Pixel Dog!", action:function () { setDancing(true); } },
   { id:"chill", label:"😎 Zona chill",            x:0,     z:18.5, r:5.5, btn:null, action:null }
 ];
@@ -2821,7 +3172,7 @@ interactBtn.addEventListener("click", function () {
 const BOT_SPOTS = [
   { x:0, z:0.5, dance:true }, { x:-22.5, z:-3, dance:false }, { x:22.5, z:-5, dance:false },
   { x:0, z:16, dance:false }, { x:-17, z:11, dance:false }, { x:17, z:11, dance:false },
-  { x:-8, z:-11, dance:true }, { x:8, z:-11, dance:true }
+  { x:-8, z:-11, dance:true }, { x:8, z:-11, dance:true }, { x:-23.5, z:14, dance:false }
 ];
 function pickBotTarget(b) {
   const spot = Math.random() < 0.62 ? BOT_SPOTS[0] : BOT_SPOTS[Math.floor(Math.random() * BOT_SPOTS.length)];
@@ -2855,14 +3206,30 @@ function updateBots(dt, now) {
 /* Animación de avatares: andar, bailar, comer */
 function animateAvatar(a, now, beat, isPlayer) {
   const p = a.parts;
-  const bounce = a.dancing ? Math.abs(Math.sin(beat * Math.PI + a.walkPhase)) * 0.34 : 0;
-  a.group.position.y = bounce;
+  const specialDance = a.dancing && a.vip && a.vip.dance;
+  const bounce = a.dancing
+    ? Math.abs(Math.sin(beat * Math.PI + a.walkPhase)) * (specialDance ? 0.58 : 0.34)
+    : 0;
+  a.group.position.y = bounce * (a.vipScale || 1);
+  // Baile VIP especial: gira como una peonza mientras baila
+  a.group.rotation.y = a.heading + (specialDance ? (now / 430 + a.walkPhase) % (Math.PI * 2) : 0);
   const swing = a.moving ? Math.sin(a.walkPhase * 6.2) * 0.75 : 0;
-  p.legL.rotation.x = a.dancing ? Math.sin(beat * Math.PI * 2 + a.walkPhase) * 0.45 : swing;
-  p.legR.rotation.x = a.dancing ? -Math.sin(beat * Math.PI * 2 + a.walkPhase) * 0.45 : -swing;
+  if (specialDance) {
+    const kick = Math.sin(beat * Math.PI * 2 + a.walkPhase);
+    p.legL.rotation.x = kick * 0.85;
+    p.legR.rotation.x = -kick * 0.85;
+  } else {
+    p.legL.rotation.x = a.dancing ? Math.sin(beat * Math.PI * 2 + a.walkPhase) * 0.45 : swing;
+    p.legR.rotation.x = a.dancing ? -Math.sin(beat * Math.PI * 2 + a.walkPhase) * 0.45 : -swing;
+  }
   const eating = isPlayer && player.eating;
   const holdingConsole = isPlayer && equipped.console && !a.dancing && !eating;
-  if (a.dancing) {
+  if (specialDance) {
+    // Brazos de molino, dando vueltas sin parar
+    const spin = now / 170 + a.walkPhase;
+    p.armL.rotation.set(0, 0, -spin);
+    p.armR.rotation.set(0, 0, -spin + Math.PI);
+  } else if (a.dancing) {
     const wave = Math.sin(beat * Math.PI * 2 + a.walkPhase) * 0.4;
     p.armL.rotation.set(-0.5 + wave, 0, -2.55 + wave * 0.5);
     p.armR.rotation.set(-0.5 - wave, 0, 2.55 + wave * 0.5);
@@ -2877,9 +3244,19 @@ function animateAvatar(a, now, beat, isPlayer) {
     p.armL.rotation.set(-swing, 0, -0.1);
     p.armR.rotation.set(swing, 0, 0.1);
   }
-  p.head.rotation.z = a.dancing ? Math.sin(beat * Math.PI * 2 + a.walkPhase) * 0.14 : 0;
+  p.head.rotation.z = a.dancing
+    ? Math.sin(beat * Math.PI * 2 + a.walkPhase) * (specialDance ? 0.3 : 0.14) : 0;
   p.head.rotation.x = eating ? 0.22 : 0;
-  p.mouth.scale.y = a.dancing ? 1.9 : 1;
+  p.mouth.scale.y = a.dancing ? (specialDance ? 2.4 : 1.9) : 1;
+  // Aura de fuego VIP: las llamas giran y parpadean
+  if (p.fireAura && p.fireAura.visible) {
+    p.fireAura.rotation.y = now / 300;
+    p.fireFlames.forEach(function (flame, i) {
+      const flicker = Math.sin(now / 85 + i * 1.7);
+      flame.scale.y = 1 + flicker * 0.3;
+      flame.position.y = flame.userData.baseY + flicker * 0.09;
+    });
+  }
   if (p.balloonSlot.children.length) {
     p.balloonSlot.position.x = 1.25 + Math.sin(now / 800) * 0.16;
     p.balloonSlot.position.y = 3.9 + Math.sin(now / 650) * 0.18;
@@ -3186,12 +3563,13 @@ bots.forEach(function (b) {
   buildAvatar(b, false);
   if (b.hatItem) {
     const item = ITEM_BY_ID[b.hatItem];
-    if (item.slot === "head") setSlotMesh(b.parts.hatSlot, b.hatItem);
-    else if (item.slot === "glasses") setSlotMesh(b.parts.glassesSlot, b.hatItem);
+    if (item.slot === "head") { b.hat = b.hatItem; setSlotMesh(b.parts.hatSlot, b.hatItem); }
+    else if (item.slot === "glasses") { b.glasses = b.hatItem; setSlotMesh(b.parts.glassesSlot, b.hatItem); }
   }
   pickBotTarget(b);
 });
 applyEquipment();
+applyPlayerVip();
 refreshVitrina();
 updateCoinsUI(false);
 resize();
@@ -3211,6 +3589,7 @@ addChat("", "🎉 ¡Bienvenido a la Sala de Fiestas Pixel 3D!", null, true);
 addChat("", "🪙 Tienes " + coins + " monedas. La comida es GRATIS y en la tienda hay gorros, cascos y consolas raras.", null, true);
 addChat("", "🎥 Arrastra con el ratón o el dedo para girar la cámara 360°.", null, true);
 addChat("", "➕ Con el botón «Añadir amigo» puedes enviar solicitudes y ver tu lista en «👥 Amigos».", null, true);
+addChat("", "👑 Nueva Zona VIP en la esquina de la alfombra roja (o botón «👑 VIP»): gigante, mini, aura de fuego, baile especial y corona dorada por 1.000 monedas cada uno.", null, true);
 setTimeout(function () { if (botsVisible()) say(bots[3], "¡Hola! ¡Qué bien que has venido! 👋"); }, 1200);
 setTimeout(function () { if (botsVisible()) say(bots[0], "¡Enciende la música y a bailar! 🎵"); }, 3600);
 lastChatAt = performance.now() + 6000;
@@ -3249,6 +3628,29 @@ function frame(now) {
 
     animateAvatar(player, now, beat, true);
     bots.forEach(function (b) { if (b.group.visible) animateAvatar(b, now, beat, false); });
+    // Efectos VIP: chispas de fuego, estrellas del baile especial y corona
+    if (player.vip.fire && Math.random() < dt * 2.2) {
+      burst(player.x, 2.1 * (player.vipScale || 1), player.z, "🔥", 1);
+    }
+    if (player.dancing && player.vip.dance && Math.random() < dt * 2.6) {
+      burst(player.x, 3.3 * (player.vipScale || 1), player.z,
+        Math.random() < 0.5 ? "⭐" : "🪩", 1);
+    }
+    if (player.vip.crown && Math.random() < dt * 0.7) {
+      burst(player.x, 3.5 * (player.vipScale || 1), player.z, "✨", 1);
+    }
+    Object.keys(remotePlayers).forEach(function (id) {
+      const r = remotePlayers[id];
+      if (r.vip && r.vip.fire && Math.random() < dt * 1.4) {
+        burst(r.x, 2.1 * (r.vipScale || 1), r.z, "🔥", 1);
+      }
+      if (r.dancing && r.vip && r.vip.dance && Math.random() < dt * 1.8) {
+        burst(r.x, 3.3 * (r.vipScale || 1), r.z, "⭐", 1);
+      }
+    });
+    if (vipCrownSprite) {
+      vipCrownSprite.position.y = 5.3 + Math.sin(now / 620) * 0.28;
+    }
     updateParticles(dt, now);
     if (!reducedMotion && Math.random() < dt * 0.22) {
       throwConfetti(3, (Math.random() - 0.5) * 18, 7.5, (Math.random() - 0.5) * 14);
