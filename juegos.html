@@ -686,6 +686,37 @@
       .hud-scanner-line,.cyber-grid-overlay,.hud-ring,.card,.card-featured,.locked-scene .lock{animation:none!important;}
       .scene svg,.scene img,.scene::after{transition:none!important;}
     }
+
+    /* ===== RACHA + MENÚ LATERAL (☰) ===== */
+    .btn-tres-rayitas{font-size:20px;line-height:1;padding:7px 14px;border-color:#00e5ff;color:#00e5ff;
+      box-shadow:0 0 14px rgba(0,229,255,.4);}
+    .racha-tag{background:linear-gradient(135deg,rgba(67,20,7,.95),rgba(30,41,59,.95));
+      border:1px solid #fb923c;padding:7px 16px;border-radius:6px;font-size:13px;color:#fdba74;
+      font-weight:bold;text-shadow:0 0 8px rgba(249,115,22,.75);
+      box-shadow:0 0 15px rgba(249,115,22,.3);cursor:default;white-space:nowrap;}
+    .menu-backdrop{position:fixed;inset:0;background:rgba(2,6,15,.66);backdrop-filter:blur(3px);
+      z-index:190;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s;}
+    .menu-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease;}
+    .menu-lateral{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:200;
+      background:linear-gradient(180deg,rgba(15,23,42,.97),rgba(4,7,13,.97));
+      border-right:2px solid #00e5ff;box-shadow:18px 0 45px rgba(0,0,0,.6),0 0 28px rgba(0,229,255,.25);
+      padding:18px 16px max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      overflow-y:auto;transform:translateX(-106%);visibility:hidden;
+      transition:transform .28s ease,visibility 0s linear .28s;}
+    .menu-lateral.open{transform:translateX(0);visibility:visible;transition:transform .28s ease;}
+    .menu-lateral-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+    .menu-lateral-title{font-size:15px;font-weight:900;letter-spacing:2px;color:#00e5ff;
+      text-shadow:0 0 12px rgba(0,229,255,.7);}
+    .btn-cerrar-menu{width:40px;height:40px;flex:0 0 auto;border-radius:6px;cursor:pointer;font-family:inherit;
+      font-size:16px;font-weight:900;color:#e2e8f0;background:rgba(30,41,59,.92);border:1px solid #475569;}
+    .btn-cerrar-menu:hover{border-color:#00e5ff;color:#fff;box-shadow:0 0 14px rgba(0,229,255,.5);}
+    .menu-lateral .hud-btn{width:100%;justify-content:flex-start;padding:13px 14px;margin-bottom:9px;font-size:13px;}
+    .menu-lateral .search-box{width:100%;margin-bottom:9px;padding:4px 4px 4px 12px;}
+    .menu-lateral .search-input{flex:1 1 auto;width:auto;min-width:0;font-size:13px;}
+    .menu-lateral .btn-buscar{padding:9px 14px;font-size:12px;}
+    @media (prefers-reduced-motion:reduce){
+      .menu-lateral,.menu-backdrop{transition:none!important;}
+    }
   </style>
 </head>
 <body>
@@ -702,26 +733,34 @@
     <h1>PIXEL GAMES</h1>
     <div class="subtitle">SELECCIONA MÓDULO DE SIMULACIÓN</div>
     <div class="user-bar">
+      <button class="hud-btn btn-tres-rayitas" id="btn-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-lateral" title="Menú" onclick="abrirMenuLateral()">☰</button>
       <div class="user-tag" id="user-display">👤 Usuario: Invitado <span class="equipped-companion-hud" title="Espíritu activo">🔮</span></div>
       <div class="coins-tag" id="coins-display">🪙 5.000 Pixelmonedas</div>
-      <button class="hud-btn btn-ia-neural" onclick="abrirPaginaIA()">🤖 IA</button>
-      <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
-      <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
-    </div>
-    <div class="user-bar">
-      <button class="hud-btn btn-ruleta" onclick="abrirPaginaRuleta()">🎡 PIXELRULETA</button>
-      <button class="hud-btn btn-guarderia" onclick="abrirPaginaGuarderia()">🏡 GUARDERÍA</button>
-      <button class="hud-btn" style="border-color:#00ff88; color:#00ff88;" onclick="abrirPaginaCodigos()">🎟️ CÓDIGOS</button>
-      <button class="hud-btn" onclick="abrirModalLogros()">🏆 LOGROS</button>
-      <button class="hud-btn" onclick="abrirPaginaAmigos()">👥 AMIGOS</button>
-      <button class="hud-btn btn-cambiar-usuario" onclick="cerrarSesionUsuario()">🔄 SESIÓN</button>
-      <div class="search-box">
-        <input type="number" id="input-buscar-juego" class="search-input" min="1" max="100" placeholder="Nº (1-100)..." aria-label="Número de módulo" onkeypress="if(event.key === 'Enter') buscarJuego();">
-        <button class="btn-buscar" onclick="buscarJuego()">🔍 IR</button>
-      </div>
-      <button class="hud-btn btn-musica" id="musicBtn" aria-pressed="false" aria-label="Encender o apagar la música de fondo">🎵 <span id="musicLabel">MÚSICA</span></button>
+      <div class="racha-tag" id="racha-display" title="Entra cada día para subir tu racha: multiplica las Pixelmonedas que ganes">🔥 Racha 1 · x1</div>
     </div>
   </header>
+
+  <!-- MENÚ LATERAL FLOTANTE: sale de la pared izquierda al pulsar ☰ -->
+  <div class="menu-backdrop" id="menu-backdrop" aria-hidden="true"></div>
+  <nav class="menu-lateral" id="menu-lateral" aria-label="Menú de Pixel Games" aria-hidden="true">
+    <div class="menu-lateral-head">
+      <span class="menu-lateral-title">☰ MENÚ</span>
+      <button class="btn-cerrar-menu" id="btn-cerrar-menu" aria-label="Cerrar menú" onclick="cerrarMenuLateral()">✕</button>
+    </div>
+    <button class="hud-btn btn-ia-neural" onclick="abrirPaginaIA()">🤖 IA</button>
+    <button class="hud-btn btn-pases-vip" onclick="abrirPaginaPases()">👑 PASES VIP</button>
+    <button class="hud-btn btn-tienda-espiritus" onclick="abrirPaginaEspiritus()">👻 ESPÍRITUS (150)</button>
+    <button class="hud-btn btn-ruleta" onclick="abrirPaginaRuleta()">🎡 PIXELRULETA</button>
+    <button class="hud-btn btn-guarderia" onclick="abrirPaginaGuarderia()">🏡 GUARDERÍA</button>
+    <button class="hud-btn" style="border-color:#00ff88; color:#00ff88;" onclick="abrirPaginaCodigos()">🎟️ CÓDIGOS</button>
+    <button class="hud-btn" onclick="abrirPaginaAmigos()">🎉 SALA DE FIESTAS</button>
+    <button class="hud-btn btn-cambiar-usuario" onclick="cerrarSesionUsuario()">🔄 SESIÓN</button>
+    <div class="search-box">
+      <input type="number" id="input-buscar-juego" class="search-input" min="1" max="100" placeholder="Nº (1-100)..." aria-label="Número de módulo" onkeypress="if(event.key === 'Enter') { buscarJuego(); cerrarMenuLateral(); }">
+      <button class="btn-buscar" onclick="buscarJuego(); cerrarMenuLateral();">🔍 IR</button>
+    </div>
+    <button class="hud-btn btn-musica" id="musicBtn" aria-pressed="false" aria-label="Encender o apagar la música de fondo">🎵 <span id="musicLabel">MÚSICA</span></button>
+  </nav>
 
   <main class="grid" id="games">
     <!-- TARJETA DESTACADA PIXEL CITY -->
@@ -744,16 +783,6 @@
       </div>
     </article>
   </main>
-
-  <!-- MODAL LOGROS -->
-  <div class="modal-overlay" id="modal-logros" onclick="if(event.target===this) cerrarModal('modal-logros')">
-    <div class="modal-card">
-      <h2>🏆 REGISTRO DE LOGROS</h2>
-      <p class="modal-sub">Hitos desbloqueados en tu perfil Cyber-Tech.</p>
-      <div id="logros-lista"></div>
-      <button class="modal-btn btn-cancelar" onclick="cerrarModal('modal-logros')">Cerrar</button>
-    </div>
-  </div>
 
   <!-- NOTIFICACIÓN TOAST -->
   <div id="toast-msg"></div>
@@ -928,6 +957,71 @@
     }
     migrarSaldoAntiguoUnaVez();
 
+    // ==========================================
+    // RACHA DE DÍAS 🔥
+    // Se guarda en pixelgames_users[usuario].racha = { dias, ultimoDia }
+    // con la fecha LOCAL (AAAA-MM-DD). Al entrar en el menú:
+    //   - si ayer también entró  -> dias + 1
+    //   - si hoy ya había entrado -> se queda igual
+    //   - si faltó un día (o es la primera vez) -> vuelve a 1
+    // El multiplicador de Pixelmonedas es el número de días de racha.
+    //
+    // PARA LOS JUEGOS: el multiplicador se lee de ese mismo perfil.
+    // Ejemplo al dar un premio:
+    //   var premioFinal = aplicarMultiplicadorRacha(100);
+    //   // con racha de 3 días, premioFinal = 300 Pixelmonedas
+    // (solo se multiplican las monedas GANADAS, nunca lo que se gasta)
+    // ==========================================
+    function fechaLocalISO(fecha) {
+      var mes = String(fecha.getMonth() + 1).padStart(2, '0');
+      var dia = String(fecha.getDate()).padStart(2, '0');
+      return fecha.getFullYear() + '-' + mes + '-' + dia;
+    }
+
+    function registrarRachaHoy() {
+      var usuarios = obtenerUsuarios();
+      if (!usuarios[usuarioActivo]) {
+        asegurarPerfilUsuario(usuarioActivo);
+        usuarios = obtenerUsuarios();
+      }
+      var u = usuarios[usuarioActivo];
+      if (!u) return 1;
+      var ahora = new Date();
+      var hoy = fechaLocalISO(ahora);
+      var ayer = fechaLocalISO(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - 1));
+      var r = (u.racha && typeof u.racha === 'object') ? u.racha : null;
+      var dias = r ? parseInt(r.dias, 10) : NaN;
+      var ultimoDia = (r && typeof r.ultimoDia === 'string') ? r.ultimoDia : null;
+      if (ultimoDia === hoy && isFinite(dias) && dias >= 1) return dias;      // hoy ya contó
+      if (ultimoDia && ultimoDia > hoy && isFinite(dias) && dias >= 1) return dias; // reloj cambiado: no castigar
+      dias = (ultimoDia === ayer && isFinite(dias) && dias >= 1) ? dias + 1 : 1;
+      u.racha = { dias: dias, ultimoDia: hoy };
+      u.ultimoGuardado = Date.now();
+      guardarUsuarios(usuarios);
+      return dias;
+    }
+
+    // Multiplicador actual según el perfil guardado (mínimo x1).
+    function obtenerMultiplicadorRacha() {
+      var u = obtenerUsuarios()[usuarioActivo] || {};
+      var dias = (u.racha && typeof u.racha === 'object') ? parseInt(u.racha.dias, 10) : NaN;
+      return (isFinite(dias) && dias >= 1) ? dias : 1;
+    }
+
+    // Premio final = premio base x días de racha.
+    function aplicarMultiplicadorRacha(cantidad) {
+      var base = Number(cantidad);
+      if (!isFinite(base)) return 0;
+      return Math.round(base * obtenerMultiplicadorRacha());
+    }
+
+    window.PixelGamesRacha = {
+      registrarHoy: registrarRachaHoy,
+      obtenerDias: obtenerMultiplicadorRacha,
+      obtenerMultiplicador: obtenerMultiplicadorRacha,
+      aplicarMultiplicador: aplicarMultiplicadorRacha
+    };
+
     function guardarEstadoActualUsuario() {
       if (!usuarioActivo) return;
       var usuarios = obtenerUsuarios();
@@ -985,6 +1079,7 @@
 
     function actualizarHUDUsuario() {
       migrarSaldoAntiguoUnaVez();
+      var diasRacha = registrarRachaHoy();
       var u = obtenerUsuarios()[usuarioActivo] || {};
       var esInfinito = esSaldoInfinito(u);
       var saldo = typeof u.coins === 'number' ? u.coins
@@ -1000,6 +1095,13 @@
       } else {
         coinsEl.innerText = '🪙 ' + saldo.toLocaleString('es-ES') + ' Pixelmonedas';
         coinsEl.classList.remove('infinite-vip');
+      }
+      var rachaEl = document.getElementById('racha-display');
+      if (rachaEl) {
+        rachaEl.innerText = '🔥 Racha ' + diasRacha + ' · x' + diasRacha;
+        rachaEl.title = 'Racha de ' + diasRacha + (diasRacha === 1 ? ' día' : ' días') +
+          ': las Pixelmonedas que ganes se multiplican x' + diasRacha +
+          '. Entra mañana para seguir subiendo.';
       }
     }
     actualizarHUDUsuario();
@@ -1038,13 +1140,50 @@
     function abrirPaginaAmigos() {
       guardarEstadoActualUsuario();
       var destino = 'amigos.html?user=' + encodeURIComponent(usuarioActivo);
-      navegarSeguro(destino, '👥 Saldo guardado (' + usuarioActivo + '). En carpeta local abriría: ' + destino);
+      navegarSeguro(destino, '🎉 Saldo guardado (' + usuarioActivo + '). En carpeta local abriría: ' + destino);
     }
     function abrirPaginaCodigos() {
       guardarEstadoActualUsuario();
       var destino = 'codigos.html?user=' + encodeURIComponent(usuarioActivo);
       navegarSeguro(destino, '🎟️ Saldo guardado (' + usuarioActivo + '). En carpeta local abriría: ' + destino);
     }
+
+
+    // ==========================================
+    // MENÚ LATERAL (botón ☰ de tres rayitas)
+    // ==========================================
+    function abrirMenuLateral() {
+      var menu = document.getElementById('menu-lateral');
+      var fondo = document.getElementById('menu-backdrop');
+      var boton = document.getElementById('btn-menu');
+      if (!menu) return;
+      menu.classList.add('open');
+      menu.setAttribute('aria-hidden', 'false');
+      if (fondo) fondo.classList.add('open');
+      if (boton) boton.setAttribute('aria-expanded', 'true');
+      var cerrar = document.getElementById('btn-cerrar-menu');
+      if (cerrar) cerrar.focus();
+    }
+    function cerrarMenuLateral() {
+      var menu = document.getElementById('menu-lateral');
+      var fondo = document.getElementById('menu-backdrop');
+      var boton = document.getElementById('btn-menu');
+      if (!menu || !menu.classList.contains('open')) return;
+      menu.classList.remove('open');
+      menu.setAttribute('aria-hidden', 'true');
+      if (fondo) fondo.classList.remove('open');
+      if (boton) { boton.setAttribute('aria-expanded', 'false'); boton.focus(); }
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') cerrarMenuLateral();
+    });
+    document.getElementById('menu-backdrop').addEventListener('click', cerrarMenuLateral);
+    // Al pulsar un botón de navegación del menú, este se cierra solo
+    // (la música se queda abierta para poder encenderla/apagarla).
+    document.getElementById('menu-lateral').addEventListener('click', function(e) {
+      var boton = e.target.closest ? e.target.closest('.hud-btn') : null;
+      if (boton && boton.id !== 'musicBtn') cerrarMenuLateral();
+    });
 
     function mostrarToast(texto) {
       var toast = document.getElementById('toast-msg');
@@ -1132,28 +1271,6 @@ function pad(n) { return ("00" + n).slice(-3); }
       }
     }
 
-    // ==========================================
-    // 4. LOGROS
-    // ==========================================
-    function abrirModalLogros() {
-      var u = obtenerUsuarios()[usuarioActivo] || { espiritusComprados: [], coins: 0 };
-      var countEsp = (u.espiritusComprados || []).length;
-      var esInfinito = esSaldoInfinito(u);
-      var lista = document.getElementById('logros-lista');
-      var logros = [
-        { titulo: 'Operador Conectado', desc: 'Inicia sesión en Cyber-Arcade OS', ok: true },
-        { titulo: 'Coleccionista Espectral', desc: 'Posee al menos 3 espíritus (' + countEsp + '/3)', ok: countEsp >= 3 },
-        { titulo: 'Magnate Cuántico', desc: 'Acumula 25.000 Pixelmonedas', ok: esInfinito || (u.coins || 0) >= 25000 }
-      ];
-      lista.innerHTML = logros.map(function(l) {
-        return '<div class="list-row"><div>' +
-          '<div style="font-weight:bold; color:' + (l.ok ? '#00e5ff' : '#94a3b8') + ';">' + l.titulo + '</div>' +
-          '<div style="font-size:11px; color:#64748b;">' + l.desc + '</div></div>' +
-          '<span style="font-weight:bold; color:' + (l.ok ? '#00e5ff' : '#475569') + ';">' +
-          (l.ok ? '✔ COMPLETADO' : '🔒 BLOQUEADO') + '</span></div>';
-      }).join('');
-      document.getElementById('modal-logros').style.display = 'flex';
-    }
 
     // ==========================================
     // 5. 🎵 MUSIQUITA ÉPICA DE FONDO (WebAudio, sin archivos)
