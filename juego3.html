@@ -139,7 +139,7 @@ kbd{display:inline-block;min-width:27px;padding:2px 6px;border:1px solid rgba(25
   <div class="hud-side"><button class="iconbtn" id="saveBtn" type="button" title="Guardar partida">💾 <span class="word">Guardar</span></button></div>
   <div id="scorebug">
     <div id="scoreLine"><span><i class="teamdot" style="background:#2388ff"></i><span class="teamname">AZUL</span> <span id="scoreBlue">0</span></span><span id="clock">00:00</span><span><span id="scoreYellow">0</span> <span class="teamname">AMARILLO</span><i class="teamdot" style="background:#ffd23f"></i></span></div>
-    <div id="matchInfo">Primero a 5 goles</div>
+    <div id="matchInfo">Primero a 7 goles</div>
     <div id="staminaWrap" title="Energía para sprintar"><div id="staminaBar"></div></div>
   </div>
   <div class="hud-side">
@@ -154,7 +154,7 @@ kbd{display:inline-block;min-width:27px;padding:2px 6px;border:1px solid rgba(25
   <div class="panel">
     <span class="badge">#003 · PIXEL GAMES</span>
     <h1>Football <span class="legends">Legends</span></h1>
-    <p class="lead">Partido 1 contra 1 en un estadio nocturno. Regatea, roba, carga el tiro y marca <strong>5 goles</strong> antes que tu rival.</p>
+    <p class="lead">Partido 1 contra 1 en un estadio nocturno. Regatea, roba, carga el tiro y marca <strong>7 goles</strong> antes que tu rival.</p>
     <button class="btn gold" id="continueBtn" type="button" hidden>▶ Continuar partida guardada</button>
     <button class="btn primary" id="playBtn" type="button">⚽ Jugar contra la IA</button>
     <button class="btn" id="onlineBtn" type="button">🌐 1 contra 1 online con código</button>
@@ -168,7 +168,7 @@ kbd{display:inline-block;min-width:27px;padding:2px 6px;border:1px solid rgba(25
       <button class="btn" id="helpBtn" type="button">Cómo jugar</button>
       <button class="btn" id="menuFullBtn" type="button">Pantalla grande</button>
     </div>
-    <a class="backlink" href="https://pixelgamesweb.github.io/pixelgames/juegos.html">← Volver a Pixel Games</a>
+    <a class="backlink" id="backLink" href="juegos.html">← Volver a Pixel Games</a>
     <p class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse · <kbd>Espacio</kbd> cargar y tirar · <kbd>E</kbd> robar · <kbd>Shift</kbd> sprint</p>
   </div>
 </section>
@@ -197,8 +197,8 @@ kbd{display:inline-block;min-width:27px;padding:2px 6px;border:1px solid rgba(25
 <section class="overlay centered" id="helpPanel" hidden>
   <div class="panel">
     <span class="badge">CÓMO JUGAR</span>
-    <h2>Marca 5 goles</h2>
-    <p class="lead">Ataca la portería del fondo. Si pasan 5 minutos, gana quien vaya por delante; si hay empate, el siguiente gol decide.</p>
+    <h2>Marca 7 goles</h2>
+    <p class="lead">Ataca la portería del fondo. Gana el primero que llegue a 7 goles. Después de cada gol, saca desde el centro el equipo que lo ha recibido.</p>
     <div class="help-grid">
       <div class="help-card"><strong>⌨️ Teclado</strong><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para moverte.<br><kbd>Shift</kbd> sprint · <kbd>E</kbd> robar.<br>Mantén <kbd>Espacio</kbd> para cargar el tiro y suéltalo para chutar.</div>
       <div class="help-card"><strong>📱 Pantalla táctil</strong>Usa el joystick para correr y los botones <b>TIRAR</b>, <b>ROBAR</b> y <b>SPRINT</b>. Mantén TIRAR para apuntar con más fuerza.</div>
@@ -259,7 +259,7 @@ var $=function(id){return document.getElementById(id)};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
 var lerp=function(a,b,t){return a+(b-a)*t};
 var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var FIELD_W=64,FIELD_L=100,GOAL_W=16,GOAL_H=5.2,WIN_GOALS=5,MATCH_SECONDS=300;
+var FIELD_W=64,FIELD_L=100,GOAL_W=16,GOAL_H=5.2,WIN_GOALS=7;
 var DIFF={
   facil:{label:"Fácil",speed:6.2,reaction:3.2,shotError:.16,steal:.34,press:8},
   normal:{label:"Normal",speed:7.4,reaction:5.2,shotError:.09,steal:.52,press:12},
@@ -269,7 +269,7 @@ var state={
   ready:false,playing:false,paused:false,mode:"solo",difficulty:"normal",
   controlled:"blue",score:{blue:0,yellow:0},time:0,owner:null,celebrating:0,kickoff:0,
   charge:0,charging:false,stamina:1,sprinting:false,cameraMode:0,muted:false,
-  stats:{shots:0,steals:0},goldenGoal:false,ended:false,ending:false,shake:0,possessionLock:0,lastShooter:null
+  stats:{shots:0,steals:0},ended:false,ending:false,shake:0,possessionLock:0,lastShooter:null,kickoffOwner:null
 };
 var input={x:0,y:0,keys:{},joyX:0,joyY:0,sprint:false};
 var online={peer:null,conn:null,role:null,code:"",remote:{x:0,z:0,sprint:false},lastSend:0,targets:null,connected:false};
@@ -436,7 +436,7 @@ function buildStadium(){
 
   var boards=[
     {text:"PIXEL GAMES",bg:"#073b7a",fg:"#ffffff"},{text:"FOOTBALL LEGENDS",bg:"#ffd23f",fg:"#17233a"},
-    {text:"¡MARCA 5 GOLES!",bg:"#0b7a43",fg:"#ffffff"},{text:"#003",bg:"#101b33",fg:"#35e0ff"}
+    {text:"¡MARCA 7 GOLES!",bg:"#0b7a43",fg:"#ffffff"},{text:"#003",bg:"#101b33",fg:"#35e0ff"}
   ];
   if(!boardMaterials){
     var sideMat=new THREE.MeshStandardMaterial({color:0x10233d});
@@ -646,10 +646,20 @@ function attackDir(key){return key==="blue"?-1:1}
 function actorPos(key){return actors[key].group.position}
 function resetPositions(kickoffOwner){
   if(!actors.blue)return;
+  // Saque como al inicio: quien saca está en el centro con el balón justo
+  // delante (en el punto central) y el rival espera en su medio campo.
   actors.blue.group.position.set(0,0,22);actors.blue.rot=Math.PI;actors.blue.group.rotation.y=Math.PI;
   actors.yellow.group.position.set(0,0,-22);actors.yellow.rot=0;actors.yellow.group.rotation.y=0;
-  actors.blue.stumble=actors.yellow.stumble=0;actors.blue.stealCd=actors.yellow.stealCd=0;
+  if(kickoffOwner==="blue")actors.blue.group.position.set(0,0,1.12);
+  if(kickoffOwner==="yellow")actors.yellow.group.position.set(0,0,-1.12);
+  ["blue","yellow"].forEach(function(key){
+    actors[key].stumble=0;actors[key].stealCd=0;actors[key].kick=0;actors[key].anim=0;
+    animatePlayer(actors[key],false,false,0);
+  });
+  ai.vx=0;ai.vz=0;ai.stealCd=0;ai.shootCd=0;
+  online.remote={x:0,z:0,sprint:false};
   ball.position.set(0,.55,0);ballVel.set(0,0,0);state.owner=kickoffOwner||null;
+  state.kickoffOwner=kickoffOwner||null;state.sprinting=false;cancelCharge();
   state.possessionLock=kickoffOwner?0:.25;state.lastShooter=null;trailPoints.length=0;
 }
 function stateForSave(){
@@ -659,7 +669,7 @@ function stateForSave(){
     b:{x:ball.position.x,y:ball.position.y,z:ball.position.z,vx:ballVel.x,vy:ballVel.y,vz:ballVel.z,
        o:state.owner==="blue"?1:state.owner==="yellow"?2:0},
     s1:state.score.blue,s2:state.score.yellow,t:state.time,
-    version:2,difficulty:state.difficulty,stats:state.stats,goldenGoal:state.goldenGoal
+    version:2,difficulty:state.difficulty,stats:state.stats
   };
 }
 function applySaved(s){
@@ -674,7 +684,7 @@ function applySaved(s){
   state.score.blue=clamp(+s.s1||0,0,99);state.score.yellow=clamp(+s.s2||0,0,99);state.time=Math.max(0,+s.t||0);
   if(s.difficulty&&DIFF[s.difficulty])setDifficulty(s.difficulty);
   if(s.stats)state.stats={shots:+s.stats.shots||0,steals:+s.stats.steals||0};
-  state.goldenGoal=!!s.goldenGoal;state.ended=false;state.ending=false;state.celebrating=0;state.kickoff=0;
+  state.ended=false;state.ending=false;state.celebrating=0;state.kickoff=0;
   updateHud();return true;
 }
 function saveGame(showMessage){
@@ -696,7 +706,6 @@ function updateHud(){
   $("clock").textContent=formatTime(state.time);
   var info;
   if(state.ended)info="Final del partido";
-  else if(state.goldenGoal)info="Gol de oro: el siguiente gana";
   else if(state.mode==="online")info="Online · Primero a "+WIN_GOALS+" goles";
   else info="IA "+DIFF[state.difficulty].label+" · Primero a "+WIN_GOALS+" goles";
   if(state.playing&&!state.ended){
@@ -888,7 +897,12 @@ function updateBall(dt){
     ball.rotation.x+=dt*(state.sprinting?9:6);
   }else{
     ball.position.addScaledVector(ballVel,dt);
-    ballVel.x*=Math.pow(.42,dt);ballVel.z*=Math.pow(.42,dt);ballVel.y-=19*dt;
+    var drag=state.celebrating>0?.02:.42;
+    ballVel.x*=Math.pow(drag,dt);ballVel.z*=Math.pow(drag,dt);ballVel.y-=19*dt;
+    if(state.celebrating>0){
+      ball.position.x=clamp(ball.position.x,-GOAL_W/2,GOAL_W/2);
+      ball.position.z=clamp(ball.position.z,-FIELD_L/2-2.6,FIELD_L/2+2.6);
+    }
     if(ball.position.y<.55){
       ball.position.y=.55;
       if(Math.abs(ballVel.y)>1.1){ballVel.y*=-.48;tone(120,.08,"sine",.05,70)}
@@ -949,21 +963,23 @@ function launchConfetti(x,z){
 }
 function goalScored(scorer){
   if(state.ended||state.celebrating>0)return;
-  state.score[scorer]++;state.celebrating=2.15;state.owner=null;cancelCharge();
-  ballVel.multiplyScalar(.18);state.shake=reducedMotion?0:.35;
+  state.score[scorer]++;state.celebrating=1.8;state.owner=null;cancelCharge();
+  state.kickoffOwner=scorer==="blue"?"yellow":"blue";
+  ballVel.multiplyScalar(.12);state.shake=reducedMotion?0:.35;
   var mine=scorer===state.controlled;
   showBanner(mine?"¡GOOOL!":"Gol rival",1900);
   whistle(.72);crowdRoar();launchConfetti(ball.position.x,ball.position.z);
   updateHud();
   if(state.mode==="online"&&online.role==="host")sendOnline({type:"goal",scorer:scorer,s1:state.score.blue,s2:state.score.yellow});
-  if(state.score[scorer]>=WIN_GOALS||state.goldenGoal||(state.time>=MATCH_SECONDS&&state.score.blue!==state.score.yellow)){
+  if(state.score[scorer]>=WIN_GOALS){
     state.ending=true;
-    setTimeout(function(){if(state.ending&&state.playing)endMatch(scorer)},2100);
+    setTimeout(function(){if(state.ending&&state.playing)endMatch(scorer)},1900);
   }
 }
 function afterCelebration(){
-  var conceder=state.score.blue>state.score.yellow?"yellow":state.score.yellow>state.score.blue?"blue":(Math.random()<.5?"blue":"yellow");
-  resetPositions(conceder);state.kickoff=.85;showBanner("¡A jugar!",650);whistle(.38);updateHud();
+  var conceder=state.kickoffOwner||"blue";
+  state.celebrating=0;resetPositions(conceder);state.kickoff=.9;
+  showBanner(conceder===state.controlled?"Tu saque":"Saque rival",800);whistle(.38);updateHud();
 }
 function endMatch(winner){
   if(state.ended)return;
@@ -992,15 +1008,15 @@ function startMatch(mode,keepState){
   state.mode=mode||"solo";state.playing=true;state.paused=false;state.ended=false;state.ending=false;state.celebrating=0;state.kickoff=0;
   state.controlled=state.mode==="online"&&online.role==="guest"?"yellow":"blue";
   if(!keepState){
-    state.score={blue:0,yellow:0};state.time=0;state.stats={shots:0,steals:0};state.goldenGoal=false;state.stamina=1;
-    resetPositions(Math.random()<.5?"blue":"yellow");
+    state.score={blue:0,yellow:0};state.time=0;state.stats={shots:0,steals:0};state.stamina=1;
+    resetPositions(Math.random()<.5?"blue":"yellow");state.kickoff=.9;
   }
   $("hud").style.display="flex";showTouchControls();updateHud();
   showBanner("3 · 2 · 1 · ¡YA!",1250);whistle(.48);
-  showToast(state.controlled==="blue"?"Ataca la portería del fondo. ¡A por 5 goles!":"Eres el amarillo: ataca la portería del fondo.",2800);
+  showToast(state.controlled==="blue"?"Ataca la portería del fondo. ¡A por 7 goles!":"Eres el amarillo: ataca la portería del fondo.",2800);
 }
 function quitToMenu(){
-  state.playing=false;state.paused=false;state.ending=false;cancelCharge();closeOnline(false);
+  state.playing=false;state.paused=false;state.ending=false;state.celebrating=0;state.kickoff=0;cancelCharge();closeOnline(false);
   $("hud").style.display="none";$("touchControls").style.display="none";hidePanels();$("menu").hidden=false;
   state.mode="solo";state.controlled="blue";resetPositions(null);updateContinueButton();updateHud();
 }
@@ -1065,7 +1081,7 @@ function wireGuestConnection(conn){
     if(d.type==="start"){state.mode="online";online.role="guest";startMatch("online",true);applyNetworkState(d.s,true)}
     if(d.type==="state")applyNetworkState(d.s,false);
     if(d.type==="goal"){
-      state.score.blue=d.s1;state.score.yellow=d.s2;state.celebrating=2.15;
+      state.score.blue=d.s1;state.score.yellow=d.s2;state.celebrating=1.8;state.kickoffOwner=d.scorer==="blue"?"yellow":"blue";
       showBanner(d.scorer==="yellow"?"¡GOOOL!":"Gol rival",1900);whistle(.72);crowdRoar();
       launchConfetti(ball.position.x,ball.position.z);updateHud();
     }
@@ -1118,13 +1134,18 @@ function networkState(){
     yellow:{x:actorPos("yellow").x,z:actorPos("yellow").z,ry:actors.yellow.rot},
     ball:{x:ball.position.x,y:ball.position.y,z:ball.position.z,vx:ballVel.x,vy:ballVel.y,vz:ballVel.z},
     owner:state.owner,s1:state.score.blue,s2:state.score.yellow,t:state.time,
-    celebrating:state.celebrating,goldenGoal:state.goldenGoal
+    celebrating:state.celebrating,kickoff:state.kickoff,kickoffOwner:state.kickoffOwner
   };
 }
 function applyNetworkState(s,snap){
   if(!s)return;online.targets=s;
   state.score.blue=s.s1||0;state.score.yellow=s.s2||0;state.time=s.t||0;
-  state.owner=s.owner||null;state.goldenGoal=!!s.goldenGoal;
+  state.owner=s.owner||null;state.kickoffOwner=s.kickoffOwner||null;
+  if(typeof s.celebrating==="number")state.celebrating=s.celebrating;
+  if(typeof s.kickoff==="number"){
+    if(s.kickoff>0&&state.kickoff<=0)snap=true; // salto al centro: sin deslizarse por el campo
+    state.kickoff=s.kickoff;
+  }
   if(snap){
     actors.blue.group.position.set(s.blue.x,0,s.blue.z);actors.yellow.group.position.set(s.yellow.x,0,s.yellow.z);
     actors.blue.rot=s.blue.ry;actors.yellow.rot=s.yellow.ry;
@@ -1324,6 +1345,11 @@ function updateAim(){
   aimArrow.rotation.y=actor.rot;
   var s=.65+state.charge*.85;aimArrow.scale.set(1,1,s);
 }
+function sendStateThrottled(){
+  if(state.mode==="online"&&online.role==="host"&&performance.now()-online.lastSend>50){
+    online.lastSend=performance.now();sendOnline({type:"state",s:networkState()});
+  }
+}
 function simulate(dt){
   if(!state.playing||state.paused||state.ended)return;
   if(state.celebrating>0){
@@ -1331,18 +1357,21 @@ function simulate(dt){
     animatePlayer(actors.blue,false,false,dt);animatePlayer(actors.yellow,false,false,dt);
     if(state.mode==="online"&&online.role==="guest")guestInterpolation(dt);
     else{
-      updateBall(dt);
+      updateBall(dt);sendStateThrottled();
       if(state.celebrating<=0&&!state.ended&&!state.ending)afterCelebration();
     }
     return;
   }
-  state.time+=dt;
-  if(state.time>=MATCH_SECONDS&&state.score.blue===state.score.yellow&&!state.goldenGoal){
-    state.goldenGoal=true;showBanner("¡GOL DE ORO!",1800);whistle(.65);
-  }else if(state.time>=MATCH_SECONDS&&state.score.blue!==state.score.yellow){
-    endMatch(state.score.blue>state.score.yellow?"blue":"yellow");return;
+  if(state.kickoff>0){
+    // Pausa breve de saque: balón y jugadores quietos en el centro.
+    state.kickoff=Math.max(0,state.kickoff-dt);
+    animatePlayer(actors.blue,false,false,dt);animatePlayer(actors.yellow,false,false,dt);
+    if(state.mode==="online"&&online.role==="guest")guestInterpolation(dt);
+    else sendStateThrottled();
+    if(state.kickoff<=0)showBanner("¡A jugar!",550);
+    return;
   }
-  state.kickoff=Math.max(0,state.kickoff-dt);
+  state.time+=dt;
   actors.blue.stealCd=Math.max(0,actors.blue.stealCd-dt);
   actors.yellow.stealCd=Math.max(0,actors.yellow.stealCd-dt);
   if(state.charging){
@@ -1365,9 +1394,7 @@ function simulate(dt){
     moveActor(state.controlled,mine.x,mine.z,state.sprinting,dt);
     if(state.mode==="online"&&online.role==="host"){
       moveActor("yellow",online.remote.x,online.remote.z,online.remote.sprint,dt);
-      if(performance.now()-online.lastSend>50){
-        online.lastSend=performance.now();sendOnline({type:"state",s:networkState()});
-      }
+      sendStateThrottled();
     }else{
       var aiMove=aiInput(dt);
       moveActor("yellow",aiMove.x,aiMove.z,aiMove.sprint,dt);
@@ -1395,6 +1422,8 @@ function loop(){
 }
 function boot(){
   bindControls();updateContinueButton();setDifficulty("normal");
+  var backUser=activeUser();
+  $("backLink").href="juegos.html"+(backUser&&backUser!=="Invitado"?"?user="+encodeURIComponent(backUser):"");
   loadThree().then(function(){
     initScene();$("loading").hidden=true;updateHud();
     var action=safeStorageGet("pixelgames_action_juego3.html"),saved=savedGame();
