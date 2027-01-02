@@ -164,6 +164,7 @@ import {
   getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot,
   runTransaction, query, where, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 "use strict";
 /* ============================================================
@@ -659,6 +660,9 @@ try {
   });
   db = getFirestore(app);
 
+  /* La nube pide entrar (aunque sea como invitado) antes de enseñar el mercado. */
+  try { await signInAnonymously(getAuth(app)); } catch (e) { /* si no deja, se intenta igualmente */ }
+
   onSnapshot(collection(db, "guarderia_market"), snap => {
     conectado = true;
     $("onlinePill").textContent = "🟢 ONLINE GLOBAL";
@@ -667,7 +671,7 @@ try {
   }, () => {
     conectado = false;
     $("onlinePill").textContent = "🔴 SIN CONEXIÓN";
-    $("marketGrid").innerHTML = `<div class="empty">No se pudo conectar con el mercado global. Revisa tu conexión y recarga la página.</div>`;
+    $("marketGrid").innerHTML = `<div class="empty">No se pudo conectar con el mercado global. <button type="button" onclick="location.reload()" style="margin-top:10px;padding:10px 16px;border-radius:12px;border:2px solid #22d3ee;background:#082f49;color:#e0fbff;font-weight:800;cursor:pointer">🔄 Reintentar conexión</button></div>`;
     pintarPublicar();
   });
 
@@ -683,7 +687,7 @@ try {
 } catch (e) {
   conectado = false;
   $("onlinePill").textContent = "🔴 SIN CONEXIÓN";
-  $("marketGrid").innerHTML = `<div class="empty">No se pudo conectar con el mercado global. Revisa tu conexión y recarga la página.</div>`;
+  $("marketGrid").innerHTML = `<div class="empty">No se pudo conectar con el mercado global. <button type="button" onclick="location.reload()" style="margin-top:10px;padding:10px 16px;border-radius:12px;border:2px solid #22d3ee;background:#082f49;color:#e0fbff;font-weight:800;cursor:pointer">🔄 Reintentar conexión</button></div>`;
 }
 </script>
 </body>
