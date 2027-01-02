@@ -1033,6 +1033,7 @@
     window.addEventListener('pagehide', guardarEstadoActualUsuario);
 
     function cerrarSesionUsuario() {
+      if (!window.confirm('¿Seguro que quieres cerrar sesión?\n\nSe guardará tu progreso y podrás volver a entrar con tu usuario. Si pulsas Cancelar, te quedas en el menú.')) return;
       guardarEstadoActualUsuario();
       try {
         localStorage.removeItem('pixelgames_session');
