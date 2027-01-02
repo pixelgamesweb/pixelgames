@@ -210,7 +210,11 @@ var BASE_PIXELMONEDAS = 10; /* por moneda, multiplicado por racha.dias */
    Saldo en pixelgames_users[usuario].coins / .monedas (el mismo del
    menú de juegos) y multiplicador desde racha.dias del perfil. */
 function usuarioActivo(){
-  try { return localStorage.getItem("pixelgames_session") || "Invitado"; } catch(e){ return "Invitado"; }
+  try {
+    var q = new URLSearchParams(location.search).get("user");
+    if (q) return q;
+    return localStorage.getItem("pixelgames_session") || "Invitado";
+  } catch(e){ return "Invitado"; }
 }
 function leerUsuarios(){
   try { return JSON.parse(localStorage.getItem("pixelgames_users") || "{}") || {}; } catch(e){ return {}; }
@@ -275,7 +279,7 @@ function guardar(silencioso){
     };
     localStorage.setItem("pixelgames_users", JSON.stringify(users));
     if (!silencioso){
-      btn.textContent = "✔ ¡Guardado!";
+      btn.textContent = "✔ ¡Guardado!"; if (typeof mostrarAviso === "function") mostrarAviso("✔ ¡Partida guardada!");
       setTimeout(function(){ btn.textContent = "💾 Guardar"; }, 1600);
     }
   } catch(e){
@@ -1176,5 +1180,199 @@ requestAnimationFrame(bucle);
   actualizarHUD();
 })();
 </script>
+<!-- PODER DEL ESPÍRITU EQUIPADO · Pixel Games -->
+<style>
+  #pgPoder{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:99999;width:92px;padding:10px 8px 9px;border-radius:22px;border:3px solid #22d3ee;background:rgba(4,12,32,.88);color:#e0fbff;font-family:system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 22px rgba(34,211,238,.55);backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent}
+  #pgPoder:active{transform:translateY(-50%) scale(.96)}
+  #pgPoder .pg-emoji{font-size:34px;line-height:1;display:block;animation:pgBote 1.9s ease-in-out infinite}
+  #pgPoder .pg-nombre{display:block;font-size:11px;font-weight:800;margin-top:4px;line-height:1.15}
+  #pgPoder .pg-poder{display:block;font-size:12px;font-weight:900;color:#67e8f9;margin-top:2px;line-height:1.15}
+  #pgPoder .pg-vida{height:9px;border-radius:99px;background:#123524;border:1px solid #22c55e;overflow:hidden;margin-top:7px}
+  #pgPoder .pg-vida i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:99px;transition:width .3s}
+  #pgPoder .pg-vida-txt{display:block;font-size:11px;font-weight:800;color:#86efac;margin-top:3px}
+  #pgPoder.pg-ultima{border-color:#facc15;box-shadow:0 0 24px rgba(250,204,21,.75)}
+  #pgPoder.pg-enfriando{opacity:.55;pointer-events:none}
+  #pgAviso{position:fixed;left:50%;top:18%;transform:translate(-50%,-50%);z-index:100000;max-width:88vw;padding:14px 20px;border-radius:18px;border:3px solid #22d3ee;background:rgba(4,12,32,.94);color:#fff;font-family:system-ui,sans-serif;font-size:clamp(18px,4vw,30px);font-weight:900;text-align:center;box-shadow:0 0 30px rgba(34,211,238,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+  #pgAviso.pg-ver{opacity:1}
+  .pg-efecto{position:fixed;inset:0;z-index:99998;pointer-events:none}
+  @keyframes pgBote{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-7px) scale(.98,1.03)}55%{transform:translateY(1px) scale(1.04,.94)}75%{transform:translateY(-3px) scale(.99,1.01)}}
+  @keyframes pgTemblor{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(6px,4px)}}
+  @media(max-width:640px){#pgPoder{width:78px;right:8px}#pgPoder .pg-emoji{font-size:29px}}
+  @media(prefers-reduced-motion:reduce){#pgPoder .pg-emoji{animation:none}}
+</style>
+<button id="pgPoder" type="button" aria-label="Usar el poder del espíritu equipado"></button>
+<div id="pgAviso" role="status"></div>
+<script>
+(function(){
+  "use strict";
+  var BASES=["Moco","Calcetín","Pepino","Chicle","Tostada","Calcetín Mojado","Plátano","Queso","Sopa","Zapatilla","Brócoli","Helado","Tornillo","Patata","Esponja","Sandía","Tenedor","Almohada","Cactus","Croqueta","Mochila","Piña","Reloj","Botella","Robot"];
+  var APELLIDOS=["de Neón","Galáctico","de Lava","de Cristal","del Vacío","Omega"];
+  var PODERES=[["Volar","🪽"],["Doble salto","🦘"],["Escudo","🛡️"],["Turbo","🚀"],["Imán de monedas","🧲"],["Vida extra","❤️"],["Congelar","❄️"],["Rayo","⚡"],["Invisible","👻"],["Teletransporte","🌀"],["Superpuñetazo","👊"],["Curación","💚"],["Cámara lenta","🐌"],["Explosión de confeti","🎉"],["Pegamento","🫧"]];
+  var VIDAS=[30,50,80,120,180,250];
+  var btn=document.getElementById("pgPoder"), aviso=document.getElementById("pgAviso"), avisoTimer=null, enfriando=false;
+
+  function leer(clave,def){try{var v=localStorage.getItem(clave);return v==null?def:JSON.parse(v);}catch(e){return def;}}
+  function guardar(clave,v){try{localStorage.setItem(clave,JSON.stringify(v));}catch(e){}}
+  function usuario(){
+    try{var q=new URLSearchParams(location.search).get("user");if(q)return q;}catch(e){}
+    try{return localStorage.getItem("pixelgames_session")||"Invitado";}catch(e){return "Invitado";}
+  }
+  function datos(){
+    var users=leer("pixelgames_users",{}), nombre=usuario(), u=users[nombre];
+    if(!u||typeof u!=="object")return {users:users,nombre:nombre,u:null,espiritu:null};
+    var equipado=u.espirituEquipado, id=0;
+    if(typeof equipado==="number")id=equipado;
+    else if(equipado){var m=String(equipado).match(/(\d+)/);if(m)id=Number(m[1]);}
+    if(!id||id<1||id>150)return {users:users,nombre:nombre,u:u,espiritu:null};
+    var i=id-1, poder=PODERES[i%PODERES.length];
+    if(!u.vidaEspiritus||typeof u.vidaEspiritus!=="object")u.vidaEspiritus={};
+    var vidaMaxima=VIDAS[Math.floor(i/25)];
+    var vida=u.vidaEspiritus["espiritu_"+String(id).padStart(3,"0")];
+    if(vida==null)vida=u.vidaEspiritus[id];
+    if(vida==null)vida=vidaMaxima;
+    return {users:users,nombre:nombre,u:u,espiritu:{
+      id:id,nombre:BASES[i%25]+" "+APELLIDOS[Math.floor(i/25)],
+      poder:poder[0],icono:poder[1],vida:Number(vida),vidaMaxima:vidaMaxima
+    }};
+  }
+  function pintar(){
+    var d=datos(), s=d.espiritu;
+    if(!s){
+      btn.innerHTML='<span class="pg-emoji">👻</span><span class="pg-nombre">Sin espíritu</span><span class="pg-poder">Equipa uno</span>';
+      btn.classList.remove("pg-ultima");return;
+    }
+    var pct=Math.max(0,Math.min(100,s.vida/s.vidaMaxima*100));
+    btn.innerHTML='<span class="pg-emoji">'+s.icono+'</span>'+
+      '<span class="pg-nombre">'+s.nombre+'</span>'+
+      '<span class="pg-poder">'+s.poder+'</span>'+
+      '<span class="pg-vida"><i style="width:'+pct+'%"></i></span>'+
+      '<span class="pg-vida-txt">💚 '+s.vida+'/'+s.vidaMaxima+(s.vida===1?' · ¡última!':'')+'</span>';
+    btn.classList.toggle("pg-ultima",s.vida===1);
+  }
+  function decir(texto){
+    aviso.textContent=texto;aviso.classList.add("pg-ver");
+    clearTimeout(avisoTimer);avisoTimer=setTimeout(function(){aviso.classList.remove("pg-ver");},2600);
+  }
+  function tecla(key,code,ms){
+    function enviar(tipo){
+      var ev;
+      try{ev=new KeyboardEvent(tipo,{key:key,code:code,bubbles:true,cancelable:true});}
+      catch(e){ev=document.createEvent("Event");ev.initEvent(tipo,true,true);ev.key=key;ev.code=code;}
+      window.dispatchEvent(ev);document.dispatchEvent(ev);
+    }
+    enviar("keydown");setTimeout(function(){enviar("keyup");},ms||160);
+  }
+  function capa(css,ms){
+    var d=document.createElement("div");d.className="pg-efecto";d.style.cssText=css;document.body.appendChild(d);
+    setTimeout(function(){d.remove();},ms||2500);
+  }
+  function confeti(){
+    for(var i=0;i<70;i++){
+      var p=document.createElement("div");
+      p.textContent=["🎉","⭐","🪙","💚","👻"][i%5];
+      p.style.cssText="position:fixed;z-index:99998;pointer-events:none;font-size:"+(16+Math.random()*22)+"px;left:"+(Math.random()*100)+"vw;top:-40px;transition:all "+(1.4+Math.random())+"s ease-in";
+      document.body.appendChild(p);
+      (function(el){requestAnimationFrame(function(){el.style.top="105vh";el.style.transform="rotate("+(Math.random()*540-270)+"deg)";});setTimeout(function(){el.remove();},2700);})(p);
+    }
+  }
+  /* Ganchos con variables que algunos juegos ya tienen; si un juego no las tiene, no pasa nada. */
+  function gancho(fn){try{fn();}catch(e){}}
+  function proteger(seg){gancho(function(){invulnerable=Math.max(invulnerable||0,seg);});gancho(function(){if(typeof player!=="undefined")player.invuln=Math.max(player.invuln||0,seg);});}
+  function darVida(){var hecho=false;gancho(function(){vidas=Math.min(9,vidas+1);hecho=true;if(typeof actualizarHUD==="function")actualizarHUD();});gancho(function(){hearts=Math.min(9,hearts+1);hecho=true;});return hecho;}
+  function darPuntos(n){gancho(function(){score+=n;});gancho(function(){coins+=n;});gancho(function(){monedas+=n;});}
+  function velocidadTemporal(factor,ms){gancho(function(){var antes=velocidad;velocidad=antes*factor;setTimeout(function(){velocidad=antes;},ms);});}
+
+  function bolaFuego(){
+    var b=document.createElement("div");b.textContent="🔥";
+    b.style.cssText="position:fixed;z-index:99998;pointer-events:none;font-size:64px;left:42vw;top:62vh;transition:all .8s ease-in;filter:drop-shadow(0 0 18px #f97316)";
+    document.body.appendChild(b);
+    requestAnimationFrame(function(){b.style.left="58vw";b.style.top="8vh";b.style.transform="scale(1.8) rotate(40deg)";});
+    setTimeout(function(){b.remove();},900);
+  }
+  function efecto(s){
+    if(typeof window.PG_EFECTO_JUEGO==="function"){
+      try{if(window.PG_EFECTO_JUEGO(s.poder,{tecla:tecla,capa:capa,confeti:confeti,bolaFuego:bolaFuego,decir:decir}))return;}catch(e){}
+    }
+    switch(s.poder){
+      case "Volar": tecla("ArrowUp","ArrowUp",2600);tecla(" ","Space",2600);capa("background:radial-gradient(circle at 50% 85%,rgba(103,232,249,.35),transparent 55%)",2600);break;
+      case "Doble salto": tecla(" ","Space",180);setTimeout(function(){tecla(" ","Space",180);tecla("ArrowUp","ArrowUp",180);},320);break;
+      case "Escudo": proteger(8);capa("box-shadow:inset 0 0 90px 34px rgba(56,189,248,.55);border:6px solid rgba(125,211,252,.8)",8000);break;
+      case "Turbo": tecla("Shift","ShiftLeft",3000);tecla("ArrowRight","ArrowRight",3000);velocidadTemporal(1.7,3000);capa("background:linear-gradient(90deg,transparent,rgba(250,204,21,.28),transparent)",3000);break;
+      case "Imán de monedas": darPuntos(25);confeti();break;
+      case "Vida extra": if(!darVida())proteger(8);capa("box-shadow:inset 0 0 90px 30px rgba(74,222,128,.5)",3000);break;
+      case "Congelar": velocidadTemporal(.35,4000);capa("background:rgba(186,230,253,.34);backdrop-filter:saturate(.4) brightness(1.25)",4000);break;
+      case "Rayo": darPuntos(50);tecla("Enter","Enter",200);capa("background:rgba(250,204,21,.55)",350);setTimeout(function(){capa("background:rgba(255,255,255,.45)",250);},420);break;
+      case "Invisible": proteger(6);document.body.style.opacity=".55";setTimeout(function(){document.body.style.opacity="";},6000);break;
+      case "Teletransporte":
+        gancho(function(){jugadorX=Math.max(-8,Math.min(8,jugadorX+(Math.random()<.5?-4:4)));});
+        gancho(function(){if(typeof player!=="undefined")player.x=Math.max(-6,Math.min(6,player.x+(Math.random()<.5?-3:3)));});
+        tecla(Math.random()<.5?"ArrowLeft":"ArrowRight",Math.random()<.5?"ArrowLeft":"ArrowRight",450);
+        capa("background:radial-gradient(circle,rgba(192,132,252,.5),transparent 60%)",900);break;
+      case "Superpuñetazo": darPuntos(30);tecla(" ","Space",200);tecla("Enter","Enter",200);
+        document.body.style.animation="pgTemblor .55s ease-in-out";setTimeout(function(){document.body.style.animation="";},600);break;
+      case "Curación": if(!darVida())proteger(5);capa("box-shadow:inset 0 0 90px 30px rgba(74,222,128,.55)",3000);break;
+      case "Cámara lenta": velocidadTemporal(.45,5000);capa("box-shadow:inset 0 0 100px 26px rgba(148,163,184,.55)",5000);break;
+      case "Explosión de confeti": darPuntos(15);confeti();break;
+      case "Pegamento": capa("background:radial-gradient(circle at 50% 100%,rgba(74,222,128,.45),transparent 58%)",3500);
+        velocidadTemporal(.25,3500);break;
+      default: tecla(" ","Space",200);
+    }
+  }
+
+  btn.addEventListener("click",function(ev){
+    ev.preventDefault();ev.stopPropagation();
+    if(enfriando)return;
+    var d=datos(), s=d.espiritu;
+    if(!s){location.href="espiritus.html";return;}
+    enfriando=true;btn.classList.add("pg-enfriando");
+    setTimeout(function(){enfriando=false;btn.classList.remove("pg-enfriando");},5000);
+
+    efecto(s);
+
+    /* Cada uso gasta 1 de vida; a cero, el espíritu muere y se pierde. */
+    s.vida-=1;
+    var clave="espiritu_"+String(s.id).padStart(3,"0");
+    if(s.vida<=0){
+      d.u.vidaEspiritus[clave]=0;
+      if(Array.isArray(d.u.espiritusComprados))d.u.espiritusComprados=d.u.espiritusComprados.filter(function(x){return x!==clave;});
+      if(Array.isArray(d.u.espiritus))d.u.espiritus=d.u.espiritus.filter(function(x){return Number(x)!==s.id;});
+      d.u.espirituEquipado=null;d.u.poderEquipado=null;
+      guardar("pixelgames_users",d.users);
+      decir("💀 "+s.nombre+" se quedó sin vida y murió…");
+    }else{
+      d.u.vidaEspiritus[clave]=s.vida;
+      d.u.poderEquipado=s.poder;
+      guardar("pixelgames_users",d.users);
+      decir(s.icono+" ¡"+s.poder+"! A "+s.nombre+" le quedan "+s.vida+" de vida");
+    }
+    pintar();
+  });
+  pintar();
+  setInterval(pintar,4000);
+})();
+</script>
+<!-- /PODER DEL ESPÍRITU EQUIPADO -->
+
+<script>
+window.PG_EFECTO_JUEGO=function(p,h){
+  function temp(f,ms){var a=velocidad;velocidad=a*f;setTimeout(function(){velocidad=a;},ms);}
+  switch(p){
+    case "Volar": saltoV=17;enSuelo=false;invulnerable=Math.max(invulnerable,3);break;
+    case "Doble salto": saltoV=13;enSuelo=false;setTimeout(function(){saltoV=13;},330);break;
+    case "Escudo": invulnerable=Math.max(invulnerable,8);h.capa("box-shadow:inset 0 0 90px 34px rgba(56,189,248,.5)",8000);break;
+    case "Turbo": temp(1.8,3000);distancia+=80;break;
+    case "Imán de monedas": monedas+=25;actualizarHUD();h.confeti();break;
+    case "Vida extra": case "Curación": vidas=Math.min(9,vidas+1);actualizarHUD();break;
+    case "Congelar": case "Cámara lenta": case "Pegamento": temp(.4,4000);h.capa("background:rgba(186,230,253,.3)",4000);break;
+    case "Rayo": h.bolaFuego();entidades.length=0;distancia+=100;break;
+    case "Invisible": invulnerable=Math.max(invulnerable,6);document.body.style.opacity=".55";setTimeout(function(){document.body.style.opacity="";},6000);break;
+    case "Teletransporte": distancia+=160;jugadorX=0;break;
+    case "Superpuñetazo": h.bolaFuego();entidades.length=0;temblor=1;break;
+    case "Explosión de confeti": monedas+=15;actualizarHUD();h.confeti();break;
+    default:return false;
+  } return true;
+};
+</script>
+
 </body>
 </html>
